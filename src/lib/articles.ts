@@ -1,7 +1,7 @@
 // Single source of truth for the Writing section. Add a new article here after
 // placing its static HTML at public/articles/<slug>/index.html.
 // A short, fixed list. Tags describe one article; topics group several.
-export const TOPICS = ['AI agents', 'LLMs and RAG', 'Testing', 'Self-hosting'] as const;
+export const TOPICS = ['AI agents', 'LLMs and RAG', 'Testing', 'Self-hosting', 'Language'] as const;
 export type Topic = (typeof TOPICS)[number];
 
 export type Article = {
@@ -16,6 +16,16 @@ export type Article = {
 };
 
 export const articles: Article[] = [
+  {
+    slug: 'uzbek-j-letter',
+    title: 'One Letter, Two Sounds: Does Uzbek Need a Second J?',
+    summary:
+      "Uzbek writes two different sounds with one letter J, as in jo‘ja and jurnal. Should it have adopted C, as Turkish did? What the phonetics, the alphabet's history and research on spelling say.",
+    date: '2026-11-29',
+    readingMinutes: 6,
+    topic: 'Language',
+    tags: ['Uzbek', 'Phonetics', 'Orthography', 'Research'],
+  },
   {
     slug: 'tablet-custom-rom-recovery',
     title: 'Recovering a 2015 Galaxy Tab A 9.7 LTE: how to debug a failed custom ROM and return to stock',
