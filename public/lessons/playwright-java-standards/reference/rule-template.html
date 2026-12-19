@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reference: Rule template</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · <a href="../lessons/0001-anatomy-of-a-rule.html">Lesson 1: Anatomy of a rule</a> · <a href="rules.html">Rules so far</a></nav>
+<h1>Rule template</h1>
+<p class="lede">How to write one rule for the standards document.</p>
+
+<h2>Template</h2>
+<pre><code>### AREA-N
+&lt;Who or what&gt; MUST | MUST NOT | SHOULD | SHOULD NOT | MAY &lt;one visible action&gt;.
+
+- Why:     what goes wrong when the rule is broken
+- Source:  official link, or "Team choice"
+- Good:    Java example
+- Bad:     Java example
+- Check:   what a reviewer or tool looks for</code></pre>
+
+<h2>Keywords</h2>
+<table>
+<tr><th>Keyword</th><th>Use it when</th></tr>
+<tr><td>MUST / MUST NOT</td><td>There is no acceptable exception. Use sparingly.</td></tr>
+<tr><td>SHOULD / SHOULD NOT</td><td>Exceptions can be valid, and the author has to justify them.</td></tr>
+<tr><td>MAY</td><td>It is truly optional.</td></tr>
+</table>
+<p>Defined in <a href="https://www.rfc-editor.org/rfc/rfc2119.txt">RFC 2119</a>. Only capitals count: <a href="https://www.rfc-editor.org/rfc/rfc8174.txt">RFC 8174</a>.</p>
+
+<h2>Put this at the top of the document</h2>
+<blockquote>The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in BCP 14 [RFC2119] [RFC8174] when, and only when, they appear in all capitals, as shown here.</blockquote>
+
+<h2>Choosing a source</h2>
+<ol>
+<li>A page that states a recommendation for your exact situation.</li>
+<li>A page that describes the behaviour your rule relies on.</li>
+<li>Sample code on another topic: weak evidence. Keep looking.</li>
+<li>Nothing official: write "Team choice".</li>
+</ol>
+<p>Use the <code>playwright.dev/java/</code> pages, not the Node.js ones. Link the JUnit guide for the version in your <code>pom.xml</code>: the "current" link now opens JUnit 6, while the 5.x guides have their own links, such as <a href="https://docs.junit.org/5.14.0/user-guide/">5.14.0</a>.</p>
+
+<h2>Words that make a rule unenforceable</h2>
+<p>try, properly, appropriate, good, clean, generally, usually, correctly, if possible, as needed</p>
+
+<h2>Glossary</h2>
+<table>
+<tr><th>Term</th><th>Meaning in this course</th></tr>
+<tr><td>Rule</td><td>One requirement with a keyword, reason, source, example and check.</td></tr>
+<tr><td>Keyword</td><td>MUST, SHOULD or MAY (and the NOT forms), in capitals.</td></tr>
+<tr><td>Check</td><td>How a reviewer or tool spots a violation.</td></tr>
+<tr><td>Team choice</td><td>A rule the team agreed on, with no official source behind it.</td></tr>
+</table>
+</main></body></html>

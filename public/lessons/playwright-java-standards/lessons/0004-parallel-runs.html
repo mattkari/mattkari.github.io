@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 4: Parallel runs</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 4 of 12 · <a href="../reference/rules.html">Rules so far</a> · <a href="../reference/rule-template.html">Rule template</a></nav>
+
+<h1>Parallel runs</h1>
+<p class="lede">Cucumber can run scenarios on several threads. Playwright for Java needs care there, because it is not thread safe.</p>
+
+<h2>The constraint</h2>
+<p>"Playwright Java is not thread safe". All its objects "are expected to be called on the same thread where the Playwright object was created" (<a href="https://playwright.dev/java/docs/multithreading#introduction">Multithreading</a>). That includes <code>Browser</code>. So one static <code>Browser</code> for the whole run is wrong as soon as you use two threads.</p>
+<p>Playwright's answer is to "create Playwright instance per thread and use it on that thread exclusively" (<a href="https://playwright.dev/java/docs/test-runners#running-tests-in-parallel">Running tests in parallel</a>).</p>
+<p class="tag good">Good: one per thread</p>
+<pre class="good"><code>final class Browsers {
+  private static final Queue&lt;Playwright&gt; STARTED = new ConcurrentLinkedQueue&lt;&gt;();
+  private static final ThreadLocal&lt;Browser&gt; BROWSER =
+      ThreadLocal.withInitial(Browsers::launch);
+
+  static Browser forThisThread() {
+    return BROWSER.get();
+  }
+
+  /** Call from @AfterAll, when no other thread uses Playwright any more. */
+  static void closeAll() {
+    STARTED.forEach(Playwright::close);
+  }
+
+  private static Browser launch() {
+    Playwright playwright = Playwright.create();
+    STARTED.add(playwright);
+    return playwright.chromium().launch();
+  }
+}</code></pre>
+<p class="tag bad">Bad: one for all threads</p>
+<pre class="bad"><code>static final Browser BROWSER = Playwright.create().chromium().launch();</code></pre>
+<h2>Switch it on in the right place</h2>
+<p>Playwright's page shows <code>junit.jupiter.…</code> settings. Those are for tests written with JUnit Jupiter. Cucumber is a separate engine with its own keys (<a href="https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-junit-platform-engine/README.md">cucumber-junit-platform-engine README</a>):</p>
+<pre><code># src/test/resources/junit-platform.properties
+cucumber.execution.parallel.enabled=true
+cucumber.execution.parallel.config.strategy=fixed
+cucumber.execution.parallel.config.fixed.parallelism=2
+cucumber.execution.parallel.config.fixed.max-pool-size=2</code></pre>
+<h2>When two scenarios need the same thing</h2>
+<p>Some scenarios change something that everyone sees, such as a site-wide setting. Tag them, and map the tag to a lock. Cucumber then never runs them at the same time:</p>
+<pre><code>cucumber.execution.exclusive-resources.changes-settings.read-write=shop-settings</code></pre>
+<p>Scenarios tagged <code>@changes-settings</code> now wait for each other, and the rest stay parallel.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. Four threads run scenarios. How many <code>Playwright</code> objects do you need?</p>
+<button data-why="It would be called from four threads, which is not safe.">One</button>
+<button data-right data-why="One per thread, each used only on its own thread.">Four</button>
+<button data-why="One per scenario would work, but starts far more than needed.">Forty</button>
+</fieldset>
+
+<fieldset class="q"><p>2. You set <code>junit.jupiter.execution.parallel.enabled=true</code>, but scenarios still run one by one. Why?</p>
+<button data-right data-why="Use cucumber.execution.parallel.enabled instead.">Cucumber reads its own parallel settings</button>
+<button data-why="They can, and scenarios in one feature file can too.">Scenarios can never run in parallel</button>
+<button data-why="It creates separate objects for each scenario and blocks nothing.">PicoContainer blocks all the other threads</button>
+</fieldset>
+
+<fieldset class="q"><p>3. Two scenarios change the same site-wide setting. What is the smallest fix?</p>
+<button data-why="That slows the whole suite because of two scenarios.">Turn parallel runs off for everyone</button>
+<button data-why="It hides the problem on a good day. See WAIT-1.">Add a short sleep to one</button>
+<button data-right data-why="Only those two wait for each other.">Tag both and map a lock</button>
+</fieldset>
+
+<fieldset class="q"><p>4. From lesson 3: where should the scenario's <code>BrowserContext</code> be closed?</p>
+<button data-why="It does not run if an earlier step fails.">In the last step definition</button>
+<button data-right data-why="It runs for each scenario, after the After hooks.">In its owner's <code>dispose()</code> method</button>
+<button data-why="Then every context stays open until the end of the run.">In the static <code>@AfterAll</code> hook</button>
+</fieldset>
+
+<h2>Write one yourself</h2>
+<p>A teammate sends you this for the document:</p>
+<blockquote>Tests that change global settings shouldn't run at the same time.</blockquote>
+<p>Turn it into a rule. Use "Exclusive Resources" in the <a href="https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-junit-platform-engine/README.md">engine README</a>.</p>
+<div class="rulecheck" data-id="PAR-2"></div>
+<p>The checker looks at form only, and keeps a finished rule in this browser. Paste it into our chat and I will review the content.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<p><strong>PAR-2.</strong> Scenarios that change state shared by the whole system MUST carry a tag that is mapped to an exclusive resource.</p>
+<p><strong>Why:</strong> Otherwise another scenario can read the changed setting and fail at random. <strong>Source:</strong> cucumber-junit-platform-engine README, Exclusive Resources. <strong>Check:</strong> The reviewer asks of each new scenario: does it change something that others can see?</p>
+<p>"Global settings" was vague. "State shared by the whole system" is better, and a list of your real cases would be best.</p>
+</details>
+
+<h2>The rule for your document</h2>
+<div class="rule" id="PAR-1">
+<p class="statement"><strong>PAR-1.</strong> Each thread MUST use its own <code>Playwright</code> instance.</p>
+<dl>
+<dt>Why</dt><dd>Playwright for Java is not thread safe, so sharing one causes failures that are hard to reproduce.</dd>
+<dt>Source</dt><dd><a href="https://playwright.dev/java/docs/multithreading#introduction">Playwright Java, Multithreading</a></dd>
+<dt>Good</dt><dd><pre class="good"><code>Browser browser = Browsers.forThisThread();</code></pre></dd>
+<dt>Bad</dt><dd><pre class="bad"><code>static final Browser BROWSER =
+    Playwright.create().chromium().launch();</code></pre></dd>
+<dt>Check</dt><dd><code>Playwright.create()</code> appears in one class only, behind a <code>ThreadLocal</code>.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-junit-platform-engine/README.md">cucumber-junit-platform-engine README</a>, the version for Cucumber 7.34.9. Read "Parallel execution".</p>
+<p>Anything unclear, or different in your framework? Ask me in the chat. I'm your teacher for this course, so bring real examples.</p>
+<p>Next: <a href="0005-page-objects.html">Lesson 5: Page Object design</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/rule-check.js"></script>
+</body></html>

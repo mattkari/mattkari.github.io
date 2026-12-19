@@ -67,6 +67,7 @@ export default function Home() {
     { name: 'About', href: '#about' },
     { name: 'Projects', href: '#projects' },
     { name: 'Writing', href: '#writing' },
+    { name: 'Lessons', href: '/lessons' },
     { name: 'Experience', href: '#experience' },
     { name: 'Contact', href: '#contact' },
   ];

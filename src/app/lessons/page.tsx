@@ -1,0 +1,84 @@
+import type { Metadata } from 'next';
+import { SiteFooter } from '@/components/site-footer';
+import { SubpageHeader } from '@/components/subpage-header';
+import { SITE_URL } from '@/lib/site';
+
+// Courses are static HTML under public/lessons/<slug>/, built in a separate
+// private repo with Claude Code's /teach skill. Only lessons, review and
+// reference pages are copied here; learning records stay private.
+const courses = [
+  {
+    href: '/lessons/playwright-java-standards/index.html',
+    title: 'Coding standards for Playwright for Java',
+    summary:
+      'Twelve short lessons. Each ends with one rule for a team coding standards document, backed by an official source, with a quiz and a rule to write yourself.',
+    stack: ['Playwright for Java', 'Cucumber 7 on JUnit 5', 'PicoContainer', 'Maven', 'GitLab CI'],
+    lessons: 12,
+  },
+];
+
+const description =
+  'Short courses on test automation and AI quality by Matt Karimov. Every rule cites an official source.';
+
+export const metadata: Metadata = {
+  title: 'Lessons | Matt Karimov',
+  description,
+  alternates: { canonical: `${SITE_URL}/lessons` },
+  openGraph: {
+    type: 'website',
+    url: `${SITE_URL}/lessons`,
+    title: 'Lessons | Matt Karimov',
+    description,
+    locale: 'en_GB',
+    images: [{ url: `${SITE_URL}/og/default.png`, width: 1200, height: 630, alt: 'Matt Karimov — answers that show their evidence' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Lessons | Matt Karimov',
+    description,
+    images: [`${SITE_URL}/og/default.png`],
+  },
+};
+
+export default function LessonsPage() {
+  return (
+    <div className="relative min-h-screen overflow-hidden bg-page">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div className="absolute -left-40 -top-40 h-[30rem] w-[30rem] rounded-full bg-glow-a/20 blur-3xl" />
+        <div className="absolute -right-32 top-1/2 h-[26rem] w-[26rem] rounded-full bg-glow-b/10 blur-3xl" />
+      </div>
+
+      <SubpageHeader back={{ href: '/', label: 'Home' }} />
+
+      <main className="relative mx-auto max-w-4xl px-4 py-20 sm:px-6">
+        <p className="mb-4 text-xs font-medium uppercase tracking-[0.35em] text-kicker">Courses</p>
+        <h1 className="font-display text-4xl leading-tight text-ink sm:text-6xl">
+          Lessons <span className="italic text-ink-muted">for test engineers</span>
+        </h1>
+        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-body">
+          Short courses on test automation and AI quality. I designed and reviewed each course with
+          Claude Code; every rule links to the official documentation it comes from.
+        </p>
+
+        <ul className="mt-12 space-y-6">
+          {courses.map((course) => (
+            <li key={course.href}>
+              <a
+                href={course.href}
+                className="block rounded-2xl border border-line/10 bg-line/5 p-6 transition-colors hover:border-brand/50"
+              >
+                <p className="text-xs uppercase tracking-[0.2em] text-ink-muted">{course.lessons} lessons</p>
+                <h2 className="mt-2 font-display text-2xl text-ink">{course.title}</h2>
+                <p className="mt-3 leading-relaxed text-ink-body">{course.summary}</p>
+                <p className="mt-4 text-sm text-ink-muted">{course.stack.join(' · ')}</p>
+                <p className="mt-4 text-sm font-medium text-brand">Start the course →</p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </main>
+
+      <SiteFooter />
+    </div>
+  );
+}

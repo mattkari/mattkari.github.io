@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reference: Rules so far</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · <a href="rule-template.html">Rule template</a></nav>
+<h1>Rules so far</h1>
+<p class="lede">The rules from all lessons in one place, ready to turn into your standards document.</p>
+<table><tr><th>ID</th><th>Rule</th><th>Lesson</th></tr>
+<tr><td><a href="#DOC-1">DOC-1</a></td><td>Every rule in this document MUST have one keyword, a reason, a source (an official link or the words "Team choice"), an example and a check.</td><td><a href="../lessons/0001-anatomy-of-a-rule.html">1</a></td></tr>
+<tr><td><a href="#LIFE-1">LIFE-1</a></td><td>Each scenario MUST create its own <code>BrowserContext</code> and close it when the scenario ends.</td><td><a href="../lessons/0001-anatomy-of-a-rule.html">1</a></td></tr>
+<tr><td><a href="#WAIT-1">WAIT-1</a></td><td>Test code MUST NOT call <code>Thread.sleep()</code> or <code>page.waitForTimeout()</code>.</td><td><a href="../lessons/0001-anatomy-of-a-rule.html">1</a></td></tr>
+<tr><td><a href="#LIFE-2">LIFE-2</a></td><td>Framework code MUST NOT call <code>browser.newPage()</code>.</td><td><a href="../lessons/0002-scenario-lifecycle.html">2</a></td></tr>
+<tr><td><a href="#STATE-1">STATE-1</a></td><td>Step classes, hooks and Page Objects MUST NOT keep scenario state in static fields.</td><td><a href="../lessons/0003-sharing-state-picocontainer.html">3</a></td></tr>
+<tr><td><a href="#PAR-1">PAR-1</a></td><td>Each thread MUST use its own <code>Playwright</code> instance.</td><td><a href="../lessons/0004-parallel-runs.html">4</a></td></tr>
+<tr><td><a href="#PAGE-1">PAGE-1</a></td><td>Locators MUST be created only in Page Objects.</td><td><a href="../lessons/0005-page-objects.html">5</a></td></tr>
+<tr><td><a href="#LOC-1">LOC-1</a></td><td>Page Objects SHOULD locate interactive elements by role and accessible name.</td><td><a href="../lessons/0006-locator-strategy.html">6</a></td></tr>
+<tr><td><a href="#ASSERT-1">ASSERT-1</a></td><td>Checks on page content MUST use Playwright's <code>assertThat()</code>.</td><td><a href="../lessons/0007-waits-and-assertions.html">7</a></td></tr>
+<tr><td><a href="#STRUCT-1">STRUCT-1</a></td><td>Step classes MUST be grouped by domain concept, not by feature file.</td><td><a href="../lessons/0008-project-structure.html">8</a></td></tr>
+<tr><td><a href="#NAME-1">NAME-1</a></td><td>Step definition methods MUST be named in lowerCamelCase.</td><td><a href="../lessons/0009-naming.html">9</a></td></tr>
+<tr><td><a href="#DATA-1">DATA-1</a></td><td>Each scenario MUST create the data it changes.</td><td><a href="../lessons/0010-test-data.html">10</a></td></tr>
+<tr><td><a href="#REP-1">REP-1</a></td><td>Each failed scenario MUST leave a Playwright trace in the CI artifacts.</td><td><a href="../lessons/0011-logging-and-reporting.html">11</a></td></tr>
+<tr><td><a href="#REV-1">REV-1</a></td><td>A style comment that blocks a merge MUST name the ID of a rule in this document.</td><td><a href="../lessons/0012-code-review.html">12</a></td></tr>
+</table>
+<h2>Rules you wrote</h2>
+<p>These come from the exercises and are stored only in this browser. Copy them somewhere safe before you clear its data.</p>
+<div class="myrules"></div>
+<h2>In full</h2>
+<div class="rule" id="DOC-1">
+<p class="statement"><strong>DOC-1.</strong> Every rule in this document MUST have one keyword, a reason, a source (an official link or the words "Team choice"), an example and a check.</p>
+<dl>
+<dt>Why</dt><dd>Readers can tell a requirement from a preference, and can verify it without asking the author.</dd>
+<dt>Source</dt><dd><a href="https://google.github.io/styleguide/javaguide.html#s1-introduction">Google Java Style Guide, section 1</a> and <a href="https://www.rfc-editor.org/rfc/rfc8174.txt">RFC 8174</a>. The five-part layout: Team choice.</dd>
+<dt>Good</dt><dd><pre class="good"><code>Each scenario MUST create its own BrowserContext.</code></pre></dd>
+<dt>Bad</dt><dd><pre class="bad"><code>Tests should be properly isolated.</code></pre></dd>
+<dt>Check</dt><dd>A change to the document is not approved while a part is missing.</dd>
+</dl>
+</div>
+<div class="rule" id="LIFE-1">
+<p class="statement"><strong>LIFE-1.</strong> Each scenario MUST create its own <code>BrowserContext</code> and close it when the scenario ends.</p>
+<dl>
+<dt>Why</dt><dd>State from one scenario can leak into the next, so the failure shows up far from its cause.</dd>
+<dt>Source</dt><dd><a href="https://playwright.dev/java/docs/test-runners#introduction">Playwright Java, Test Runners</a></dd>
+<dt>Good</dt><dd><pre class="good"><code>context = browser.newContext();   // in each scenario</code></pre></dd>
+<dt>Bad</dt><dd><pre class="bad"><code>static Page page;   // survives into the next scenario</code></pre></dd>
+<dt>Check</dt><dd>No <code>static</code> field of type <code>Page</code> or <code>BrowserContext</code>, and every <code>newContext()</code> has a matching <code>close()</code>.</dd>
+</dl>
+</div>
+<div class="rule" id="WAIT-1">
+<p class="statement"><strong>WAIT-1.</strong> Test code MUST NOT call <code>Thread.sleep()</code> or <code>page.waitForTimeout()</code>.</p>
+<dl>
+<dt>Why</dt><dd>"Tests that wait for time are inherently flaky."</dd>
+<dt>Source</dt><dd><a href="https://playwright.dev/java/docs/api/class-page#page-wait-for-timeout">Playwright Java API, Page.waitForTimeout</a></dd>
+<dt>Good</dt><dd><pre class="good"><code>assertThat(shopPage.confirmation()).isVisible();</code></pre></dd>
+<dt>Bad</dt><dd><pre class="bad"><code>Thread.sleep(2000);</code></pre></dd>
+<dt>Check</dt><dd>Search for both method names.</dd>
+</dl>
+</div>
+<div class="rule" id="LIFE-2">
+<p class="statement"><strong>LIFE-2.</strong> Framework code MUST NOT call <code>browser.newPage()</code>.</p>
+<dl>
+<dt>Why</dt><dd>It hides the context, so nobody can trace it, configure it or close it on purpose.</dd>
+<dt>Source</dt><dd><a href="https://playwright.dev/java/docs/api/class-browser#browser-new-page">Playwright Java API, Browser.newPage</a></dd>
+<dt>Good</dt><dd><pre class="good"><code>context = browser.newContext();
+page = context.newPage();</code></pre></dd>
+<dt>Bad</dt><dd><pre class="bad"><code>page = browser.newPage();   // which context is this?</code></pre></dd>
+<dt>Check</dt><dd>Search for <code>browser.newPage(</code>. There should be no hits.</dd>
+</dl>
+</div>
+<div class="rule" id="STATE-1">
+<p class="statement"><strong>STATE-1.</strong> Step classes, hooks and Page Objects MUST NOT keep scenario state in static fields.</p>
+<dl>
+<dt>Why</dt><dd>State leaks into the next scenario, and parallel scenarios overwrite each other.</dd>
+<dt>Source</dt><dd><a href="https://cucumber.io/docs/cucumber/state/#sharing-state-between-scenarios">Cucumber, State</a> and <a href="https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-picocontainer/README.md">cucumber-picocontainer README</a></dd>
+<dt>Good</dt><dd><pre class="good"><code>public OrderSteps(CustomerData customer) {
+  this.customer = customer;
+}</code></pre></dd>
+<dt>Bad</dt><dd><pre class="bad"><code>static String customerName;</code></pre></dd>
+<dt>Check</dt><dd>Search step, hook and page classes for <code>static</code> fields. Only constants may remain.</dd>
+</dl>
+</div>
+<div class="rule" id="PAR-1">
+<p class="statement"><strong>PAR-1.</strong> Each thread MUST use its own <code>Playwright</code> instance.</p>
+<dl>
+<dt>Why</dt><dd>Playwright for Java is not thread safe, so sharing one causes failures that are hard to reproduce.</dd>
+<dt>Source</dt><dd><a href="https://playwright.dev/java/docs/multithreading#introduction">Playwright Java, Multithreading</a></dd>
+<dt>Good</dt><dd><pre class="good"><code>Browser browser = Browsers.forThisThread();</code></pre></dd>
+<dt>Bad</dt><dd><pre class="bad"><code>static final Browser BROWSER =
+    Playwright.create().chromium().launch();</code></pre></dd>
+<dt>Check</dt><dd><code>Playwright.create()</code> appears in one class only, behind a <code>ThreadLocal</code>.</dd>
+</dl>
+</div>
+<div class="rule" id="PAGE-1">
+<p class="statement"><strong>PAGE-1.</strong> Locators MUST be created only in Page Objects.</p>
+<dl>
+<dt>Why</dt><dd>When the screen changes, you edit one class and not every step that uses it.</dd>
+<dt>Source</dt><dd><a href="https://playwright.dev/java/docs/pom#introduction">Playwright Java, Page object models</a></dd>
+<dt>Good</dt><dd><pre class="good"><code>shopPage.placeOrder(customer.name());</code></pre></dd>
+<dt>Bad</dt><dd><pre class="bad"><code>page.locator("form &gt; button").click();   // in a step class</code></pre></dd>
+<dt>Check</dt><dd>Search step classes for <code>getBy</code> and <code>locator(</code>. There should be no hits.</dd>
+</dl>
+</div>
+<div class="rule" id="LOC-1">
+<p class="statement"><strong>LOC-1.</strong> Page Objects SHOULD locate interactive elements by role and accessible name.</p>
+<dl>
+<dt>Why</dt><dd>It matches how users find the element, and it does not depend on the DOM structure.</dd>
+<dt>Source</dt><dd><a href="https://playwright.dev/java/docs/locators#locate-by-role">Playwright Java, Locate by role</a></dd>
+<dt>Good</dt><dd><pre class="good"><code>page.getByRole(AriaRole.BUTTON,
+    new Page.GetByRoleOptions().setName("Place order"))</code></pre></dd>
+<dt>Bad</dt><dd><pre class="bad"><code>page.locator("form &gt; button")</code></pre></dd>
+<dt>Check</dt><dd>Each <code>locator("…")</code> call with CSS or XPath needs a reason in the merge request.</dd>
+</dl>
+</div>
+<div class="rule" id="ASSERT-1">
+<p class="statement"><strong>ASSERT-1.</strong> Checks on page content MUST use Playwright's <code>assertThat()</code>.</p>
+<dl>
+<dt>Why</dt><dd>It retries. A value that is read once and then compared makes the test flaky.</dd>
+<dt>Source</dt><dd><a href="https://playwright.dev/java/docs/api/class-locator#locator-text-content">Playwright Java API, Locator.textContent</a> and <a href="https://playwright.dev/java/docs/test-assertions">Assertions</a></dd>
+<dt>Good</dt><dd><pre class="good"><code>assertThat(shopPage.basket()).hasText("1");</code></pre></dd>
+<dt>Bad</dt><dd><pre class="bad"><code>assertEquals("1", shopPage.basket().textContent());</code></pre></dd>
+<dt>Check</dt><dd>Search steps for <code>assertEquals</code> and <code>assertTrue</code>. None may take a value from a page or locator.</dd>
+</dl>
+</div>
+<div class="rule" id="STRUCT-1">
+<p class="statement"><strong>STRUCT-1.</strong> Step classes MUST be grouped by domain concept, not by feature file.</p>
+<dl>
+<dt>Why</dt><dd>Steps tied to one feature cannot be reused, so the same step gets written again.</dd>
+<dt>Source</dt><dd><a href="https://cucumber.io/docs/guides/anti-patterns/#how-to-decouple-steps--step-definitions">Cucumber, Anti-patterns</a></dd>
+<dt>Good</dt><dd><pre class="good"><code>BasketSteps, OrderSteps</code></pre></dd>
+<dt>Bad</dt><dd><pre class="bad"><code>AddProductToBasketFeatureSteps</code></pre></dd>
+<dt>Check</dt><dd>Compare names: no step class shares its name with a feature file that describes a single flow.</dd>
+</dl>
+</div>
+<div class="rule" id="NAME-1">
+<p class="statement"><strong>NAME-1.</strong> Step definition methods MUST be named in lowerCamelCase.</p>
+<dl>
+<dt>Why</dt><dd>One style for all methods, so names are not discussed in review.</dd>
+<dt>Source</dt><dd><a href="https://google.github.io/styleguide/javaguide.html#s5.2.3-method-names">Google Java Style Guide, 5.2.3 Method names</a></dd>
+<dt>Good</dt><dd><pre class="good"><code>public void placeOrder()</code></pre></dd>
+<dt>Bad</dt><dd><pre class="bad"><code>public void the_customer_places_the_order()</code></pre></dd>
+<dt>Check</dt><dd>Tool: Checkstyle has a ready-made <a href="https://checkstyle.org/google-style.html">Google style configuration</a> that covers method names.</dd>
+</dl>
+</div>
+<div class="rule" id="DATA-1">
+<p class="statement"><strong>DATA-1.</strong> Each scenario MUST create the data it changes.</p>
+<dl>
+<dt>Why</dt><dd>Otherwise it fails when another scenario runs first, later or at the same time.</dd>
+<dt>Source</dt><dd><a href="https://cucumber.io/docs/cucumber/state/#sharing-state-between-scenarios">Cucumber, State</a></dd>
+<dt>Good</dt><dd><pre class="good"><code>private final String name =
+    "Customer " + UUID.randomUUID();</code></pre></dd>
+<dt>Bad</dt><dd><pre class="bad"><code>Given the customer "Ann" from the previous scenario</code></pre></dd>
+<dt>Check</dt><dd>Run the new scenario alone. It has to pass.</dd>
+</dl>
+</div>
+<div class="rule" id="REP-1">
+<p class="statement"><strong>REP-1.</strong> Each failed scenario MUST leave a Playwright trace in the CI artifacts.</p>
+<dl>
+<dt>Why</dt><dd>The cause can be found without running the scenario again.</dd>
+<dt>Source</dt><dd><a href="https://playwright.dev/java/docs/trace-viewer-intro">Playwright Java, Trace viewer</a> and <a href="https://docs.gitlab.com/ci/testing/unit_test_reports/">GitLab, Unit test reports</a>. Making it mandatory: Team choice.</dd>
+<dt>Good</dt><dd><pre class="good"><code>if (scenario.isFailed()) {
+  browser.saveTrace(trace);
+}</code></pre></dd>
+<dt>Bad</dt><dd><pre class="bad"><code>catch (Exception e) {
+  System.out.println("failed");
+}</code></pre></dd>
+<dt>Check</dt><dd>Break one scenario on a branch. The job offers a trace to download.</dd>
+</dl>
+</div>
+<div class="rule" id="REV-1">
+<p class="statement"><strong>REV-1.</strong> A style comment that blocks a merge MUST name the ID of a rule in this document.</p>
+<dl>
+<dt>Why</dt><dd>The discussion is then about a rule everyone agreed on, not about taste.</dd>
+<dt>Source</dt><dd><a href="https://google.github.io/eng-practices/review/reviewer/standard.html#principles">Google, The Standard of Code Review</a>. The use of IDs: Team choice.</dd>
+<dt>Good</dt><dd><pre class="good"><code>WAIT-1: please use assertThat() here.</code></pre></dd>
+<dt>Bad</dt><dd><pre class="bad"><code>I don't like this. Please change it.</code></pre></dd>
+<dt>Check</dt><dd>The author may resolve any style comment that has no rule ID.</dd>
+</dl>
+</div>
+</main>
+<script src="../assets/my-rules.js"></script>
+</body></html>

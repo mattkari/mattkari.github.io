@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 11: Logging and reporting</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 11 of 12 · <a href="../reference/rules.html">Rules so far</a> · <a href="../reference/rule-template.html">Rule template</a></nav>
+
+<h1>Logging and reporting</h1>
+<p class="lede">When a scenario fails in GitLab, the person looking at it should not have to run it again to see what happened.</p>
+
+<h2>Keep a trace of each failure</h2>
+<p>A Playwright trace is a recording you can open afterwards, and "visually see what was happening during each action" (<a href="https://playwright.dev/java/docs/trace-viewer-intro#introduction">Trace viewer</a>). Start it when you create the context, and save it only if the scenario fails:</p>
+<p class="tag good">Good: evidence for failures only</p>
+<pre class="good"><code>@After
+public void keepEvidenceOfFailure(Scenario scenario) {
+  if (scenario.isFailed()) {
+    Path trace = Path.of("target", "traces", UUID.randomUUID() + ".zip");
+    browser.saveTrace(trace);
+    scenario.log("Trace: " + trace);
+    scenario.attach(browser.page().screenshot(), "image/png", "page at failure");
+  }
+}</code></pre>
+<p>This runs before <code>dispose()</code> closes the context, as you saw in lesson 3. One limit: a trace "doesn't record test assertions" (<a href="https://playwright.dev/java/docs/api/class-tracing#tracing-start">Tracing.start</a>). For those you need the error message in the report.</p>
+<h2>Show results in the merge request</h2>
+<pre><code>tests:
+  image: mcr.microsoft.com/playwright/java:v1.66.1-noble   # same version as in pom.xml
+  script:
+    - mvn -B test
+  artifacts:
+    when: always
+    paths:
+      - target/traces/
+      - target/cucumber.html
+    reports:
+      junit: target/surefire-reports/TEST-*.xml</code></pre>
+<ul><li><code>when: always</code> uploads the files even when the job fails (<a href="https://docs.gitlab.com/ci/testing/unit_test_reports/#configure-unit-test-reports">GitLab, Unit test reports</a>).</li>
+<li>If the image and the library differ in version, "Playwright will be unable to locate browser executables" (<a href="https://playwright.dev/java/docs/docker">Docker</a>).</li>
+<li>GitLab ignores duplicate test names: "only the first test is used" (<a href="https://docs.gitlab.com/ci/testing/unit_test_reports/#file-requirements">File requirements</a>). A failing example could go missing. Setting <code>cucumber.junit-platform.naming-strategy=long</code> in Surefire adds feature, scenario and example to the name (<a href="https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-junit-platform-engine/README.md">engine README</a>).</li></ul>
+<h2>Logging</h2>
+<p>I found no official rule about logging for this stack, so expect a Team choice. One practical point: with parallel scenarios, lines in the console mix together. <code>scenario.log()</code> puts the text in the report of the scenario it belongs to.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. Why save the trace in an After hook, not in <code>dispose()</code>?</p>
+<button data-right data-why="It receives the Scenario object, and the context is still open.">The hook knows if the scenario failed</button>
+<button data-why="Speed is not the reason.">The hook runs faster than the method</button>
+<button data-why="It runs before. Afterwards there would be nothing to save.">The hook runs after the context closes</button>
+</fieldset>
+
+<fieldset class="q"><p>2. A job fails and GitLab shows no trace. What do you check first?</p>
+<button data-why="Small files are uploaded like any other.">Whether the trace is too small</button>
+<button data-right data-why="By default, files are uploaded only when the job succeeds.">Whether <code>artifacts:when</code> is set to <code>always</code></button>
+<button data-why="Then the whole job page would be missing.">Whether the reviewer has signed in</button>
+</fieldset>
+
+<fieldset class="q"><p>3. Two outline examples have the same name in the XML, and the second fails. What does GitLab show?</p>
+<button data-why="Duplicate names are not shown twice.">Both of the test results</button>
+<button data-why="It keeps the first one, not the last.">Only the second test result</button>
+<button data-right data-why="The failure is missing from the list, so names must be unique.">Only the first test result</button>
+</fieldset>
+
+<fieldset class="q"><p>4. From lesson 10: what belongs in <code>.gitignore</code>?</p>
+<button data-why="That is a tool, not a file in your project.">The trace viewer</button>
+<button data-right data-why="It can be used to impersonate the test account.">The sign-in state</button>
+<button data-why="They are source code and belong in Git.">The feature files</button>
+</fieldset>
+
+<h2>Write one yourself</h2>
+<p>A teammate sends you this for the document:</p>
+<blockquote>Don't spam the console with System.out.</blockquote>
+<p>Turn it into a rule. Look for an official page first. If there is none, you know what to write.</p>
+<div class="rulecheck" data-id="REP-2"></div>
+<p>The checker looks at form only, and keeps a finished rule in this browser. Paste it into our chat and I will review the content.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<p><strong>REP-2.</strong> Test code MUST NOT write to <code>System.out</code>.</p>
+<p><strong>Why:</strong> In a parallel run the lines of several scenarios mix, so nobody can tell which scenario wrote them. <strong>Source:</strong> Team choice. <strong>Check:</strong> Search for <code>System.out</code>. The alternative is <code>scenario.log()</code>.</p>
+<p>A rule that forbids something should name the replacement, or people will ask in each review.</p>
+</details>
+
+<h2>The rule for your document</h2>
+<div class="rule" id="REP-1">
+<p class="statement"><strong>REP-1.</strong> Each failed scenario MUST leave a Playwright trace in the CI artifacts.</p>
+<dl>
+<dt>Why</dt><dd>The cause can be found without running the scenario again.</dd>
+<dt>Source</dt><dd><a href="https://playwright.dev/java/docs/trace-viewer-intro">Playwright Java, Trace viewer</a> and <a href="https://docs.gitlab.com/ci/testing/unit_test_reports/">GitLab, Unit test reports</a>. Making it mandatory: Team choice.</dd>
+<dt>Good</dt><dd><pre class="good"><code>if (scenario.isFailed()) {
+  browser.saveTrace(trace);
+}</code></pre></dd>
+<dt>Bad</dt><dd><pre class="bad"><code>catch (Exception e) {
+  System.out.println("failed");
+}</code></pre></dd>
+<dt>Check</dt><dd>Break one scenario on a branch. The job offers a trace to download.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://playwright.dev/java/docs/trace-viewer-intro">Playwright Java: Trace viewer</a>. Then open a trace from your own project.</p>
+<p>Anything unclear, or different in your framework? Ask me in the chat. I'm your teacher for this course, so bring real examples.</p>
+<p>Next: <a href="0012-code-review.html">Lesson 12: Code review, and getting it adopted</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/rule-check.js"></script>
+</body></html>

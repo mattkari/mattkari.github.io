@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Playwright for Java: coding standards course</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body><main>
+<h1>Coding standards for Playwright for Java</h1>
+<p class="lede">Twelve short lessons. Each one gives you a rule for your team's standards document, with an official source.</p>
+<p>Stack: Playwright for Java, Cucumber 7 on JUnit 5, PicoContainer, Maven and GitLab CI.</p>
+<h2>Lessons</h2>
+<ol class="lessons">
+<li data-ex="WAIT-1"><a href="lessons/0001-anatomy-of-a-rule.html">Anatomy of a rule</a><br><span class="soft">How to write a rule that a reviewer can enforce.</span></li>
+<li data-ex="LIFE-3"><a href="lessons/0002-scenario-lifecycle.html">What lives how long</a><br><span class="soft">Framework code MUST NOT call <code>browser.newPage()</code>.</span></li>
+<li data-ex="STATE-2"><a href="lessons/0003-sharing-state-picocontainer.html">Sharing state with PicoContainer</a><br><span class="soft">Step classes, hooks and Page Objects MUST NOT keep scenario state in static fields.</span></li>
+<li data-ex="PAR-2"><a href="lessons/0004-parallel-runs.html">Parallel runs</a><br><span class="soft">Each thread MUST use its own <code>Playwright</code> instance.</span></li>
+<li data-ex="PAGE-2"><a href="lessons/0005-page-objects.html">Page Object design</a><br><span class="soft">Locators MUST be created only in Page Objects.</span></li>
+<li data-ex="LOC-2"><a href="lessons/0006-locator-strategy.html">Locator strategy</a><br><span class="soft">Page Objects SHOULD locate interactive elements by role and accessible name.</span></li>
+<li data-ex="ASSERT-2"><a href="lessons/0007-waits-and-assertions.html">Waits and assertions</a><br><span class="soft">Checks on page content MUST use Playwright's <code>assertThat()</code>.</span></li>
+<li data-ex="STRUCT-2"><a href="lessons/0008-project-structure.html">Project structure</a><br><span class="soft">Step classes MUST be grouped by domain concept, not by feature file.</span></li>
+<li data-ex="NAME-2"><a href="lessons/0009-naming.html">Naming</a><br><span class="soft">Step definition methods MUST be named in lowerCamelCase.</span></li>
+<li data-ex="DATA-2"><a href="lessons/0010-test-data.html">Test data</a><br><span class="soft">Each scenario MUST create the data it changes.</span></li>
+<li data-ex="REP-2"><a href="lessons/0011-logging-and-reporting.html">Logging and reporting</a><br><span class="soft">Each failed scenario MUST leave a Playwright trace in the CI artifacts.</span></li>
+<li data-ex="REV-2"><a href="lessons/0012-code-review.html">Code review, and getting it adopted</a><br><span class="soft">A style comment that blocks a merge MUST name the ID of a rule in this document.</span></li>
+</ol>
+<h2>Practice and reference</h2>
+<ul>
+<li><a href="review.html">Mixed review</a>: eight random questions from all lessons. Try it a few days after a lesson.</li>
+<li><a href="reference/rules.html">Rules so far</a>: every rule in full, plus the ones you wrote.</li>
+<li><a href="reference/rule-template.html">Rule template</a>: one page to print.</li>
+</ul>
+</main>
+<script src="assets/my-rules.js"></script>
+</body></html>

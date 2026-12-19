@@ -1,0 +1,43 @@
+/* Shared stylesheet. Every lesson and reference page links this file. */
+:root{--bg:#fffff8;--ink:#1a1a1a;--soft:#5c5c55;--line:#d9d8cc;--panel:#f6f5ea;--accent:#8a2b12;--ok:#1f6b3a;--no:#a3261b}
+@media (prefers-color-scheme:dark){:root{--bg:#171714;--ink:#e8e6dc;--soft:#a5a296;--line:#3b3a33;--panel:#21201b;--accent:#e58f6f;--ok:#7cc894;--no:#f08a7c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.125rem/1.6 "ETBembo","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+main{max-width:44rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+nav{font-size:.95rem;color:var(--soft);margin-bottom:2rem}
+h1{font-weight:400;font-size:2.3rem;line-height:1.15;margin:0 0 .5rem}
+h2{font-weight:400;font-size:1.5rem;line-height:1.25;margin:2.75rem 0 .6rem}
+h3{font-size:1.1rem;margin:1.5rem 0 .3rem}
+.lede{color:var(--soft);font-style:italic;margin:0 0 1.5rem}
+a{color:var(--accent);text-underline-offset:.15em}
+code,pre,textarea,input{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,monospace}
+code{font-size:.85em;overflow-wrap:anywhere}
+pre code{overflow-wrap:normal}
+pre{background:var(--panel);border-left:3px solid var(--line);padding:.8rem 1rem;overflow-x:auto;font-size:.82rem;line-height:1.5;margin:.5rem 0 1rem}
+pre code{font-size:inherit}
+pre.good{border-left-color:var(--ok)} pre.bad{border-left-color:var(--no)}
+.tag{font-size:.9rem;font-weight:700;margin:1rem 0 0} .tag.good{color:var(--ok)} .tag.bad{color:var(--no)}
+table{border-collapse:collapse;width:100%;font-size:1rem;margin:.75rem 0 1.25rem}
+th,td{text-align:left;vertical-align:top;padding:.45rem .75rem .45rem 0;border-bottom:1px solid var(--line)}
+th{font-weight:700}
+blockquote{margin:1rem 0;padding-left:1rem;border-left:3px solid var(--line);color:var(--soft)}
+.rule{border:1px solid var(--line);border-top:4px solid var(--accent);background:var(--panel);padding:1rem 1.25rem;margin:1rem 0}
+.rule dl{margin:.5rem 0 0} .rule dt{font-weight:700;margin-top:.55rem} .rule dd{margin:0}
+.rule .statement{font-size:1.2rem;margin:0}
+.rule dd pre{margin:.3rem 0}
+.lessons li{padding:.35rem 0 .35rem .3rem}.soft{color:var(--soft);font-size:1rem}.done{color:var(--ok);font-size:.95rem}
+.q a{font-size:.95rem}
+/* quiz.js */
+.q{border:0;border-top:1px solid var(--line);padding:1rem 0 .5rem;margin:0}
+.q p{margin:0 0 .6rem}
+.q button{display:block;width:100%;text-align:left;margin:.4rem 0;padding:.6rem .8rem;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:1.02rem;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.q button:hover{background:var(--panel)}
+.q button.ok{border-color:var(--ok);box-shadow:inset 4px 0 var(--ok)} .q button.no{border-color:var(--no);box-shadow:inset 4px 0 var(--no)}
+.feedback{min-height:1.6em;color:var(--soft)}
+/* rule-check.js */
+.rulecheck label{display:block;font-weight:700;margin:.8rem 0 .2rem}
+.rulecheck textarea,.rulecheck input{width:100%;padding:.55rem .7rem;border:1px solid var(--line);background:var(--panel);color:inherit;font-size:.88rem;line-height:1.5}
+.go{margin-top:1rem;padding:.55rem 1.1rem;font:inherit;border:1px solid var(--accent);background:var(--accent);color:var(--bg);cursor:pointer}
+.rulecheck ul{list-style:none;padding:0} .rulecheck li{padding:.15rem 0} .rulecheck li.ok{color:var(--ok)} .rulecheck li.no{color:var(--no)}
+@media print{body{background:#fff;color:#000;font-size:11pt}nav,.noprint{display:none}main{max-width:none;padding:0}pre,.rule,table{break-inside:avoid}a{color:inherit}}

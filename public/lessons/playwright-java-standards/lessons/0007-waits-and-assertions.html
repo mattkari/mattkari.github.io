@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 7: Waits and assertions</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 7 of 12 · <a href="../reference/rules.html">Rules so far</a> · <a href="../reference/rule-template.html">Rule template</a></nav>
+
+<h1>Waits and assertions</h1>
+<p class="lede">Playwright already waits for you, in two places. Most flaky tests come from code that bypasses one of them.</p>
+
+<h2>Where the waiting happens</h2>
+<ul><li><strong>Actions wait.</strong> Before a click, Playwright checks that the element is visible, stable, enabled and not covered (<a href="https://playwright.dev/java/docs/actionability#introduction">Auto-waiting</a>).</li>
+<li><strong>Assertions retry.</strong> Playwright's <code>assertThat()</code> checks again "until the condition is met or the timeout is reached". The default timeout is 5 seconds (<a href="https://playwright.dev/java/docs/test-assertions#introduction">Assertions</a>).</li></ul>
+<h2>The trap: reading a value yourself</h2>
+<p>In the practice project, the basket updates 400 ms after the click. Both versions below look right, but only one passes.</p>
+<p class="tag good">Good: retries until the text is 1</p>
+<pre class="good"><code>import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+
+assertThat(shopPage.basket()).hasText("1");</code></pre>
+<p class="tag bad">Bad: reads once</p>
+<pre class="bad"><code>import static org.junit.jupiter.api.Assertions.assertEquals;
+
+assertEquals("1", shopPage.basket().textContent());   // reads once, gets 0</code></pre>
+<p>The API reference warns about this: "prefer assertThat(locator).hasText() to avoid flakiness" (<a href="https://playwright.dev/java/docs/api/class-locator#locator-text-content">Locator.textContent</a>). The same goes for <a href="https://playwright.dev/java/docs/api/class-locator#locator-is-visible"><code>isVisible()</code></a>.</p>
+<h2>Sample code again</h2>
+<p>Playwright's <a href="https://playwright.dev/java/docs/test-runners#junit">Test Runners</a> page itself uses <code>assertEquals(…, page.url())</code>. The page is about setting up JUnit, not about assertions. As in lesson 1, the page that gives a recommendation for your case wins. Here you would write <code>assertThat(page).hasURL(…)</code>.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. What does <code>assertEquals("1", basket.textContent())</code> do when the basket is slow?</p>
+<button data-why="Only Playwright&#x27;s own assertions retry the comparison.">It waits up to five seconds</button>
+<button data-right data-why="The text is read one time, before the update arrives.">It compares only once, then fails</button>
+<button data-why="Nothing reloads the page.">It reloads the page, then compares</button>
+</fieldset>
+
+<fieldset class="q"><p>2. A button is disabled for a second. What should the step do before clicking?</p>
+<button data-right data-why="That is one of the checks before each click.">Nothing, because click waits for enabled</button>
+<button data-why="That breaks WAIT-1 and wastes time on fast runs.">Sleep, because the button needs time</button>
+<button data-why="Click does not fail at once. It waits until its timeout.">Loop, because click fails at once</button>
+</fieldset>
+
+<fieldset class="q"><p>3. Which of these checks retries?</p>
+<button data-why="isVisible() returns the answer right away."><code>assertTrue(banner.isVisible())</code></button>
+<button data-why="The count is read once, then compared."><code>assertEquals(1, rows.count())</code></button>
+<button data-right data-why="It checks again until the count is 1 or time runs out."><code>assertThat(rows).hasCount(1)</code></button>
+</fieldset>
+
+<fieldset class="q"><p>4. From lesson 1: what does WAIT-1 forbid?</p>
+<button data-right data-why="Thread.sleep() and page.waitForTimeout().">Fixed pauses in test code</button>
+<button data-why="A timeout is a limit, not a pause, so it is fine.">All timeouts in test code</button>
+<button data-why="A rule about test code cannot forbid that.">Slow pages in test runs</button>
+</fieldset>
+
+<h2>Write one yourself</h2>
+<p>A teammate sends you this for the document:</p>
+<blockquote>If it's slow, just increase the timeout.</blockquote>
+<p>Turn it into a rule. The <a href="https://playwright.dev/java/docs/test-assertions#setting-a-custom-timeout">Assertions</a> page shows two ways to set a timeout. Does it recommend one?</p>
+<div class="rulecheck" data-id="ASSERT-2"></div>
+<p>The checker looks at form only, and keeps a finished rule in this browser. Paste it into our chat and I will review the content.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<p><strong>ASSERT-2.</strong> A longer assertion timeout SHOULD be set on that one assertion, not globally.</p>
+<p><strong>Why:</strong> A higher global timeout makes every real failure slower and hides new slowness. <strong>Source:</strong> Team choice. <strong>Check:</strong> Search for <code>setDefaultAssertionTimeout</code>. It appears at most once, in the setup code.</p>
+<p>The page shows both ways and recommends neither. It proves the option exists, but the preference is yours, so "Team choice" is the honest source.</p>
+</details>
+
+<h2>The rule for your document</h2>
+<div class="rule" id="ASSERT-1">
+<p class="statement"><strong>ASSERT-1.</strong> Checks on page content MUST use Playwright's <code>assertThat()</code>.</p>
+<dl>
+<dt>Why</dt><dd>It retries. A value that is read once and then compared makes the test flaky.</dd>
+<dt>Source</dt><dd><a href="https://playwright.dev/java/docs/api/class-locator#locator-text-content">Playwright Java API, Locator.textContent</a> and <a href="https://playwright.dev/java/docs/test-assertions">Assertions</a></dd>
+<dt>Good</dt><dd><pre class="good"><code>assertThat(shopPage.basket()).hasText("1");</code></pre></dd>
+<dt>Bad</dt><dd><pre class="bad"><code>assertEquals("1", shopPage.basket().textContent());</code></pre></dd>
+<dt>Check</dt><dd>Search steps for <code>assertEquals</code> and <code>assertTrue</code>. None may take a value from a page or locator.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://playwright.dev/java/docs/test-assertions">Playwright Java: Assertions</a>. Look through the table of assertions once, so you know what exists.</p>
+<p>Anything unclear, or different in your framework? Ask me in the chat. I'm your teacher for this course, so bring real examples.</p>
+<p>Next: <a href="0008-project-structure.html">Lesson 8: Project structure</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/rule-check.js"></script>
+</body></html>
