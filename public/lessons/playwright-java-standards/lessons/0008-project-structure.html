@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 8: Project structure</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 8 of 12 · <a href="../reference/rules.html">Rules so far</a> · <a href="../reference/rule-template.html">Rule template</a></nav>
+
+<h1>Project structure</h1>
+<p class="lede">Maven decides the top folders. Cucumber has one strong opinion about step classes. The rest is yours.</p>
+
+<h2>What Maven gives you</h2>
+<p>Maven expects test code in <code>src/test/java</code> and test files in <code>src/test/resources</code>, and says: "Try to conform to this structure as much as possible" (<a href="https://maven.apache.org/guides/introduction/introduction-to-the-standard-directory-layout.html">Standard Directory Layout</a>).</p>
+<pre><code>src/test/java/com/example/shop/
+  RunCucumberTest.java      the suite class Maven starts
+  support/                  browser lifecycle and hooks
+  pages/                    Page Objects
+  steps/                    step classes, one per domain concept
+src/test/resources/
+  features/                 .feature files
+  junit-platform.properties</code></pre>
+<p>The <code>support</code>, <code>pages</code> and <code>steps</code> packages are my suggestion. No official page prescribes them, so mark them Team choice.</p>
+<h2>What Cucumber warns about</h2>
+<p>A step class for each feature file looks tidy at first. Cucumber lists it as an anti-pattern: it "may lead to an explosion of step definitions, code duplication, and high maintenance costs". The advice is to "Organise your steps by domain concept" (<a href="https://cucumber.io/docs/guides/anti-patterns/#how-to-decouple-steps--step-definitions">Anti-patterns</a>).</p>
+<p class="tag good">Good: named after the domain</p>
+<pre class="good"><code>steps/BasketSteps.java
+steps/OrderSteps.java</code></pre>
+<p class="tag bad">Bad: named after a feature file</p>
+<pre class="bad"><code>steps/AddProductToBasketFeatureSteps.java
+steps/BasketRegressionSprint12Steps.java</code></pre>
+<h2>Why you need the suite class</h2>
+<p>Maven Surefire can't find feature files by itself. The engine README suggests a <code>@Suite</code> class as a workaround (<a href="https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-junit-platform-engine/README.md">cucumber-junit-platform-engine README</a>). Surefire finds that class by its name, for example when it ends with <code>Test</code> (<a href="https://maven.apache.org/surefire/maven-surefire-plugin/examples/inclusion-exclusion.html">Surefire, Inclusions</a>). Rename it to <code>CucumberRunner</code> and it no longer matches the default patterns. I tried this in the practice project: no scenario ran, and the build was still green.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. A new feature file needs three basket steps. Where do they go?</p>
+<button data-why="That ties the steps to one feature file.">Into that feature's own class</button>
+<button data-right data-why="The steps belong to the basket, whatever feature uses them.">Into the existing class <code>BasketSteps</code></button>
+<button data-why="It is not a domain concept, and it grows without limit.">Into one class called <code>CommonSteps</code></button>
+</fieldset>
+
+<fieldset class="q"><p>2. You rename <code>RunCucumberTest</code> to <code>CucumberRunner</code>. What happens in CI?</p>
+<button data-right data-why="The name does not match the default patterns of Surefire.">The scenarios are no longer found</button>
+<button data-why="Nothing starts them any more, and the build stays green.">The scenarios run twice as often</button>
+<button data-why="The code still compiles, which makes this hard to notice.">The compiler reports a missing class</button>
+</fieldset>
+
+<fieldset class="q"><p>3. Which of these has an official source?</p>
+<button data-why="That is a sensible choice by the team, not a standard.">The extra package called <code>support</code></button>
+<button data-why="No official page suggests that.">A separate folder per sprint</button>
+<button data-right data-why="Maven defines this folder for test resources.">All test files in <code>src/test/resources</code></button>
+</fieldset>
+
+<fieldset class="q"><p>4. From lesson 7: which check belongs in a <code>Then</code> step?</p>
+<button data-right data-why="It retries until the text is right."><code>assertThat(basket).hasText("1")</code></button>
+<button data-why="It reads the text once."><code>assertEquals("1", basket.textContent())</code></button>
+<button data-why="It asks once, and it checks something else."><code>assertTrue(basket.isVisible())</code></button>
+</fieldset>
+
+<h2>Write one yourself</h2>
+<p>A teammate sends you this for the document:</p>
+<blockquote>Put test stuff in sensible folders.</blockquote>
+<p>Turn it into a rule. Use the <a href="https://maven.apache.org/guides/introduction/introduction-to-the-standard-directory-layout.html">Standard Directory Layout</a>.</p>
+<div class="rulecheck" data-id="STRUCT-2"></div>
+<p>The checker looks at form only, and keeps a finished rule in this browser. Paste it into our chat and I will review the content.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<p><strong>STRUCT-2.</strong> Feature files MUST be stored under <code>src/test/resources/features</code>.</p>
+<p><strong>Why:</strong> Maven copies this folder to the test classpath, so the suite finds new features without extra configuration. <strong>Source:</strong> Maven, Standard Directory Layout. <strong>Check:</strong> No <code>.feature</code> file exists outside that folder.</p>
+<p>The source covers <code>src/test/resources</code>. The <code>features</code> folder inside it is a Team choice, and the rule can say so.</p>
+</details>
+
+<h2>The rule for your document</h2>
+<div class="rule" id="STRUCT-1">
+<p class="statement"><strong>STRUCT-1.</strong> Step classes MUST be grouped by domain concept, not by feature file.</p>
+<dl>
+<dt>Why</dt><dd>Steps tied to one feature cannot be reused, so the same step gets written again.</dd>
+<dt>Source</dt><dd><a href="https://cucumber.io/docs/guides/anti-patterns/#how-to-decouple-steps--step-definitions">Cucumber, Anti-patterns</a></dd>
+<dt>Good</dt><dd><pre class="good"><code>BasketSteps, OrderSteps</code></pre></dd>
+<dt>Bad</dt><dd><pre class="bad"><code>AddProductToBasketFeatureSteps</code></pre></dd>
+<dt>Check</dt><dd>Compare names: no step class shares its name with a feature file that describes a single flow.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://cucumber.io/docs/guides/anti-patterns/">Cucumber: Anti-patterns</a>. Short, with examples in Java.</p>
+<p>Anything unclear, or different in your framework? Ask me in the chat. I'm your teacher for this course, so bring real examples.</p>
+<p>Next: <a href="0009-naming.html">Lesson 9: Naming</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/rule-check.js"></script>
+</body></html>

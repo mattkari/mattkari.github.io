@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 12: Code review, and getting it adopted</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 12 of 12 · <a href="../reference/rules.html">Rules so far</a> · <a href="../reference/rule-template.html">Rule template</a></nav>
+
+<h1>Code review, and getting it adopted</h1>
+<p class="lede">A standard only works if reviews use it. This lesson connects the two, and ends with a full practice review.</p>
+
+<h2>What a reviewer may block</h2>
+<p>Google's review guide treats the style guide as "the absolute authority". Any style point that is not in it "is a matter of personal preference" (<a href="https://google.github.io/eng-practices/review/reviewer/standard.html#principles">The Standard of Code Review</a>). Reviewers should not block a change "based only on personal style preferences" (<a href="https://google.github.io/eng-practices/review/reviewer/looking-for.html#style">What to look for</a>).</p>
+<p>This is what your rule IDs are for:</p>
+<table><tr><th>Comment</th><th>Effect</th></tr>
+<tr><td><code>PAGE-1: move this locator to ShopPage.</code></td><td>Breaks a MUST, so it blocks</td></tr>
+<tr><td><code>LOC-1: why CSS here?</code></td><td>Breaks a SHOULD, so the author explains or fixes</td></tr>
+<tr><td><code>Nit: I'd call this basketSize.</code></td><td>No rule, so the author decides</td></tr></table>
+<p>The "Nit:" label is Google's. The effects for MUST and SHOULD are my suggestion from lesson 1.</p>
+<h2>Old code</h2>
+<p>Your framework already breaks some of the new rules. Google's answer: new changes follow the guide, and you "file a bug and add a TODO for cleaning up existing code" (<a href="https://google.github.io/eng-practices/review/reviewer/looking-for.html#consistency">Consistency</a>). Large clean-ups go in a separate change, not mixed with others.</p>
+<h2>Getting the team to agree</h2>
+<p>No official page covers this, so take it as advice:</p>
+<ol><li>Begin with the rules that have an official source. They are easy to accept.</li>
+<li>Vote on each Team choice. People keep rules they helped to make.</li>
+<li>Let a tool check what it can, such as names and forbidden calls.</li>
+<li>Change the document by merge request, reviewed like code.</li></ol>
+<h2>Practice review</h2>
+<p>Find the broken rules in this merge request. There are six. Write down the rule IDs before you open the answer.</p>
+<p class="tag bad">Merge request</p>
+<pre class="bad"><code>public class CheckoutFeatureSteps {
+  static String customerName = "Ann";
+  private final Page page;
+
+  public CheckoutFeatureSteps(ScenarioBrowser browser) {
+    page = browser.page();
+  }
+
+  @When("the customer places the order")
+  public void the_customer_places_the_order() throws InterruptedException {
+    page.locator("form &gt; button").click();
+    Thread.sleep(2000);
+    assertEquals("Order placed for " + customerName,
+        page.getByRole(AriaRole.STATUS).textContent());
+  }
+}</code></pre>
+<details><summary>Show the answer</summary><ul>
+<li><strong>STRUCT-1</strong>: the class is named after a feature file.</li>
+<li><strong>STATE-1</strong>: <code>customerName</code> is static scenario state.</li>
+<li><strong>NAME-1</strong>: the method name uses underscores.</li>
+<li><strong>PAGE-1</strong>: there are locators in a step class.</li>
+<li><strong>WAIT-1</strong>: <code>Thread.sleep()</code>.</li>
+<li><strong>ASSERT-1</strong>: the text is read once and then compared.</li></ul>
+<p>Two more points are worth a comment: the button is found by CSS (LOC-1, a SHOULD), and the name "Ann" is not unique (DATA-1). Did you see that the sleep and the <code>assertEquals</code> belong together? With <code>assertThat()</code>, the sleep is not needed.</p></details>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. A colleague dislikes a variable name. No rule covers it. Which comment fits?</p>
+<button data-why="No rule backs it, so it cannot block.">Blocking: please rename this variable now</button>
+<button data-right data-why="It gives an opinion, and the author decides.">Nit: I would call this <code>basketSize</code></button>
+<button data-why="A wrong rule ID makes the other IDs less credible.">PAGE-1: please rename this one variable</button>
+</fieldset>
+
+<fieldset class="q"><p>2. A new step follows the rules, but the old class around it does not. What now?</p>
+<button data-right data-why="New code follows the standard, and old code gets its own change.">Approve, and open a clean-up ticket</button>
+<button data-why="It mixes a large clean-up with another change.">Reject until the class is clean</button>
+<button data-why="One old class is no reason to give up a rule.">Approve, and drop the broken rule</button>
+</fieldset>
+
+<fieldset class="q"><p>3. An author ignores a SHOULD rule without saying why. What do you do?</p>
+<button data-why="MAY means optional. SHOULD needs a valid reason.">Nothing, as SHOULD is only optional</button>
+<button data-why="SHOULD allows exceptions, if the author has thought about them.">Block it, as SHOULD means MUST</button>
+<button data-right data-why="A good reason is enough. Without one, the code changes.">Ask why, as SHOULD needs reasons</button>
+</fieldset>
+
+<fieldset class="q"><p>4. From lesson 11: which evidence does a failed scenario leave?</p>
+<button data-right data-why="You can open it without running the scenario again.">A trace in the artifacts</button>
+<button data-why="Build output does not belong in Git.">A video in the repository</button>
+<button data-why="It does not show what the page looked like.">A message in the chat</button>
+</fieldset>
+
+<h2>Write one yourself</h2>
+<p>A teammate sends you this for the document:</p>
+<blockquote>Old code should be updated at some point.</blockquote>
+<p>Turn it into a rule. Use the <a href="https://google.github.io/eng-practices/review/reviewer/looking-for.html#consistency">Consistency</a> section.</p>
+<div class="rulecheck" data-id="REV-2"></div>
+<p>The checker looks at form only, and keeps a finished rule in this browser. Paste it into our chat and I will review the content.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<p><strong>REV-2.</strong> A merge request MUST follow this document in every line it adds or changes.</p>
+<p><strong>Why:</strong> The code base improves with each change, and nobody has to stop for a big clean-up. <strong>Source:</strong> Google, What to look for in a code review: Consistency. <strong>Check:</strong> The reviewer looks at the changed lines. Old violations nearby get a ticket.</p>
+<p>"At some point" never comes. "Every line it adds or changes" can be checked today.</p>
+</details>
+
+<h2>The rule for your document</h2>
+<div class="rule" id="REV-1">
+<p class="statement"><strong>REV-1.</strong> A style comment that blocks a merge MUST name the ID of a rule in this document.</p>
+<dl>
+<dt>Why</dt><dd>The discussion is then about a rule everyone agreed on, not about taste.</dd>
+<dt>Source</dt><dd><a href="https://google.github.io/eng-practices/review/reviewer/standard.html#principles">Google, The Standard of Code Review</a>. The use of IDs: Team choice.</dd>
+<dt>Good</dt><dd><pre class="good"><code>WAIT-1: please use assertThat() here.</code></pre></dd>
+<dt>Bad</dt><dd><pre class="bad"><code>I don't like this. Please change it.</code></pre></dd>
+<dt>Check</dt><dd>The author may resolve any style comment that has no rule ID.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://google.github.io/eng-practices/review/reviewer/standard.html">Google: The Standard of Code Review</a>. Two pages, worth sharing with your team.</p>
+<p>Anything unclear, or different in your framework? Ask me in the chat. I'm your teacher for this course, so bring real examples.</p>
+<p>This was the last lesson. Next: <a href="../review.html">a mixed review</a> of all of them, then write your document from <a href="../reference/rules.html">the rules so far</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/rule-check.js"></script>
+</body></html>

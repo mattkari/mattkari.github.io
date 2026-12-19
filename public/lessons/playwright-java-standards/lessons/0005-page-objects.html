@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 5: Page Object design</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 5 of 12 · <a href="../reference/rules.html">Rules so far</a> · <a href="../reference/rule-template.html">Rule template</a></nav>
+
+<h1>Page Object design</h1>
+<p class="lede">The official guide is one short page. It settles less than you might expect, so your team has to decide the rest.</p>
+
+<h2>What the guide gives you</h2>
+<p>Two reasons, and both make good rules (<a href="https://playwright.dev/java/docs/pom#introduction">Page object models</a>):</p>
+<ul><li>Easier authoring: "a higher-level API which suits your application"</li>
+<li>Easier maintenance: "capturing element selectors in one place"</li></ul>
+<p class="tag good">Good: private locators, one method per user task</p>
+<pre class="good"><code>public class ShopPage {
+  private final Locator nameInput;
+  private final Locator placeOrderButton;
+
+  public ShopPage(ScenarioBrowser browser) {
+    Page page = browser.page();
+    nameInput = page.getByLabel("Your name");
+    placeOrderButton =
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Place order"));
+  }
+
+  public void placeOrder(String customerName) {
+    nameInput.fill(customerName);
+    placeOrderButton.click();
+  }
+}</code></pre>
+<p class="tag bad">Bad: locators in a step</p>
+<pre class="bad"><code>@When("the customer places the order")
+public void placeOrder() {
+  page.locator("input[name=name]").fill("Ann");
+  page.locator("form &gt; button").click();
+}</code></pre>
+<h2>No PageFactory, no stale elements</h2>
+<p>A Selenium <code>WebElement</code> points at one element that was found earlier. A Playwright <code>Locator</code> is a description: "Every time a locator is used for an action, an up-to-date DOM element is located in the page" (<a href="https://playwright.dev/java/docs/locators#locating-elements">Locators</a>). So you can create all locators in the constructor, before the page has loaded.</p>
+<h2>What the guide leaves open</h2>
+<p>Should a Page Object contain assertions? The guide doesn't say. Both answers work, so pick one and mark it <strong>Team choice</strong>:</p>
+<ul><li><strong>Assertions in <code>Then</code> steps</strong> (my recommendation): the page exposes a <code>Locator</code> for checking, and the step shows what is expected.</li>
+<li><strong>Assertions in the page</strong>: steps get shorter, but the expected result is one click further away.</li></ul>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. A button gets a new label. With good Page Objects, what do you edit?</p>
+<button data-right data-why="The locator is in one place, so one edit is enough.">One Page Object class</button>
+<button data-why="That happens when steps contain locators.">Every affected step class</button>
+<button data-why="Feature files describe behaviour, so they should not change.">Each affected feature file</button>
+</fieldset>
+
+<fieldset class="q"><p>2. Why is it safe to create locators in the constructor?</p>
+<button data-why="Nothing is looked up in the constructor.">The constructor waits until elements appear</button>
+<button data-why="It creates the object once per scenario and does not refresh it.">PicoContainer reloads them before every step</button>
+<button data-right data-why="A locator is a description, not an element that was found.">Each action looks the element up</button>
+</fieldset>
+
+<fieldset class="q"><p>3. The team argues whether Page Objects may assert. What goes in the Source field?</p>
+<button data-why="It does not answer this question, so it is not evidence.">The Page Object guide from Playwright</button>
+<button data-right data-why="Readers then know the team may vote on it again.">The two words <em>Team choice</em> only</button>
+<button data-why="It is not an official source, and others say the opposite.">A popular blog post about testing</button>
+</fieldset>
+
+<fieldset class="q"><p>4. From lesson 4: may a Page Object be shared by two threads?</p>
+<button data-why="Final fields do not make the Playwright objects inside thread safe.">Yes, if its fields are final</button>
+<button data-right data-why="Playwright objects must stay on the thread that created them.">No, its Page belongs to one</button>
+<button data-why="Reading text is also a Playwright call.">Yes, if both only read text</button>
+</fieldset>
+
+<h2>Write one yourself</h2>
+<p>A teammate sends you this for the document:</p>
+<blockquote>Page methods should be nice and high-level.</blockquote>
+<p>Turn it into a rule. Start from the sentence about a higher-level API in the <a href="https://playwright.dev/java/docs/pom#introduction">guide</a>. Then find something a reviewer can see.</p>
+<div class="rulecheck" data-id="PAGE-2"></div>
+<p>The checker looks at form only, and keeps a finished rule in this browser. Paste it into our chat and I will review the content.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<p><strong>PAGE-2.</strong> Public Page Object methods SHOULD perform one user task, such as <code>placeOrder()</code>, not one click.</p>
+<p><strong>Why:</strong> Steps that list clicks must be rewritten whenever the screen changes. <strong>Source:</strong> Page object models, Introduction. <strong>Check:</strong> Look for public method names that start with <code>click</code>, <code>fill</code> or <code>type</code>.</p>
+<p>The check turns "high-level" into something you can search for.</p>
+</details>
+
+<h2>The rule for your document</h2>
+<div class="rule" id="PAGE-1">
+<p class="statement"><strong>PAGE-1.</strong> Locators MUST be created only in Page Objects.</p>
+<dl>
+<dt>Why</dt><dd>When the screen changes, you edit one class and not every step that uses it.</dd>
+<dt>Source</dt><dd><a href="https://playwright.dev/java/docs/pom#introduction">Playwright Java, Page object models</a></dd>
+<dt>Good</dt><dd><pre class="good"><code>shopPage.placeOrder(customer.name());</code></pre></dd>
+<dt>Bad</dt><dd><pre class="bad"><code>page.locator("form &gt; button").click();   // in a step class</code></pre></dd>
+<dt>Check</dt><dd>Search step classes for <code>getBy</code> and <code>locator(</code>. There should be no hits.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://playwright.dev/java/docs/pom">Playwright Java: Page object models</a>. While you read, note what it does not say.</p>
+<p>Anything unclear, or different in your framework? Ask me in the chat. I'm your teacher for this course, so bring real examples.</p>
+<p>Next: <a href="0006-locator-strategy.html">Lesson 6: Locator strategy</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/rule-check.js"></script>
+</body></html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 9: Naming</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 9 of 12 · <a href="../reference/rules.html">Rules so far</a> · <a href="../reference/rule-template.html">Rule template</a></nav>
+
+<h1>Naming</h1>
+<p class="lede">Google has already written most of this section for you. Your work is to point at it, and to fill in what it leaves open.</p>
+
+<h2>The rules you can adopt as they are</h2>
+<table><tr><th>What</th><th>Style</th><th>Example</th></tr>
+<tr><td>Package</td><td>Lowercase, no underscores</td><td><code>com.example.shop.pages</code></td></tr>
+<tr><td>Class</td><td>UpperCamelCase, a noun</td><td><code>ShopPage</code></td></tr>
+<tr><td>Method</td><td>lowerCamelCase, a verb</td><td><code>placeOrder</code></td></tr>
+<tr><td>Constant</td><td>UPPER_SNAKE_CASE</td><td><code>BASE_URL</code></td></tr>
+<tr><td>Acronym in a name</td><td>Treated as a word</td><td><code>customerId</code>, not <code>customerID</code></td></tr></table>
+<p>All from <a href="https://google.github.io/styleguide/javaguide.html#s5-naming">Google Java Style Guide, section 5</a>. One more that often comes up in review: "special prefixes or suffixes are not used", so no <code>mPage</code> and no <code>page_</code>.</p>
+<h2>Where Cucumber and Google differ</h2>
+<p>Cucumber's documentation names a step method <code>i_have_n_cukes_in_my_belly</code> (<a href="https://cucumber.io/docs/cucumber/step-definitions/">Step definitions</a>), and its generated snippets use underscores by default. Google allows underscores only in JUnit test methods (<a href="https://google.github.io/styleguide/javaguide.html#s5.2.3-method-names">section 5.2.3</a>). A step definition is not a JUnit test method, so if you adopt Google style, it gets lowerCamelCase.</p>
+<p>You can set Cucumber to suggest the right style (<a href="https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-junit-platform-engine/README.md">engine README</a>):</p>
+<pre><code>cucumber.snippet-type=camelcase</code></pre>
+<p class="tag good">Good</p>
+<pre class="good"><code>@When("the customer places the order")
+public void placeOrder() {</code></pre>
+<p class="tag bad">Bad: repeats the text above it</p>
+<pre class="bad"><code>@When("the customer places the order")
+public void the_customer_places_the_order() {</code></pre>
+<h2>What Google leaves open</h2>
+<p>Google doesn't say that a Page Object should be called <code>…Page</code>, or a step class <code>…Steps</code>. Playwright's sample has a <code>SearchPage</code> (<a href="https://playwright.dev/java/docs/pom#implementation">Page object models</a>), but doesn't ask you to copy it. If you want suffixes, write them down as a Team choice.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. Which field name follows Google style?</p>
+<button data-why="Acronyms are treated as words, so it would be customerId."><code>customerID</code></button>
+<button data-right data-why="Each word starts with one capital, also for acronyms."><code>customerId</code></button>
+<button data-why="Google style does not use prefixes."><code>mCustomerId</code></button>
+</fieldset>
+
+<fieldset class="q"><p>2. Cucumber suggests <code>the_basket_is_empty()</code>. What do you do?</p>
+<button data-why="A generated default is not a recommendation for your code style.">Keep it, because Cucumber generated it</button>
+<button data-why="Then nobody can review names, and the standard settles nothing.">Allow both, because both are official</button>
+<button data-right data-why="The tool then follows your rule, and nobody has to fix names.">Set the snippet type to <code>camelcase</code></button>
+</fieldset>
+
+<fieldset class="q"><p>3. You want every Page Object to end in <code>Page</code>. Which source do you give?</p>
+<button data-right data-why="Google leaves it open, and a Playwright sample is not a rule.">Team choice</button>
+<button data-why="It has no rule about Page Object names.">Google Style</button>
+<button data-why="It shows one example and asks for nothing.">Playwright Guide</button>
+</fieldset>
+
+<fieldset class="q"><p>4. From lesson 8: how do you group step classes?</p>
+<button data-why="Cucumber calls that an anti-pattern.">By the feature file</button>
+<button data-right data-why="For example BasketSteps and OrderSteps.">By the domain concept</button>
+<button data-why="People change teams. The domain stays.">By the person responsible</button>
+</fieldset>
+
+<h2>Write one yourself</h2>
+<p>A teammate sends you this for the document:</p>
+<blockquote>Name page classes clearly.</blockquote>
+<p>Turn it into a rule. Decide on a pattern that a reviewer, or a build tool, can check from the name alone.</p>
+<div class="rulecheck" data-id="NAME-2"></div>
+<p>The checker looks at form only, and keeps a finished rule in this browser. Paste it into our chat and I will review the content.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<p><strong>NAME-2.</strong> Page Object class names MUST end with <code>Page</code>, or with <code>Component</code> for a part of a page.</p>
+<p><strong>Why:</strong> You can see from the name what a class represents, and find all of them with one search. <strong>Source:</strong> Team choice. <strong>Check:</strong> Every class in the <code>pages</code> package ends with one of the two suffixes.</p>
+<p>"Clearly" became a suffix. The exact suffix matters less than having one.</p>
+</details>
+
+<h2>The rule for your document</h2>
+<div class="rule" id="NAME-1">
+<p class="statement"><strong>NAME-1.</strong> Step definition methods MUST be named in lowerCamelCase.</p>
+<dl>
+<dt>Why</dt><dd>One style for all methods, so names are not discussed in review.</dd>
+<dt>Source</dt><dd><a href="https://google.github.io/styleguide/javaguide.html#s5.2.3-method-names">Google Java Style Guide, 5.2.3 Method names</a></dd>
+<dt>Good</dt><dd><pre class="good"><code>public void placeOrder()</code></pre></dd>
+<dt>Bad</dt><dd><pre class="bad"><code>public void the_customer_places_the_order()</code></pre></dd>
+<dt>Check</dt><dd>Tool: Checkstyle has a ready-made <a href="https://checkstyle.org/google-style.html">Google style configuration</a> that covers method names.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://google.github.io/styleguide/javaguide.html#s5-naming">Google Java Style Guide, section 5: Naming</a>. About five minutes to read.</p>
+<p>Anything unclear, or different in your framework? Ask me in the chat. I'm your teacher for this course, so bring real examples.</p>
+<p>Next: <a href="0010-test-data.html">Lesson 10: Test data</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/rule-check.js"></script>
+</body></html>

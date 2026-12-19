@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 3: Sharing state with PicoContainer</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 3 of 12 · <a href="../reference/rules.html">Rules so far</a> · <a href="../reference/rule-template.html">Rule template</a></nav>
+
+<h1>Sharing state with PicoContainer</h1>
+<p class="lede">Step classes often need the same page, customer or order. PicoContainer passes it to them without static fields.</p>
+
+<h2>What PicoContainer does</h2>
+<p>You ask for an object in a constructor. PicoContainer creates it and gives the same one to each class that asks during that scenario. For the next scenario it starts again: "All step classes and their dependencies will be recreated for each scenario" (<a href="https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-picocontainer/README.md">cucumber-picocontainer README</a>).</p>
+<p class="tag good">Good: ask in the constructor</p>
+<pre class="good"><code>public class OrderSteps {
+  private final ShopPage shopPage;
+  private final CustomerData customer;
+
+  public OrderSteps(ShopPage shopPage, CustomerData customer) {
+    this.shopPage = shopPage;
+    this.customer = customer;
+  }
+}</code></pre>
+<p class="tag bad">Bad: static state</p>
+<pre class="bad"><code>public class OrderSteps {
+  static String customerName;   // another scenario can read or change this
+}</code></pre>
+<p>Cucumber says it directly: "Avoid using global or static variables" (<a href="https://cucumber.io/docs/cucumber/state/#sharing-state-between-scenarios">State</a>). In a parallel run, a static field is shared by scenarios that run at the same moment.</p>
+<h2>Who closes the context?</h2>
+<p>In lesson 1 an <code>@After</code> hook closed it. Once the context lives in an injected class, there is a better place. The README says a class that owns a resource should implement <code>org.picocontainer.Disposable</code>, and that "These hooks will run after any Cucumber after hooks".</p>
+<p class="tag good">Good: the owner cleans up</p>
+<pre class="good"><code>public class ScenarioBrowser implements Disposable {
+  private final BrowserContext context;
+  private final Page page;
+
+  public ScenarioBrowser() {
+    context = Browsers.forThisThread().newContext();
+    page = context.newPage();
+  }
+
+  public Page page() {
+    return page;
+  }
+
+  @Override
+  public void dispose() {
+    context.close();
+  }
+}</code></pre>
+<p>The order helps you: your <code>@After</code> hook can still take a screenshot, because the page closes later.</p>
+<h2>Keep the shared classes small</h2>
+<p>A single <code>TestContext</code> with a <code>Map&lt;String, Object&gt;</code> is tempting. Cucumber warns that state "can make your steps more tightly coupled and harder to reuse" (<a href="https://cucumber.io/docs/cucumber/state/#sharing-state-between-steps">Sharing state between steps</a>). Small typed classes, such as <code>CustomerData</code>, at least show in the constructor who depends on what. No official page prescribes this, so it would be a Team choice.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. Two step classes ask for <code>CustomerData</code> in one scenario. What do they get?</p>
+<button data-why="Nothing is copied. That would make sharing impossible.">Two separate objects with copied values</button>
+<button data-right data-why="That is how step classes share state within a scenario.">One object that both classes share</button>
+<button data-why="It is recreated for each scenario, so nothing leaks.">One object for the whole run</button>
+</fieldset>
+
+<fieldset class="q"><p>2. When does <code>dispose()</code> run?</p>
+<button data-right data-why="So hooks can still use the page, for example for a screenshot.">After all the After hooks finish</button>
+<button data-why="Then a failure screenshot would be impossible.">Before the first After hook starts</button>
+<button data-why="That is the job of @AfterAll. This object belongs to one scenario.">When the whole test run ends</button>
+</fieldset>
+
+<fieldset class="q"><p>3. Which static field is acceptable?</p>
+<button data-why="That is scenario state. Parallel scenarios would overwrite it.">The current customer of the scenario</button>
+<button data-why="It holds a Page, and the Page belongs to one scenario.">The page object for the checkout</button>
+<button data-right data-why="It holds no scenario state. Lesson 4 shows how it works.">A holder with one per-thread Browser</button>
+</fieldset>
+
+<fieldset class="q"><p>4. From lesson 2: what does a new <code>BrowserContext</code> start with?</p>
+<button data-why="Contexts are isolated from each other.">Cookies from the last scenario</button>
+<button data-right data-why="So there is nothing to clean up.">No cookies and no storage</button>
+<button data-why="It is like a new incognito profile.">A copy of another profile</button>
+</fieldset>
+
+<h2>Write one yourself</h2>
+<p>A teammate sends you this for the document:</p>
+<blockquote>Somebody should close things when a scenario is done.</blockquote>
+<p>Turn it into a rule. Use the section on step scope and lifecycle in the <a href="https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-picocontainer/README.md">README</a>.</p>
+<div class="rulecheck" data-id="STATE-2"></div>
+<p>The checker looks at form only, and keeps a finished rule in this browser. Paste it into our chat and I will review the content.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<p><strong>STATE-2.</strong> A class that owns a resource for one scenario MUST implement <code>Disposable</code> and release it in <code>dispose()</code>.</p>
+<p><strong>Why:</strong> Otherwise contexts stay open and the run uses more and more memory. <strong>Source:</strong> cucumber-picocontainer README, Step scope and lifecycle. <strong>Check:</strong> Each class that calls <code>newContext()</code> or opens a connection has a <code>dispose()</code> method.</p>
+<p>The README says "should". Writing MUST is your decision, as in lesson 1.</p>
+</details>
+
+<h2>The rule for your document</h2>
+<div class="rule" id="STATE-1">
+<p class="statement"><strong>STATE-1.</strong> Step classes, hooks and Page Objects MUST NOT keep scenario state in static fields.</p>
+<dl>
+<dt>Why</dt><dd>State leaks into the next scenario, and parallel scenarios overwrite each other.</dd>
+<dt>Source</dt><dd><a href="https://cucumber.io/docs/cucumber/state/#sharing-state-between-scenarios">Cucumber, State</a> and <a href="https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-picocontainer/README.md">cucumber-picocontainer README</a></dd>
+<dt>Good</dt><dd><pre class="good"><code>public OrderSteps(CustomerData customer) {
+  this.customer = customer;
+}</code></pre></dd>
+<dt>Bad</dt><dd><pre class="bad"><code>static String customerName;</code></pre></dd>
+<dt>Check</dt><dd>Search step, hook and page classes for <code>static</code> fields. Only constants may remain.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-picocontainer/README.md">cucumber-picocontainer README</a>, the version for Cucumber 7.34.9. Read "Step scope and lifecycle".</p>
+<p>Anything unclear, or different in your framework? Ask me in the chat. I'm your teacher for this course, so bring real examples.</p>
+<p>Next: <a href="0004-parallel-runs.html">Lesson 4: Parallel runs</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/rule-check.js"></script>
+</body></html>

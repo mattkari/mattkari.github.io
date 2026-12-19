@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 2: What lives how long</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 2 of 12 · <a href="../reference/rules.html">Rules so far</a> · <a href="../reference/rule-template.html">Rule template</a></nav>
+
+<h1>What lives how long</h1>
+<p class="lede">Browser, BrowserContext and Page each have their own lifetime. Mixing them up is the most common cause of scenarios that affect each other.</p>
+
+<h2>Three lifetimes</h2>
+<table><tr><th>Object</th><th>Lives for</th><th>Reason</th></tr>
+<tr><td><code>Playwright</code>, <code>Browser</code></td><td>Many scenarios</td><td>They "can be reused between tests for better performance" (<a href="https://playwright.dev/java/docs/test-runners#introduction">Test Runners</a>)</td></tr>
+<tr><td><code>BrowserContext</code></td><td>One scenario</td><td>Contexts are "fast and cheap to create" and "completely isolated" (<a href="https://playwright.dev/java/docs/browser-contexts#what-is-test-isolation">Isolation</a>)</td></tr>
+<tr><td><code>Page</code></td><td>One scenario</td><td>It belongs to its context</td></tr></table>
+<h2>Start fresh, don't clean up</h2>
+<p>Two official pages seem to disagree here. Cucumber says that if you share a browser between scenarios, you should delete cookies in a Before hook (<a href="https://cucumber.io/docs/cucumber/state/#sharing-state-between-scenarios">State</a>). Playwright warns that cleanup is easy to forget, and that "some things are impossible to clean up such as "visited links"" (<a href="https://playwright.dev/java/docs/browser-contexts#two-ways-of-test-isolation">Two ways of test isolation</a>).</p>
+<p>Cucumber's advice is for any browser tool. Playwright gives you something better: a new context starts with no cookies and no storage, so there is nothing to delete.</p>
+<h2>The shortcut to avoid</h2>
+<p><code>browser.newPage()</code> creates a hidden context for you. The API reference says testing frameworks "should explicitly create" the context and then the page "to control their exact life times" (<a href="https://playwright.dev/java/docs/api/class-browser#browser-new-page">Browser.newPage</a>). You need that context object for tracing, saved sign-in state and permissions, so keep a reference to it.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. Which object should be new in every scenario?</p>
+<button data-why="Starting it again each time costs time and adds no isolation.">The Playwright object</button>
+<button data-why="One browser can hold many isolated contexts, so it can be reused.">The Browser object</button>
+<button data-right data-why="It carries cookies and storage, so a new one means a clean start.">The BrowserContext object</button>
+</fieldset>
+
+<fieldset class="q"><p>2. Scenario B sees the basket from scenario A. What do you change first?</p>
+<button data-right data-why="Storage belongs to the context, so the leak is gone at its origin.">Create a new context per scenario</button>
+<button data-why="The basket may be in local storage, and a cleanup step can be forgotten.">Delete all cookies after each scenario</button>
+<button data-why="Order only hides the leak. The next new scenario brings it back.">Run scenario B before scenario A</button>
+</fieldset>
+
+<fieldset class="q"><p>3. Why should a framework avoid <code>browser.newPage()</code>?</p>
+<button data-why="No. It opens a page in the browser you already have.">It starts a second browser process</button>
+<button data-right data-why="You lose the object you need for tracing, storage state and closing.">It hides the context you need</button>
+<button data-why="No. It creates a new context each time. The problem is control.">It shares cookies between all pages</button>
+</fieldset>
+
+<fieldset class="q"><p>4. From lesson 1: Playwright "recommends" something. May your rule say MUST?</p>
+<button data-why="The source does not know your team or its risks.">No, copy the level they use</button>
+<button data-right data-why="The source is evidence. The keyword is your decision.">Yes, the team sets the level</button>
+<button data-why="No permission is needed. You only have to state a reason.">Only if Playwright confirms it first</button>
+</fieldset>
+
+<h2>Write one yourself</h2>
+<p>A teammate sends you this for the document:</p>
+<blockquote>Don't restart the browser all the time, it's slow.</blockquote>
+<p>Turn it into a rule. Use the <a href="https://playwright.dev/java/docs/test-runners#introduction">Test Runners</a> page. Decide whether MUST or SHOULD fits.</p>
+<div class="rulecheck" data-id="LIFE-3"></div>
+<p>The checker looks at form only, and keeps a finished rule in this browser. Paste it into our chat and I will review the content.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<p><strong>LIFE-3.</strong> Scenarios on the same thread SHOULD reuse one <code>Browser</code>.</p>
+<p><strong>Why:</strong> Launching a browser for each scenario makes the suite slower without adding isolation. <strong>Source:</strong> Test Runners, Introduction. <strong>Check:</strong> <code>launch()</code> is called in one class only.</p>
+<p>SHOULD fits better than MUST: a scenario that needs special launch options is a valid exception.</p>
+</details>
+
+<h2>The rule for your document</h2>
+<div class="rule" id="LIFE-2">
+<p class="statement"><strong>LIFE-2.</strong> Framework code MUST NOT call <code>browser.newPage()</code>.</p>
+<dl>
+<dt>Why</dt><dd>It hides the context, so nobody can trace it, configure it or close it on purpose.</dd>
+<dt>Source</dt><dd><a href="https://playwright.dev/java/docs/api/class-browser#browser-new-page">Playwright Java API, Browser.newPage</a></dd>
+<dt>Good</dt><dd><pre class="good"><code>context = browser.newContext();
+page = context.newPage();</code></pre></dd>
+<dt>Bad</dt><dd><pre class="bad"><code>page = browser.newPage();   // which context is this?</code></pre></dd>
+<dt>Check</dt><dd>Search for <code>browser.newPage(</code>. There should be no hits.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://playwright.dev/java/docs/browser-contexts">Playwright Java: Isolation</a>. One short page, and the basis for every lifecycle rule.</p>
+<p>Anything unclear, or different in your framework? Ask me in the chat. I'm your teacher for this course, so bring real examples.</p>
+<p>Next: <a href="0003-sharing-state-picocontainer.html">Lesson 3: Sharing state with PicoContainer</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/rule-check.js"></script>
+</body></html>

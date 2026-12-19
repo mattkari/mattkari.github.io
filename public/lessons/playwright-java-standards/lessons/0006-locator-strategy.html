@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 6: Locator strategy</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 6 of 12 · <a href="../reference/rules.html">Rules so far</a> · <a href="../reference/rule-template.html">Rule template</a></nav>
+
+<h1>Locator strategy</h1>
+<p class="lede">Which locator should people try first? Playwright gives a clear order, and one honest trade-off.</p>
+
+<h2>The order</h2>
+<table><tr><th>Try</th><th>For</th></tr>
+<tr><td><code>getByRole()</code> with a name</td><td>Buttons, links, checkboxes, headings</td></tr>
+<tr><td><code>getByLabel()</code></td><td>Form fields</td></tr>
+<tr><td><code>getByText()</code></td><td>Text that is not interactive</td></tr>
+<tr><td><code>getByTestId()</code></td><td>When role and text don't work</td></tr>
+<tr><td>CSS or XPath</td><td>Only if you "absolutely must"</td></tr></table>
+<p>Playwright recommends "prioritizing role locators", because that is "the closest way to how users and assistive technology perceive the page" (<a href="https://playwright.dev/java/docs/locators#locate-by-role">Locate by role</a>). Long CSS and XPath chains are called "an example of a bad practice that leads to unstable tests" (<a href="https://playwright.dev/java/docs/locators#locate-by-css-or-xpath">CSS or XPath</a>).</p>
+<h2>The trade-off</h2>
+<p>The same page also says that test ids are "the most resilient way of testing", because they survive a change of text or role. But they are "not user facing" (<a href="https://playwright.dev/java/docs/locators#locate-by-test-id">Locate by test id</a>). If a button loses its label, a role locator fails and a test id does not. Do you want your test to notice? That question decides between them, and it is why SHOULD fits here better than MUST.</p>
+<h2>Strictness helps you</h2>
+<p>If a locator matches two elements, an action throws an error. Don't silence it with <code>first()</code>: these methods "are not recommended because when your page changes, Playwright may click on an element you did not intend" (<a href="https://playwright.dev/java/docs/locators#strictness">Strictness</a>). Narrow the locator instead:</p>
+<p class="tag good">Good: says which button</p>
+<pre class="good"><code>page.getByRole(AriaRole.LISTITEM)
+    .filter(new Locator.FilterOptions().setHasText("Notebook"))
+    .getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Add to basket"))
+    .click();</code></pre>
+<p class="tag bad">Bad: depends on position</p>
+<pre class="bad"><code>page.locator("button").first().click();
+page.locator("//ul/li[1]/button").click();</code></pre>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. A form field has a visible label. Which locator do you try first?</p>
+<button data-right data-why="It finds the field the way a user does."><code>page.getByLabel("Email")</code></button>
+<button data-why="It works, but is meant for cases where role and text do not."><code>page.getByTestId("email")</code></button>
+<button data-why="An id is an implementation detail that can change."><code>page.locator("#email")</code></button>
+</fieldset>
+
+<fieldset class="q"><p>2. Two buttons match and Playwright throws. What is the right reaction?</p>
+<button data-why="It may click the wrong button after the next change.">Add <code>first()</code> and then move on</button>
+<button data-why="It will match two buttons again.">Catch the exception and try again</button>
+<button data-right data-why="Filter by the row or section it belongs to.">Narrow the locator to one match</button>
+</fieldset>
+
+<fieldset class="q"><p>3. What is the price of using only test ids?</p>
+<button data-why="The opposite is true: they survive text changes.">They break whenever the text changes</button>
+<button data-right data-why="A button with a missing label still passes.">They miss problems that users see</button>
+<button data-why="The documentation makes no such claim.">They run slower than the others</button>
+</fieldset>
+
+<fieldset class="q"><p>4. From lesson 5: where does this locator code belong?</p>
+<button data-right data-why="One place to edit when the screen changes.">In a Page Object</button>
+<button data-why="That breaks PAGE-1.">In a step class</button>
+<button data-why="Feature files describe behaviour only.">In a feature file</button>
+</fieldset>
+
+<h2>Write one yourself</h2>
+<p>A teammate sends you this for the document:</p>
+<blockquote>Don't use first() just to make it pass.</blockquote>
+<p>Turn it into a rule. Use the <a href="https://playwright.dev/java/docs/locators#strictness">Strictness</a> section.</p>
+<div class="rulecheck" data-id="LOC-2"></div>
+<p>The checker looks at form only, and keeps a finished rule in this browser. Paste it into our chat and I will review the content.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<p><strong>LOC-2.</strong> Page Objects SHOULD NOT use <code>first()</code>, <code>last()</code> or <code>nth()</code>.</p>
+<p><strong>Why:</strong> When the page changes, Playwright may click on an element you did not intend. <strong>Source:</strong> Locators, Strictness. <strong>Check:</strong> Search Page Objects for the three method names, and ask for a reason at each hit.</p>
+<p>"Just to make it pass" is about intent, and a reviewer cannot see intent. Method names they can see.</p>
+</details>
+
+<h2>The rule for your document</h2>
+<div class="rule" id="LOC-1">
+<p class="statement"><strong>LOC-1.</strong> Page Objects SHOULD locate interactive elements by role and accessible name.</p>
+<dl>
+<dt>Why</dt><dd>It matches how users find the element, and it does not depend on the DOM structure.</dd>
+<dt>Source</dt><dd><a href="https://playwright.dev/java/docs/locators#locate-by-role">Playwright Java, Locate by role</a></dd>
+<dt>Good</dt><dd><pre class="good"><code>page.getByRole(AriaRole.BUTTON,
+    new Page.GetByRoleOptions().setName("Place order"))</code></pre></dd>
+<dt>Bad</dt><dd><pre class="bad"><code>page.locator("form &gt; button")</code></pre></dd>
+<dt>Check</dt><dd>Each <code>locator("…")</code> call with CSS or XPath needs a reason in the merge request.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://playwright.dev/java/docs/locators">Playwright Java: Locators</a>. Read the "When to use" boxes first.</p>
+<p>Anything unclear, or different in your framework? Ask me in the chat. I'm your teacher for this course, so bring real examples.</p>
+<p>Next: <a href="0007-waits-and-assertions.html">Lesson 7: Waits and assertions</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/rule-check.js"></script>
+</body></html>

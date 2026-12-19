@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 10: Test data</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 10 of 12 · <a href="../reference/rules.html">Rules so far</a> · <a href="../reference/rule-template.html">Rule template</a></nav>
+
+<h1>Test data</h1>
+<p class="lede">A scenario that depends on data from somewhere else will fail one day for a reason that has nothing to do with the product.</p>
+
+<h2>The principle</h2>
+<p>Cucumber on sharing state between scenarios: "Don't do it." Its reason is that leaking state "makes your scenarios brittle and also difficult to run in isolation" (<a href="https://cucumber.io/docs/cucumber/state/#sharing-state-between-scenarios">State</a>). Data in the system under test is state too.</p>
+<p class="tag good">Good: unique for each scenario</p>
+<pre class="good"><code>/** PicoContainer creates one per scenario. */
+public class CustomerData {
+  private final String name = "Customer " + UUID.randomUUID();
+
+  public String name() {
+    return name;
+  }
+}</code></pre>
+<p class="tag bad">Bad: needs another scenario first</p>
+<pre class="bad"><code>Scenario: Edit a customer
+  Given the customer "Ann" from the previous scenario</code></pre>
+<h2>Cleaning the database is not enough</h2>
+<p>The same Cucumber page suggests cleaning your database in a Before hook. That works when scenarios run one at a time. In a parallel run, the cleanup for one scenario would delete data that another is using. That conclusion is mine, not a quote: combine the advice with lesson 4 and you get there. Unique data avoids the problem.</p>
+<h2>Saved sign-in state</h2>
+<p>To skip the login screen, Playwright can save the signed-in state to a file and load it into a new context (<a href="https://playwright.dev/java/docs/auth#reusing-signed-in-state">Authentication</a>):</p>
+<pre><code>browser.newContext(new Browser.NewContextOptions()
+    .setStorageStatePath(Path.of("playwright/.auth/customer.json")));</code></pre>
+<p>Treat that file like a password. It can contain cookies "that could be used to impersonate you or your test account", and Playwright says: "We strongly discourage checking them into private or public repositories" (<a href="https://playwright.dev/java/docs/auth#core-concepts">Core concepts</a>).</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. How do you find out quickly whether a scenario depends on others?</p>
+<button data-right data-why="If it fails alone, it needs something that another scenario left behind.">Run it alone on clean data</button>
+<button data-why="The same order can hide the same dependency.">Run the suite again at night</button>
+<button data-why="Waiting does not create missing data.">Run it with a longer timeout</button>
+</fieldset>
+
+<fieldset class="q"><p>2. Two parallel scenarios both create the customer "Ann". What fixes it?</p>
+<button data-why="It may delete the data that the other scenario needs now.">Clean the database before every scenario</button>
+<button data-why="Scenarios in one file can still run in parallel.">Put both scenarios into one file</button>
+<button data-right data-why="Then the scenarios cannot meet, in any order.">Give each customer a unique name</button>
+</fieldset>
+
+<fieldset class="q"><p>3. The repository is private. May the saved sign-in file be committed?</p>
+<button data-why="Anyone with access could use the account.">Yes, only the team reads it</button>
+<button data-right data-why="Playwright advises against private repositories as well.">No, it can impersonate an account</button>
+<button data-why="The cookies are enough. No password is needed.">Yes, if the password is hidden</button>
+</fieldset>
+
+<fieldset class="q"><p>4. From lesson 9: which constant is named correctly?</p>
+<button data-right data-why="Capitals, with an underscore between words."><code>DEFAULT_COUNTRY</code></button>
+<button data-why="That is the style for a class."><code>DefaultCountry</code></button>
+<button data-why="Google style has no prefixes."><code>kDefaultCountry</code></button>
+</fieldset>
+
+<h2>Write one yourself</h2>
+<p>A teammate sends you this for the document:</p>
+<blockquote>Be careful with login files.</blockquote>
+<p>Turn it into a rule. Use the <a href="https://playwright.dev/java/docs/auth#core-concepts">Core concepts</a> section of the authentication page.</p>
+<div class="rulecheck" data-id="DATA-2"></div>
+<p>The checker looks at form only, and keeps a finished rule in this browser. Paste it into our chat and I will review the content.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<p><strong>DATA-2.</strong> Files written by <code>storageState()</code> MUST NOT be committed.</p>
+<p><strong>Why:</strong> The cookies inside can be used to sign in as the test account. <strong>Source:</strong> Authentication, Core concepts. <strong>Check:</strong> <code>playwright/.auth</code> is in <code>.gitignore</code>, and no merge request adds a file there.</p>
+<p>Here MUST NOT is easy to defend: RFC 2119 reserves it for behaviour that can cause harm.</p>
+</details>
+
+<h2>The rule for your document</h2>
+<div class="rule" id="DATA-1">
+<p class="statement"><strong>DATA-1.</strong> Each scenario MUST create the data it changes.</p>
+<dl>
+<dt>Why</dt><dd>Otherwise it fails when another scenario runs first, later or at the same time.</dd>
+<dt>Source</dt><dd><a href="https://cucumber.io/docs/cucumber/state/#sharing-state-between-scenarios">Cucumber, State</a></dd>
+<dt>Good</dt><dd><pre class="good"><code>private final String name =
+    "Customer " + UUID.randomUUID();</code></pre></dd>
+<dt>Bad</dt><dd><pre class="bad"><code>Given the customer "Ann" from the previous scenario</code></pre></dd>
+<dt>Check</dt><dd>Run the new scenario alone. It has to pass.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://cucumber.io/docs/cucumber/state/">Cucumber: State</a>. Read the first section again, this time thinking of your database.</p>
+<p>Anything unclear, or different in your framework? Ask me in the chat. I'm your teacher for this course, so bring real examples.</p>
+<p>Next: <a href="0011-logging-and-reporting.html">Lesson 11: Logging and reporting</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/rule-check.js"></script>
+</body></html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 1: Anatomy of a rule</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 1 of 12 · <a href="../reference/rules.html">Rules so far</a> · <a href="../reference/rule-template.html">Rule template</a></nav>
+
+<h1>Anatomy of a rule</h1>
+<p class="lede">About 7 minutes. At the end you have one finished rule, and the format for all the others.</p>
+
+<p>You already know how the framework should work. A standard is different: it has to settle an argument in code review when you are not in the room. Compare these two.</p>
+
+<p class="tag bad">Advice</p>
+<blockquote>Tests should be properly isolated.</blockquote>
+<p class="tag good">A rule</p>
+<blockquote>Each scenario MUST create its own <code>BrowserContext</code>.</blockquote>
+
+<p>Nobody can fail a merge request on the first one. Google's Java guide draws the same line: it keeps to "hard-and-fast rules" and "avoids giving advice that isn't clearly enforceable (whether by human or tool)" (<a href="https://google.github.io/styleguide/javaguide.html#s1-introduction">Google Java Style Guide, section 1</a>).</p>
+
+<h2>The five parts</h2>
+<div class="rule">
+<p class="statement"><strong>LIFE-1.</strong> Each scenario MUST create its own <code>BrowserContext</code> and close it when the scenario ends.</p>
+<dl>
+<dt>Why</dt><dd>With a shared context, state from one scenario can leak into the next, so the failure shows up far from its cause.</dd>
+<dt>Source</dt><dd>"We recommend running each test case in a new BrowserContext" (<a href="https://playwright.dev/java/docs/test-runners#introduction">Playwright Java, Test Runners</a>). An <code>@After</code> hook is one place to close it, because it runs even when a step fails (<a href="https://cucumber.io/docs/cucumber/api/#after">Cucumber, After</a>).</dd>
+<dt>Example</dt><dd>Good and bad code, below.</dd>
+<dt>Check</dt><dd>Reviewer: no <code>static</code> field of type <code>Page</code> or <code>BrowserContext</code>, and every <code>newContext()</code> has a matching <code>close()</code>.</dd>
+</dl>
+</div>
+
+<p class="tag good">Good</p>
+<pre class="good"><code>@Before
+public void openContext() {
+  context = browser.newContext();
+  page = context.newPage();
+}
+
+@After
+public void closeContext() {
+  context.close();
+}</code></pre>
+<p class="tag bad">Bad</p>
+<pre class="bad"><code>static Page page;            // survives into the next scenario
+
+if (page == null) {
+  page = browser.newPage();
+}</code></pre>
+<p>Where <code>browser</code> comes from is a rule of its own. That is the next lesson.</p>
+
+<h2>Pick the keyword</h2>
+<p>The IETF (the body that writes internet standards) has defined these words since 1997, so you don't have to (<a href="https://www.rfc-editor.org/rfc/rfc2119.txt">RFC 2119</a>). They carry this meaning only in capitals (<a href="https://www.rfc-editor.org/rfc/rfc8174.txt">RFC 8174</a>).</p>
+<table>
+<tr><th>Keyword</th><th>Meaning</th><th>In review</th></tr>
+<tr><td>MUST</td><td>Absolute requirement</td><td>Blocks the merge</td></tr>
+<tr><td>SHOULD</td><td>Valid reasons to ignore it may exist, but weigh them first</td><td>Author explains the exception</td></tr>
+<tr><td>MAY</td><td>Truly optional</td><td>No comment needed</td></tr>
+</table>
+<p>The "In review" column is a suggestion of mine, not part of the RFC. The RFC also says to use these words "with care and sparingly", for example to limit behaviour that can cause harm.</p>
+<p>Look at LIFE-1 again: Playwright only <em>recommends</em> it, and the rule says MUST. That is allowed. <strong>The source is your evidence. The keyword is your team's decision.</strong></p>
+
+<h2>Pick the source</h2>
+<p>Official pages can disagree. Playwright's <a href="https://playwright.dev/java/docs/pom">Page Object guide</a> creates its page with <code>browser.newPage()</code>. The <a href="https://playwright.dev/java/docs/api/class-browser#browser-new-page">API reference</a> says that method is for "single-page scenarios and short snippets", and that testing frameworks "should explicitly create" a context and then a page.</p>
+<p>Cite the page that states a recommendation for your situation. Sample code on another topic is weaker evidence. If no official page covers your rule, keep the rule and write <strong>Team choice</strong> as the source.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. Which sentence could a reviewer use to block a merge?</p>
+<button data-why="MUST is there, but nobody can point at a line of code and prove “properly”.">Every scenario MUST be kept properly isolated.</button>
+<button data-right data-why="It names the object, so a reviewer can see in the code whether it was done.">Each scenario MUST create its own BrowserContext.</button>
+<button data-why="“Generally” allows any exception, and “state” does not name anything to look for.">Scenarios should generally have their own state.</button>
+</fieldset>
+
+<fieldset class="q"><p>2. Your team prefers role locators, but test ids are sometimes justified, if the author has thought it through. Which keyword?</p>
+<button data-right data-why="Valid exceptions exist, but they have to be weighed. That is the definition of SHOULD.">SHOULD</button>
+<button data-why="MUST is absolute, so every justified test id would be a violation.">MUST</button>
+<button data-why="MAY makes the preference truly optional, so the reviewer has nothing to ask.">MAY</button>
+</fieldset>
+
+<fieldset class="q"><p>3. One page shows <code>browser.newPage()</code> in sample code. Another says testing frameworks should create the context explicitly. Which do you cite?</p>
+<button data-why="Running code proves it works, not that it is recommended for a framework.">The guide, because its example runs unchanged</button>
+<button data-why="They differ in purpose. One of them speaks directly about your case.">Neither page, because the two sources disagree</button>
+<button data-right data-why="It gives a recommendation for exactly your situation.">The reference, because it names test frameworks</button>
+</fieldset>
+
+<fieldset class="q"><p>4. You want a rule for how step classes are packaged, and no official page covers it. What do you do?</p>
+<button data-why="The team still needs an answer. A missing source does not make the rule wrong.">Leave it out until some source appears</button>
+<button data-right data-why="Readers can see which rules rest on evidence and which ones the team can simply vote on.">Keep the rule, marked as Team choice</button>
+<button data-why="The first person who opens the link will stop trusting your other links too.">Cite the closest official page you find</button>
+</fieldset>
+
+<h2>Write one yourself</h2>
+<p>A teammate sends you this for the document:</p>
+<blockquote>Try not to use sleeps in tests, it's bad practice.</blockquote>
+<p>Turn it into a rule. For the source, start with <a href="https://playwright.dev/java/docs/multithreading#pagewaitfortimeout-vs-threadsleep">this section on <code>Thread.sleep()</code></a>, then read what the API reference says about <a href="https://playwright.dev/java/docs/api/class-page#page-wait-for-timeout"><code>page.waitForTimeout()</code></a>. Decide which of the two pages supports your rule.</p>
+<div class="rulecheck" data-id="WAIT-1"></div>
+<p>The checker looks at form only. It keeps a finished rule in this browser. It keeps a finished rule in this browser. It keeps a finished rule in this browser. Paste your rule into our chat and I will review the content.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<p><strong>WAIT-1.</strong> Test code MUST NOT call <code>Thread.sleep()</code> or <code>page.waitForTimeout()</code>.</p>
+<p><strong>Why:</strong> "Tests that wait for time are inherently flaky." <strong>Source:</strong> the <code>page.waitForTimeout()</code> API entry. <strong>Check:</strong> search the merge request for both method names.</p>
+<p>The trap: the first page suggests <code>waitForTimeout()</code> as a replacement for <code>Thread.sleep()</code>. It is answering a different question, how to keep browser events flowing during a pause. The API entry says to use the method only for debugging.</p>
+</details>
+
+<h2>The rule for your document</h2>
+<div class="rule">
+<p class="statement"><strong>DOC-1.</strong> Every rule in this document MUST have one keyword, a reason, a source (an official link or the words "Team choice"), an example and a check.</p>
+<dl>
+<dt>Why</dt><dd>Readers can tell a requirement from a preference, and can verify it without asking the author.</dd>
+<dt>Source</dt><dd>Enforceable rules only: <a href="https://google.github.io/styleguide/javaguide.html#s1-introduction">Google Java Style Guide, section 1</a>. Keywords: <a href="https://www.rfc-editor.org/rfc/rfc8174.txt">RFC 8174</a>. The five-part layout itself: Team choice.</dd>
+<dt>Example</dt><dd>Good: LIFE-1 above. Bad: "Tests should be properly isolated."</dd>
+<dt>Check</dt><dd>Reviewer: a change to the standards document is not approved while a part is missing.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: the <a href="https://google.github.io/styleguide/javaguide.html">Google Java Style Guide</a>. Read section 1, then any two rules in section 5 (Naming). Look at how short each rule is, and how it is stated so you can check it.</p>
+<p>Anything unclear, or a rule at work that doesn't fit the five parts? Ask me in the chat. I'm your teacher for this course, so bring real examples.</p>
+<p>Next: <a href="0002-scenario-lifecycle.html">Lesson 2: What lives how long</a>. Keep at hand: <a href="../reference/rule-template.html">the rule template</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/rule-check.js"></script>
+</body></html>
