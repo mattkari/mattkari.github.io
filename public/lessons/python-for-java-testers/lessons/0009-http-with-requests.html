@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 9: HTTP calls with requests</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 9 of 12 · <a href="../reference/java-to-python.html">Java to Python</a> · <a href="../reference/pytest.html">pytest sheet</a> · <a href="../reference/glossary.html">Glossary</a></nav>
+
+<h1>HTTP calls with requests</h1>
+<p class="lede">The requests library sends the call and gives you a response object. The checks are normal Python, which you already know.</p>
+
+
+<h2>The same test twice</h2>
+<div class="pair"><div><p class="tag">Java</p>
+<pre><code>given()
+    .baseUri(BASE_URL)
+    .queryParam("q", "uv")
+.when()
+    .get("/search")
+.then()
+    .statusCode(200)
+    .body("hits.size()", equalTo(3));</code></pre></div>
+<div><p class="tag">Python</p>
+<pre><code>r = requests.get(
+    f"{BASE_URL}/search",
+    params={"q": "uv"},
+    timeout=5,
+)
+assert r.status_code == 200
+assert len(r.json()["hits"]) == 3</code></pre></div></div>
+<p>There is no given, when, then. You call a function, keep the response, and look at it.</p>
+<table>
+<tr><th>You need</th><th>Write</th></tr>
+<tr><td>Query parameters</td><td><code>params={"q": "uv"}</code></td></tr>
+<tr><td>A JSON body</td><td><code>json={"name": "Ada"}</code></td></tr>
+<tr><td>Headers</td><td><code>headers={"Accept": "application/json"}</code></td></tr>
+<tr><td>The status</td><td><code>r.status_code</code></td></tr>
+<tr><td>The body as dict or list</td><td><code>r.json()</code></td></tr>
+<tr><td>The body as text</td><td><code>r.text</code></td></tr>
+</table>
+<p><code>params</code> also encodes special characters for you (<a href="https://requests.readthedocs.io/en/latest/user/quickstart/#passing-parameters-in-urls">Quickstart, Passing parameters</a>). With <code>json=</code>, the dict is encoded and the content type is set (<a href="https://requests.readthedocs.io/en/latest/user/quickstart/#more-complicated-post-requests">More complicated POST requests</a>).</p>
+
+<h2>A 404 is not an exception</h2>
+<p>requests returns a 404 or 500 like any other response. You decide what it means:</p>
+<pre><code>r.raise_for_status()           # helper code: a 4xx or 5xx raises HTTPError
+assert r.status_code == 404    # a negative test: the 404 is what you want</code></pre>
+<p>Do not trust <code>r.json()</code> as a success check. Its success "does not indicate the success of the response", because a server may send JSON with an error too (<a href="https://requests.readthedocs.io/en/latest/user/quickstart/#json-response-content">JSON response content</a>).</p>
+
+<h2>The trap: no timeout</h2>
+<p class="tag bad">Bad: can wait for ever</p>
+<pre class="bad"><code>r = requests.get(url)</code></pre>
+<p class="tag good">Good</p>
+<pre class="good"><code>r = requests.get(url, timeout=5)</code></pre>
+<p>"Nearly all production code should use this parameter in nearly all requests. Failure to do so can cause your program to hang indefinitely" (<a href="https://requests.readthedocs.io/en/latest/user/quickstart/#timeouts">Timeouts</a>). In CI, the job then blocks until its own <a href="https://docs.gitlab.com/ci/yaml/#timeout">timeout</a> ends it.</p>
+<p>The number is not a limit for the whole download. It counts the seconds in which the server sends nothing.</p>
+
+<h2>Session: your request specification</h2>
+<p>A <code>Session</code> keeps headers and cookies for all its calls, and reuses the connection (<a href="https://requests.readthedocs.io/en/latest/user/advanced/#session-objects">Session objects</a>):</p>
+<pre><code>with requests.Session() as api:
+    api.headers.update({"Authorization": f"Bearer {token}"})
+    r = api.get(f"{BASE_URL}/me", timeout=5)</code></pre>
+<p>The timeout is not one of the things it keeps. Pass it in each call.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. The server answers with 500. What does <code>requests.get(url, timeout=5)</code> do?</p>
+<button data-why="Only raise_for_status() does that.">It raises an HTTPError right away</button>
+<button data-right data-why="You decide what the status means.">It returns a response with 500</button>
+<button data-why="There is no retry unless you set one up.">It sends the same request again</button>
+</fieldset>
+
+<fieldset class="q"><p>2. How do you send <code>{"name": "Ada"}</code> as a JSON body?</p>
+<button data-why="That puts the data in the URL."><code>requests.post(url, params=user, timeout=5)</code></button>
+<button data-why="That sends the name as an HTTP header."><code>requests.post(url, headers=user, timeout=5)</code></button>
+<button data-right data-why="The dict is encoded, and the content type is set."><code>requests.post(url, json=user, timeout=5)</code></button>
+</fieldset>
+
+<fieldset class="q"><p>3. A test must prove that a deleted user is gone. What do you check?</p>
+<button data-right data-why="The 404 is the expected result here."><code>assert r.status_code == 404</code></button>
+<button data-why="It raises an exception for a 404. It does not return the code."><code>assert r.raise_for_status() == 404</code></button>
+<button data-why="An error response often has a JSON body too."><code>assert r.json() is None</code></button>
+</fieldset>
+
+<fieldset class="q"><p>4. From lesson 8: what Python type is a JSON object after <code>r.json()</code>?</p>
+<button data-why="There is no mapping to a class.">A class</button>
+<button data-why="That is a JSON array.">A list</button>
+<button data-right data-why="Read it with square brackets or get().">A dict</button>
+</fieldset>
+
+<h2>Write it yourself</h2>
+<p>Open <code>practice/lesson09/client.py</code>. Write <code>get_user(base_url, user_id)</code> and <code>search(base_url, text)</code>. Both use the timeout, and both raise an exception for 4xx and 5xx.</p>
+<pre><code>uv run pytest lesson09</code></pre>
+<p>You need no internet. The file <code>conftest.py</code> starts a small server on the Pi for these tests. One test searches for "salt & pepper", so let requests build the query. You are done at <code>4 passed</code>.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<pre><code>import requests
+
+TIMEOUT = 5
+
+
+def get_user(base_url, user_id):
+    r = requests.get(f"{base_url}/users/{user_id}", timeout=TIMEOUT)
+    r.raise_for_status()
+    return r.json()
+
+
+def search(base_url, text):
+    r = requests.get(f"{base_url}/search", params={"q": text}, timeout=TIMEOUT)
+    r.raise_for_status()
+    return r.json()["hits"]</code></pre>
+<p>If you write <code>f"{base_url}/search?q={text}"</code>, the <code>&amp;</code> starts a new parameter, and the server receives only "salt ".</p>
+</details>
+<div class="passed" data-id="09"></div>
+
+<h2>Say it in an interview</h2>
+<div class="rule">
+<p class="statement"><strong>"How do you test an API in Python, compared with REST Assured?"</strong></p>
+<p>"I use requests for the call and pytest for the checks. There is no fluent given, when, then. The response is an object, and I assert on its status code and on the dict from its JSON. I always set a timeout, and I use a Session for shared headers such as a token."</p>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://requests.readthedocs.io/en/latest/user/quickstart/">requests: Quickstart</a>. Read it to the end. It goes fast, because you know the HTTP part already.</p>
+<p>Anything unclear? Ask me in the chat. I'm your teacher for this course, so bring your own code and questions.</p>
+<p>Next: <a href="0010-pytest-asserts.html">Lesson 10: pytest: assert, raises, parametrize</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/passed.js"></script>
+</body></html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 11: Fixtures and conftest.py</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 11 of 12 · <a href="../reference/java-to-python.html">Java to Python</a> · <a href="../reference/pytest.html">pytest sheet</a> · <a href="../reference/glossary.html">Glossary</a></nav>
+
+<h1>Fixtures and conftest.py</h1>
+<p class="lede">You know PicoContainer: a step class asks for an object in its constructor and receives it. A pytest fixture is the same idea, for a function.</p>
+
+
+<h2>Ask by name</h2>
+<div class="pair"><div><p class="tag">Java</p>
+<pre><code>class StoreTest {
+    Store store;
+
+    @BeforeEach
+    void open() {
+        store = new Store();
+    }
+
+    @AfterEach
+    void close() {
+        store.close();
+    }
+
+    @Test
+    void startsEmpty() {
+        assertEquals(0, store.size());
+    }
+}</code></pre></div>
+<div><p class="tag">Python</p>
+<pre><code>import pytest
+
+
+@pytest.fixture
+def store():
+    s = Store()
+    yield s
+    s.close()
+
+
+def test_starts_empty(store):
+    assert store.size() == 0</code></pre></div></div>
+<p>The test has a parameter called <code>store</code>. pytest looks for a fixture with the same name, runs it, and passes the result in (<a href="https://docs.pytest.org/en/stable/how-to/fixtures.html#requesting-fixtures">Requesting fixtures</a>). You never call the fixture yourself.</p>
+<ul>
+<li><strong>Before <code>yield</code></strong> is the setup.</li>
+<li><strong><code>yield s</code></strong> hands the object to the test.</li>
+<li><strong>After <code>yield</code></strong> is the teardown (<a href="https://docs.pytest.org/en/stable/how-to/fixtures.html#yield-fixtures-recommended">Yield fixtures</a>). It also runs when the test fails.</li>
+</ul>
+<p>Without teardown, use <code>return</code>. A fixture can ask for other fixtures in the same way.</p>
+<p>PicoContainer matches by type. pytest matches by name, so the spelling has to be exact.</p>
+
+<h2>How long it lives</h2>
+<table>
+<tr><th>JUnit 5</th><th>Fixture</th><th>Created</th></tr>
+<tr><td><code>@BeforeEach</code></td><td><code>@pytest.fixture</code></td><td>for each test that asks</td></tr>
+<tr><td><code>@BeforeAll</code></td><td><code>@pytest.fixture(scope="class")</code></td><td>once per class</td></tr>
+<tr><td>(no direct match)</td><td><code>@pytest.fixture(scope="module")</code></td><td>once per file</td></tr>
+<tr><td>(no direct match)</td><td><code>@pytest.fixture(scope="session")</code></td><td>once per run</td></tr>
+</table>
+<p>"Fixtures are created when first requested by a test, and are destroyed based on their <code>scope</code>" (<a href="https://docs.pytest.org/en/stable/how-to/fixtures.html#fixture-scopes">Fixture scopes</a>). Use a wide scope for things that are slow to start and do not change, such as a server or a loaded model.</p>
+
+<h2>Share them with conftest.py</h2>
+<p>A fixture in a test file works for that file. Put it in a file called <code>conftest.py</code>, and all tests in the folder and below can use it, "without needing to import them" (<a href="https://docs.pytest.org/en/stable/reference/fixtures.html#conftest-py-sharing-fixtures-across-multiple-files">conftest.py</a>):</p>
+<pre><code>tests/
+    conftest.py          fixtures for all tests
+    test_login.py
+    search/
+        conftest.py      fixtures for search tests only
+        test_search.py</code></pre>
+<p>The <code>base_url</code> from lesson 9 came from such a file. When you read a test and cannot find where an argument comes from, look in <code>conftest.py</code>, or run <code>uv run pytest --fixtures</code>.</p>
+
+<h2>Fixtures you get for free</h2>
+<ul>
+<li><code>tmp_path</code>: an empty folder for each test (<a href="https://docs.pytest.org/en/stable/how-to/tmp_path.html#the-tmp-path-fixture">tmp_path</a>).</li>
+<li><code>monkeypatch</code>: change a variable or a function for one test. The change is undone afterwards (<a href="https://docs.pytest.org/en/stable/how-to/monkeypatch.html">monkeypatch</a>).</li>
+<li><code>capsys</code>: read what the code printed (<a href="https://docs.pytest.org/en/stable/reference/fixtures.html#built-in-fixtures">Built-in fixtures</a>).</li>
+</ul>
+
+<h2>The trap: a wide scope for something that changes</h2>
+<p class="tag bad">Bad: all tests change the same list</p>
+<pre class="bad"><code>@pytest.fixture(scope="session")
+def basket():
+    return []</code></pre>
+<p>One test adds an item, and the next test finds it there. Alone, each test passes. Together, they depend on the order. This is the shared static field from Java in a new form. Keep the default scope for everything that a test changes.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. How does a test get the object from the fixture <code>store</code>?</p>
+<button data-why="pytest reports an error when you call a fixture directly.">It calls the function <code>store()</code> in the test</button>
+<button data-why="A fixture in conftest.py needs no import.">It imports <code>store</code> from the <code>conftest.py</code> file first</button>
+<button data-right data-why="pytest matches the parameter name with the fixture name.">It has a parameter with the name <code>store</code></button>
+</fieldset>
+
+<fieldset class="q"><p>2. Where does the teardown code of a fixture go?</p>
+<button data-right data-why="It runs when the fixture is no longer needed.">After the <code>yield</code> line</button>
+<button data-why="Nothing after a return is ever run.">After the <code>return</code> line</button>
+<button data-why="The test does not clean up for the fixture.">After the <code>assert</code> line</button>
+</fieldset>
+
+<fieldset class="q"><p>3. Starting the test server takes 20 seconds, and no test changes it. Which scope?</p>
+<button data-why="That would start it again for every test.">The scope <code>function</code></button>
+<button data-right data-why="It starts once, and all tests share it.">The scope <code>session</code></button>
+<button data-why="That would start it again for every class.">The scope <code>class</code></button>
+</fieldset>
+
+<fieldset class="q"><p>4. From lesson 10: what is wrong with <code>assert (x == 1, "wrong x")</code>?</p>
+<button data-why="It would not print it, but that is not the real problem.">It never prints the message</button>
+<button data-right data-why="The brackets make a tuple with two items, and that counts as true.">It never fails, whatever happens</button>
+<button data-why="It runs, and it always passes.">It never runs in pytest</button>
+</fieldset>
+
+<h2>Write it yourself</h2>
+<p>In <code>practice/lesson11</code>, the tests are ready, but the fixture <code>store</code> does not exist. Create <code>conftest.py</code> in that folder, and write it. The fixture:</p>
+<ul>
+<li>creates a <code>ChunkStore</code> (see <code>store.py</code>),</li>
+<li>adds two chunks, "uv creates a venv" and "pip installs packages",</li>
+<li>hands the store to the test, and closes it afterwards.</li>
+</ul>
+<pre><code>uv run pytest lesson11</code></pre>
+<p>Now you see <code>fixture 'store' not found</code>. You are done at <code>4 passed</code>. The last test fails if you forget to close the store.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<pre><code># lesson11/conftest.py
+import pytest
+
+from store import ChunkStore
+
+
+@pytest.fixture
+def store():
+    s = ChunkStore()
+    s.add("uv creates a venv")
+    s.add("pip installs packages")
+    yield s
+    s.close()</code></pre>
+<p>Try one thing more: add <code>scope="session"</code> to the fixture, and run again. Which test fails, and why?</p>
+</details>
+<div class="passed" data-id="11"></div>
+
+<h2>Say it in an interview</h2>
+<div class="rule">
+<p class="statement"><strong>"What is a pytest fixture?"</strong></p>
+<p>"A function that prepares something a test needs. The test asks for it by using its name as a parameter. The code before yield is setup, the code after it is teardown. The scope says how long it lives, and conftest.py shares it with a whole folder. Coming from Cucumber with PicoContainer, I see it as dependency injection by name."</p>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://docs.pytest.org/en/stable/how-to/fixtures.html">pytest: How to use fixtures</a>. It is long. Read "Requesting fixtures", "Scope" and "Teardown/Cleanup", and keep the rest for later.</p>
+<p>Anything unclear? Ask me in the chat. I'm your teacher for this course, so bring your own code and questions.</p>
+<p>Next: <a href="0012-markers-and-gitlab-ci.html">Lesson 12: Markers and GitLab CI</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/passed.js"></script>
+</body></html>

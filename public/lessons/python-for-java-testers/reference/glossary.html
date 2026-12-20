@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reference: Glossary</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · <a href="java-to-python.html">Java to Python</a> · <a href="pytest.html">pytest sheet</a></nav>
+<h1>Glossary</h1>
+<p class="lede">The Python words used in this course, with the Java word you already know.</p>
+<p>Python has its own, longer <a href="https://docs.python.org/3.13/glossary.html">glossary</a>.</p>
+
+<h2>Language</h2>
+<table>
+<tr><th>Word</th><th>Meaning</th><th>Lesson</th></tr>
+<tr><td>argument</td><td>A value you pass to a function. A <strong>positional</strong> one goes by place, a <strong>keyword</strong> one by name.</td><td><a href="../lessons/0003-functions.html">3</a></td></tr>
+<tr><td>comprehension</td><td>A list, dict or set built in one expression. Like a short stream.</td><td><a href="../lessons/0002-types-and-collections.html">2</a></td></tr>
+<tr><td>context manager</td><td>An object that works with <code>with</code>, and cleans up at the end of the block. Like <code>AutoCloseable</code>.</td><td><a href="../lessons/0007-exceptions.html">7</a></td></tr>
+<tr><td>dataclass</td><td>A class whose constructor, text form and equality are generated from its fields. Close to a record.</td><td><a href="../lessons/0004-classes.html">4</a></td></tr>
+<tr><td>decorator</td><td>A line with <code>@</code> above a function or class, which changes or registers it. It looks like an annotation, but it is code that runs.</td><td><a href="../lessons/0004-classes.html">4</a></td></tr>
+<tr><td>dict</td><td>Values by key. Like a <code>Map</code>.</td><td><a href="../lessons/0002-types-and-collections.html">2</a></td></tr>
+<tr><td>docstring</td><td>Text in triple quotes at the start of a function, class or module. Like Javadoc.</td><td><a href="../lessons/0001-python-next-to-java.html">1</a></td></tr>
+<tr><td>dunder</td><td>A name with two underscores on both sides, such as <code>__init__</code>. Python calls these methods itself.</td><td><a href="../lessons/0004-classes.html">4</a></td></tr>
+<tr><td>f-string</td><td>Text with values inside: <code>f"Got {code}"</code>.</td><td><a href="../lessons/0001-python-next-to-java.html">1</a></td></tr>
+<tr><td>list</td><td>Items in order, can change. Like an <code>ArrayList</code>.</td><td><a href="../lessons/0002-types-and-collections.html">2</a></td></tr>
+<tr><td>self</td><td>The object a method works on. Like <code>this</code>, but written as a parameter.</td><td><a href="../lessons/0004-classes.html">4</a></td></tr>
+<tr><td>slice</td><td>A part of a list or text: <code>items[1:3]</code>.</td><td><a href="../lessons/0002-types-and-collections.html">2</a></td></tr>
+<tr><td>traceback</td><td>The report of an exception. Like a stack trace, but the last call is at the bottom.</td><td><a href="../lessons/0007-exceptions.html">7</a></td></tr>
+<tr><td>tuple</td><td>A few values that belong together, and cannot change.</td><td><a href="../lessons/0002-types-and-collections.html">2</a></td></tr>
+<tr><td>type hint</td><td>A note about the expected type, such as <code>port: int</code>. Python does not check it when the code runs.</td><td><a href="../lessons/0003-functions.html">3</a></td></tr>
+</table>
+
+<h2>Projects</h2>
+<table>
+<tr><th>Word</th><th>Meaning</th><th>Lesson</th></tr>
+<tr><td>lockfile</td><td>The exact versions of all libraries: <code>uv.lock</code>.</td><td><a href="../lessons/0006-virtual-environments.html">6</a></td></tr>
+<tr><td>module</td><td>One Python file.</td><td><a href="../lessons/0005-modules-and-packages.html">5</a></td></tr>
+<tr><td>package</td><td>A folder of modules with an <code>__init__.py</code>. Also the word for a library that you install.</td><td><a href="../lessons/0005-modules-and-packages.html">5</a></td></tr>
+<tr><td>pip</td><td>The standard tool that installs packages.</td><td><a href="../lessons/0006-virtual-environments.html">6</a></td></tr>
+<tr><td>PyPI</td><td>The Python Package Index, where packages come from. Like Maven Central.</td><td><a href="../lessons/0006-virtual-environments.html">6</a></td></tr>
+<tr><td>standard library</td><td>The modules that come with Python, such as <code>json</code>.</td><td><a href="../lessons/0005-modules-and-packages.html">5</a></td></tr>
+<tr><td>uv</td><td>A tool that manages environments, packages and Python versions.</td><td><a href="../lessons/0006-virtual-environments.html">6</a></td></tr>
+<tr><td>virtual environment</td><td>A folder with a Python and the libraries of one project: <code>.venv</code>.</td><td><a href="../lessons/0006-virtual-environments.html">6</a></td></tr>
+</table>
+
+<h2>Testing</h2>
+<table>
+<tr><th>Word</th><th>Meaning</th><th>Lesson</th></tr>
+<tr><td>conftest.py</td><td>A file with fixtures for a folder of tests.</td><td><a href="../lessons/0011-fixtures-and-conftest.html">11</a></td></tr>
+<tr><td>fixture</td><td>A function that prepares something for a test, and cleans up after it.</td><td><a href="../lessons/0011-fixtures-and-conftest.html">11</a></td></tr>
+<tr><td>marker</td><td>A label on a test. Like a JUnit <code>@Tag</code>.</td><td><a href="../lessons/0012-markers-and-gitlab-ci.html">12</a></td></tr>
+<tr><td>parametrize</td><td>Run one test function with many rows of data.</td><td><a href="../lessons/0010-pytest-asserts.html">10</a></td></tr>
+<tr><td>scope</td><td>How long a fixture lives: function, class, module, package or session.</td><td><a href="../lessons/0011-fixtures-and-conftest.html">11</a></td></tr>
+<tr><td>xfail</td><td>A test that is expected to fail. If it passes, it is an XPASS.</td><td><a href="../lessons/0012-markers-and-gitlab-ci.html">12</a></td></tr>
+</table>
+</main>
+</body></html>

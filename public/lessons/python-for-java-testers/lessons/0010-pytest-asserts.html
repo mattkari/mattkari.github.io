@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 10: pytest: assert, raises, parametrize</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 10 of 12 · <a href="../reference/java-to-python.html">Java to Python</a> · <a href="../reference/pytest.html">pytest sheet</a> · <a href="../reference/glossary.html">Glossary</a></nav>
+
+<h1>pytest: assert, raises, parametrize</h1>
+<p class="lede">So far you have made other people's tests pass. From here on, you write the tests.</p>
+
+
+<h2>A test is a function</h2>
+<div class="pair"><div><p class="tag">Java</p>
+<pre><code>class TotalTest {
+    @Test
+    void addsPrices() {
+        assertEquals(15, total(10, 5));
+    }
+}</code></pre></div>
+<div><p class="tag">Python</p>
+<pre><code>def test_adds_prices():
+    assert total([10, 5]) == 15</code></pre></div></div>
+<p>pytest finds tests by name. Files are called <code>test_*.py</code> or <code>*_test.py</code>, and functions start with <code>test</code> (<a href="https://docs.pytest.org/en/stable/explanation/goodpractices.html#test-discovery">Test discovery</a>). You need no class and no annotation.</p>
+
+<h2>One assert for everything</h2>
+<p>You use Python's own <code>assert</code>, with any comparison. When it fails, pytest shows the values, "so you can avoid the many names of JUnit legacy methods" (<a href="https://docs.pytest.org/en/stable/getting-started.html#create-your-first-test">Get started</a>):</p>
+<pre><code>    def test_total():
+&gt;       assert total([10, 5]) == 16
+E       assert 15 == 16
+E        +  where 15 = total([10, 5])</code></pre>
+<table>
+<tr><th>JUnit 5</th><th>pytest</th></tr>
+<tr><td><code>assertEquals(a, b)</code></td><td><code>assert b == a</code></td></tr>
+<tr><td><code>assertTrue(list.contains(x))</code></td><td><code>assert x in list</code></td></tr>
+<tr><td><code>assertNull(x)</code></td><td><code>assert x is None</code></td></tr>
+<tr><td><code>assertEquals(0.3, x, 1e-6)</code></td><td><code>assert x == pytest.approx(0.3)</code></td></tr>
+<tr><td><code>assertThrows(...)</code></td><td><code>with pytest.raises(...):</code></td></tr>
+<tr><td><code>@ParameterizedTest</code></td><td><code>@pytest.mark.parametrize</code></td></tr>
+</table>
+<p>Use <code>approx</code> for calculated decimals, because <code>0.1 + 0.2 == 0.3</code> is false in Python, as in Java (<a href="https://docs.pytest.org/en/stable/how-to/assert.html#assertions-about-approximate-equality">Approximate equality</a>). You will need it for evaluation scores.</p>
+
+<h2>Expect an exception</h2>
+<pre><code>def test_rejects_text():
+    with pytest.raises(ValueError, match="invalid literal"):
+        int("abc")</code></pre>
+<p><code>match</code> is a regular expression, and it may match any part of the message (<a href="https://docs.pytest.org/en/stable/how-to/assert.html#matching-exception-messages">Matching exception messages</a>). Put only one call in the block. Code after the line that raises does not run.</p>
+
+<h2>Many rows, one test</h2>
+<div class="pair"><div><p class="tag">Java</p>
+<pre><code>@ParameterizedTest
+@CsvSource({
+    "200, ok",
+    "404, client error"
+})
+void labels(int code, String label) {
+    assertEquals(label, statusLabel(code));
+}</code></pre></div>
+<div><p class="tag">Python</p>
+<pre><code>@pytest.mark.parametrize(
+    "code, label",
+    [
+        (200, "ok"),
+        (404, "client error"),
+    ],
+)
+def test_labels(code, label):
+    assert status_label(code) == label</code></pre></div></div>
+<p>Each row is a test of its own, with its own result (<a href="https://docs.pytest.org/en/stable/how-to/parametrize.html#pytest-mark-parametrize">parametrize</a>). The rows are normal Python, so they can hold lists and dicts. Give a row a name with <code>pytest.param(..., id="empty list")</code>.</p>
+
+<h2>Run what you need</h2>
+<pre><code>uv run pytest lesson10            # one folder
+uv run pytest -k "label"          # tests with this word in the name
+uv run pytest -x                  # stop after the first failure
+uv run pytest -v                  # one line per test</code></pre>
+<p>Sources: <a href="https://docs.pytest.org/en/stable/how-to/usage.html#specifying-which-tests-to-run">How to invoke pytest</a>, <a href="https://docs.pytest.org/en/stable/how-to/failures.html">How to handle test failures</a>.</p>
+
+<h2>The trap: an assert that is always true</h2>
+<p class="tag bad">Bad: brackets make a tuple, and a tuple with items is true</p>
+<pre class="bad"><code>assert (total([10, 5]) == 16, "wrong total")</code></pre>
+<p class="tag good">Good: no brackets</p>
+<pre class="good"><code>assert total([10, 5]) == 15, "wrong total"</code></pre>
+<p>You know the reason from lesson 2. Only empty collections count as false. pytest shows a warning for this line, so read the warnings at the end of a run.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. pytest reports "no tests ran" for your file <code>checks.py</code>. What is the likely cause?</p>
+<button data-why="Functions on their own are fine.">The functions need a test class</button>
+<button data-right data-why="pytest looks for test_*.py and *_test.py files.">The file name has no <code>test_</code></button>
+<button data-why="That is JUnit. pytest goes by the name.">The functions need a <code>@Test</code> line</button>
+</fieldset>
+
+<fieldset class="q"><p>2. A score is calculated as <code>0.1 + 0.2</code>. Which check is right?</p>
+<button data-right data-why="It allows for the small rounding error."><code>assert score == pytest.approx(0.3)</code></button>
+<button data-why="The word is asks for the same object. That is never true here."><code>assert score is pytest.approx(0.3)</code></button>
+<button data-why="raises is for exceptions."><code>assert score == pytest.raises(0.3)</code></button>
+</fieldset>
+
+<fieldset class="q"><p>3. A parametrized test has five rows. Row two fails. What happens to rows three to five?</p>
+<button data-why="Nothing is skipped, unless you run with -x.">They are skipped, marked as not run</button>
+<button data-why="Each row has its own line in the report.">They are merged with the failed row</button>
+<button data-right data-why="Each row is a separate test.">They still run, each with its result</button>
+</fieldset>
+
+<fieldset class="q"><p>4. From lesson 9: which argument stops a call from hanging?</p>
+<button data-why="requests.get has no such argument."><code>retries=5</code></button>
+<button data-why="requests.get has no such argument."><code>max_wait=5</code></button>
+<button data-right data-why="It raises an exception when the server stays silent."><code>timeout=5</code></button>
+</fieldset>
+
+<h2>Write it yourself</h2>
+<p>This time you write the tests. <code>practice/lesson10/scoring.py</code> has a function <code>precision_at_k()</code>. RAG tests use this number: of the first k documents that were found, how many are relevant? The docstring is the specification. <strong>The function has one bug.</strong></p>
+<pre><code>def precision_at_k(retrieved, relevant, k):
+    """Return the share of the first k retrieved ids that are relevant.
+
+    Raise ValueError when k is smaller than 1.
+    This function has one bug. Your tests should find it.
+    """
+    if k &lt; 1:
+        raise ValueError("k must be at least 1")
+    hits = [doc for doc in retrieved[:k] if doc in relevant]
+    return len(hits) / len(retrieved)</code></pre>
+<p>In <code>practice/lesson10/test_scoring.py</code>, add:</p>
+<ol>
+<li>One parametrized test with at least three rows. Include a row where more documents were found than <code>k</code>.</li>
+<li>One test for the <code>ValueError</code>.</li>
+</ol>
+<pre><code>uv run pytest lesson10 -v</code></pre>
+<p>First, one row must fail. That is your proof that the tests are good. Then fix the function, and all tests pass. Try to find the bug with a test before you find it by reading.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<pre><code>import pytest
+
+from scoring import precision_at_k
+
+
+def test_all_relevant():
+    assert precision_at_k(["a", "b"], {"a", "b"}, k=2) == 1.0
+
+
+@pytest.mark.parametrize(
+    "retrieved, k, expected",
+    [
+        pytest.param(["a", "x", "b"], 3, 2 / 3, id="two of three"),
+        pytest.param(["a", "b", "x", "y"], 2, 1.0, id="more retrieved than k"),
+        pytest.param(["x", "y"], 2, 0.0, id="nothing relevant"),
+    ],
+)
+def test_precision(retrieved, k, expected):
+    assert precision_at_k(retrieved, {"a", "b"}, k) == pytest.approx(expected)
+
+
+def test_k_must_be_positive():
+    with pytest.raises(ValueError, match="at least 1"):
+        precision_at_k(["a"], {"a"}, k=0)</code></pre>
+<p>The row "more retrieved than k" fails with 0.5 instead of 1.0. The function divides by the number of documents found. The last line should be <code>return len(hits) / k</code>.</p>
+<p>The test that was there from the start could not find this, because there both numbers are 2.</p>
+</details>
+<div class="passed" data-id="10"></div>
+
+<h2>Say it in an interview</h2>
+<div class="rule">
+<p class="statement"><strong>"How does pytest compare with JUnit 5?"</strong></p>
+<p>"Tests are plain functions, found by their name. There is one assert keyword, and pytest shows the values when it fails. parametrize does the job of ParameterizedTest, and each row is reported on its own. The biggest difference is fixtures, which replace setup methods."</p>
+<p>The last sentence invites the next question. Lesson 11 gives you the answer.</p>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://docs.pytest.org/en/stable/how-to/assert.html">pytest: How to write and report assertions</a>. Read up to "Matching exception messages", then look through <a href="https://docs.pytest.org/en/stable/how-to/parametrize.html">parametrize</a>.</p>
+<p>Anything unclear? Ask me in the chat. I'm your teacher for this course, so bring your own code and questions.</p>
+<p>Next: <a href="0011-fixtures-and-conftest.html">Lesson 11: Fixtures and conftest.py</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/passed.js"></script>
+</body></html>

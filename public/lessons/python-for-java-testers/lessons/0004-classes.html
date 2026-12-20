@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 4: Classes and dataclasses</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 4 of 12 · <a href="../reference/java-to-python.html">Java to Python</a> · <a href="../reference/pytest.html">pytest sheet</a> · <a href="../reference/glossary.html">Glossary</a></nav>
+
+<h1>Classes and dataclasses</h1>
+<p class="lede">You will write fewer classes than in Java. For the ones you need, this is how to read and write them.</p>
+
+
+<h2>The same class twice</h2>
+<div class="pair"><div><p class="tag">Java</p>
+<pre><code>public class LoginPage {
+    private final String baseUrl;
+
+    public LoginPage(String baseUrl) {
+        this.baseUrl = baseUrl;
+    }
+
+    public String url() {
+        return baseUrl + "/login";
+    }
+}
+
+var page = new LoginPage("http://shop");</code></pre></div>
+<div><p class="tag">Python</p>
+<pre><code>class LoginPage:
+    def __init__(self, base_url):
+        self._base_url = base_url
+
+    def url(self):
+        return self._base_url + "/login"
+
+
+page = LoginPage("http://shop")</code></pre></div></div>
+<ul>
+<li><strong><code>__init__</code></strong> does the job of the constructor. Python calls it when you write <code>LoginPage(...)</code>. There is no <code>new</code> (<a href="https://docs.python.org/3.13/tutorial/classes.html#tut-classobjects">Tutorial, Class objects</a>).</li>
+<li><strong><code>self</code></strong> is <code>this</code>, but you write it as the first parameter of every method. You do not pass it: <code>page.url()</code> fills it in (<a href="https://docs.python.org/3.13/tutorial/classes.html#tut-methodobjects">Tutorial, Method objects</a>).</li>
+<li><strong>No <code>private</code>.</strong> Private variables "don't exist in Python". A name that starts with an underscore "should be treated as a non-public part of the API" (<a href="https://docs.python.org/3.13/tutorial/classes.html#tut-private">Tutorial, Private variables</a>). It is an agreement between people, not a lock.</li>
+<li><strong>Inheritance</strong> is <code>class AdminPage(LoginPage):</code>, and <code>super().__init__(base_url)</code> calls the parent (<a href="https://docs.python.org/3.13/tutorial/classes.html#tut-inheritance">Tutorial, Inheritance</a>).</li>
+</ul>
+
+<h2>The trap: fields at class level</h2>
+<p>In Java, fields are declared in the class body. In Python, a variable in the class body is shared, like a <code>static</code> field. The tutorial says class variables are "shared by all instances of the class" (<a href="https://docs.python.org/3.13/tutorial/classes.html#tut-class-and-instance-variables">Class and instance variables</a>).</p>
+<pre><code>class Report:
+    errors = []
+
+    def add(self, text):
+        self.errors.append(text)
+
+monday = Report()
+tuesday = Report()
+monday.add("timeout")
+tuesday.errors  # -&gt; ['timeout']</code></pre>
+<p>Create it in <code>__init__</code> instead, with <code>self.errors = []</code>. Then each object has its own list.</p>
+
+<h2>Dataclasses, for classes that hold data</h2>
+<div class="pair"><div><p class="tag">Java</p>
+<pre><code>record TestUser(String name, boolean admin) {
+}</code></pre></div>
+<div><p class="tag">Python</p>
+<pre><code>from dataclasses import dataclass
+
+
+@dataclass
+class TestUser:
+    name: str
+    admin: bool = False</code></pre></div></div>
+<p><code>@dataclass</code> is a decorator: it takes the class and adds methods to it. Here it writes <code>__init__</code>, <code>__repr__</code> (like <code>toString</code>) and <code>__eq__</code> (like <code>equals</code>) from the fields (<a href="https://docs.python.org/3.13/library/dataclasses.html#dataclasses.dataclass">dataclasses</a>).</p>
+<pre><code>from dataclasses import dataclass
+
+@dataclass
+class TestUser:
+    name: str
+    admin: bool = False
+
+TestUser("ada")  # -&gt; TestUser(name='ada', admin=False)
+TestUser("ada") == TestUser("ada")  # -&gt; True</code></pre>
+<p>Two differences from a record: you can change the fields, unless you write <code>@dataclass(frozen=True)</code>. And a list needs its own line, so that objects do not share it (<a href="https://docs.python.org/3.13/library/dataclasses.html#mutable-default-values">Mutable default values</a>):</p>
+<pre><code>from dataclasses import dataclass, field
+
+
+@dataclass
+class Basket:
+    items: list[str] = field(default_factory=list)</code></pre>
+<p>With a plain <code>= []</code> the dataclass refuses to load and raises <code>ValueError</code>. That is the trap from lesson 3, caught for you.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. What is <code>self</code> in a Python method?</p>
+<button data-why="It is an ordinary parameter name, and it is the object, not the class.">A keyword for the current class</button>
+<button data-right data-why="Python passes it for you when you write page.url().">The object the method works on</button>
+<button data-why="The caller never passes it, and the method must list it.">An optional argument for the caller</button>
+</fieldset>
+
+<fieldset class="q"><p>2. A field is named <code>_token</code>. What happens when a test reads <code>client._token</code>?</p>
+<button data-right data-why="The underscore asks you to stay out. Nothing stops you.">It works, but breaks a convention</button>
+<button data-why="Python has no private fields, so there is no such error.">It fails with an access error</button>
+<button data-why="You get the real value.">It returns None without a warning</button>
+</fieldset>
+
+<fieldset class="q"><p>3. You want each object to have its own empty list. Where do you create it?</p>
+<button data-why="That list would be shared by all objects.">In the class body, as <code>steps = []</code></button>
+<button data-why="That default is created once and shared by all calls.">In the method header, as <code>steps = []</code></button>
+<button data-right data-why="It runs for each new object.">In the init method, as <code>self.steps = []</code></button>
+</fieldset>
+
+<fieldset class="q"><p>4. From lesson 3: when is a default argument evaluated?</p>
+<button data-why="That is what a Java developer expects, and it is wrong here.">Each time the function is called</button>
+<button data-right data-why="So a list as a default is shared by all calls.">Once, when the function is defined</button>
+<button data-why="Python does not wait until then.">Once, when it is first used</button>
+</fieldset>
+
+<h2>Write it yourself</h2>
+<p>Open <code>practice/lesson04/answer.py</code>. Turn <code>Answer</code> into a dataclass for one answer from a RAG app. It has a <code>text</code>, a list of <code>sources</code> that is empty by default, and a method <code>has_source(name)</code>.</p>
+<pre><code>uv run pytest lesson04</code></pre>
+<p>You are done at <code>4 passed</code>. Notice that you never write <code>__eq__</code>, although a test compares two answers.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<pre><code>from dataclasses import dataclass, field
+
+
+@dataclass
+class Answer:
+    text: str
+    sources: list[str] = field(default_factory=list)
+
+    def has_source(self, name):
+        return name in self.sources</code></pre>
+<p>The word <code>in</code> asks whether a list contains a value. In Java that is <code>sources.contains(name)</code>.</p>
+</details>
+<div class="passed" data-id="04"></div>
+
+<h2>Say it in an interview</h2>
+<div class="rule">
+<p class="statement"><strong>"How does a Python class differ from a Java class?"</strong></p>
+<p>"The instance is an explicit first parameter, self. Nothing is really private: an underscore is a convention. And a variable in the class body is shared by all objects, like a static field. For classes that only hold data I use a dataclass, which gives me the constructor and equality, a bit like a Java record."</p>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://docs.python.org/3.13/tutorial/classes.html#tut-firstclasses">Python tutorial, 9.3: A first look at classes</a>. Then read the first example on the <a href="https://docs.python.org/3.13/library/dataclasses.html">dataclasses</a> page, with the <code>__init__</code> it generates.</p>
+<p>Anything unclear? Ask me in the chat. I'm your teacher for this course, so bring your own code and questions.</p>
+<p>Next: <a href="0005-modules-and-packages.html">Lesson 5: Modules and packages</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/passed.js"></script>
+</body></html>

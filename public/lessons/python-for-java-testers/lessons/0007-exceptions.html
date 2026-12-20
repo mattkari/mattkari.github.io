@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 7: Exceptions and with</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 7 of 12 · <a href="../reference/java-to-python.html">Java to Python</a> · <a href="../reference/pytest.html">pytest sheet</a> · <a href="../reference/glossary.html">Glossary</a></nav>
+
+<h1>Exceptions and with</h1>
+<p class="lede">You know the idea already. New are the names, one extra block, and a trap that can make a failing test pass.</p>
+
+
+<h2>The same code twice</h2>
+<div class="pair"><div><p class="tag">Java</p>
+<pre><code>int parseAge(String text) {
+    try {
+        return Integer.parseInt(text);
+    } catch (NumberFormatException e) {
+        throw new ConfigException(
+            "not a number: " + text, e);
+    }
+}</code></pre></div>
+<div><p class="tag">Python</p>
+<pre><code>def parse_age(text):
+    try:
+        return int(text)
+    except ValueError as err:
+        raise ConfigError(
+            f"not a number: {text}") from err</code></pre></div></div>
+<ul>
+<li><code>catch</code> is <code>except</code>, and <code>throw</code> is <code>raise</code>.</li>
+<li><code>from err</code> keeps the cause, like the second argument in Java (<a href="https://docs.python.org/3.13/tutorial/errors.html#tut-exception-chaining">Tutorial, Exception chaining</a>).</li>
+<li>A function does not announce its exceptions. There is no <code>throws</code>, so read the docs of what you call.</li>
+<li>Your own exception is a short class: <code>class ConfigError(Exception):</code>. Names usually end in "Error" (<a href="https://docs.python.org/3.13/tutorial/errors.html#tut-userexceptions">Tutorial, User-defined exceptions</a>).</li>
+</ul>
+
+<h2>The full form</h2>
+<pre><code>def read_timeout(text):
+    try:
+        value = int(text)
+    except (TypeError, ValueError):
+        return "use the default"
+    else:
+        return f"use {value}"
+    finally:
+        print("checked", text)
+
+read_timeout("30")  # -&gt; 'use 30'
+read_timeout("soon")  # -&gt; 'use the default'</code></pre>
+<p><code>else</code> runs when nothing was raised. <code>finally</code> "runs whether or not the try statement produces an exception" (<a href="https://docs.python.org/3.13/tutorial/errors.html#tut-cleanup">Tutorial, Clean-up actions</a>). One <code>except</code> can name several types in brackets.</p>
+<p>Exceptions you will meet often: <code>ValueError</code> (wrong value), <code>TypeError</code> (wrong type or wrong arguments), <code>KeyError</code> (missing dict key), <code>AttributeError</code> (missing method or field) and <code>FileNotFoundError</code>.</p>
+
+<h2>with is try-with-resources</h2>
+<div class="pair"><div><p class="tag">Java</p>
+<pre><code>try (var in = Files.newBufferedReader(path)) {
+    return in.readLine();
+}</code></pre></div>
+<div><p class="tag">Python</p>
+<pre><code>with open(path, encoding="utf-8") as f:
+    first = f.readline()</code></pre></div></div>
+<p>The file is closed at the end of the block, "even if a problem was encountered" (<a href="https://docs.python.org/3.13/tutorial/errors.html#tut-cleanup-with">Tutorial, Predefined clean-up actions</a>). In pytest you will use the same word to expect an exception:</p>
+<pre><code>with pytest.raises(ConfigError):
+    parse_age("abc")</code></pre>
+
+<h2>The trap: catching too much</h2>
+<p><code>AssertionError</code> is raised "when an assert statement fails", and it is a normal <code>Exception</code> (<a href="https://docs.python.org/3.13/library/exceptions.html#AssertionError">Built-in exceptions</a>). So this test can never fail:</p>
+<pre class="bad"><code>def test_total():
+    try:
+        assert total([10, 5]) == 15
+    except Exception:
+        print("something went wrong")</code></pre>
+<p>In Java, <code>catch (Exception e)</code> would let it through, because <code>AssertionError</code> is an <code>Error</code> there (<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/AssertionError.html">Java API</a>). In Python it is caught. Let a test fail, and catch only what you can handle. The tutorial advises "to be as specific as possible with the types of exceptions that we intend to handle" (<a href="https://docs.python.org/3.13/tutorial/errors.html#tut-handling">Tutorial</a>).</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. A test wraps its <code>assert</code> in <code>try</code> and <code>except Exception: pass</code>. The check is wrong. What is the result?</p>
+<button data-why="The exception never reaches pytest.">The test is reported as failed</button>
+<button data-right data-why="AssertionError is an Exception, so it is swallowed here.">The test is reported as passed</button>
+<button data-why="Skipping needs a marker or pytest.skip().">The test is reported as skipped</button>
+</fieldset>
+
+<fieldset class="q"><p>2. When does the <code>else</code> block of a <code>try</code> run?</p>
+<button data-why="Then the exception travels on, and else is left out.">When an exception was not caught</button>
+<button data-why="It is left out when an exception was raised.">Always, right before the <code>finally</code> block</button>
+<button data-right data-why="It holds the code that depends on success.">When no exception was raised there</button>
+</fieldset>
+
+<fieldset class="q"><p>3. What does <code>raise ConfigError("bad port") from err</code> add?</p>
+<button data-right data-why="You see both errors in the traceback.">The original error, as the cause</button>
+<button data-why="The message is the text you pass in.">The original text, as the message</button>
+<button data-why="The traceback has that in any case.">The original line, as the source</button>
+</fieldset>
+
+<fieldset class="q"><p>4. From lesson 6: which file lists the exact installed versions?</p>
+<button data-why="It holds the ranges you asked for."><code>pyproject.toml</code></button>
+<button data-why="There is no such file. pip uses requirements.txt."><code>requirements.toml</code></button>
+<button data-right data-why="It is written by uv, and you commit it."><code>uv.lock</code></button>
+</fieldset>
+
+<h2>Write it yourself</h2>
+<p>Open <code>practice/lesson07/ports.py</code>. Write <code>parse_port(text)</code>. It returns the port as a number, or raises <code>ConfigError</code> in two cases: the text is not a number, or the number is not between 1 and 65535. Put the wrong value in the message, and keep the original error as the cause.</p>
+<pre><code>uv run pytest lesson07</code></pre>
+<p>You are done at <code>3 passed</code>.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<pre><code>class ConfigError(Exception):
+    """The test configuration has a wrong value."""
+
+
+def parse_port(text):
+    try:
+        port = int(text)
+    except ValueError as err:
+        raise ConfigError(f"not a number: {text}") from err
+    if not 1 &lt;= port &lt;= 65535:
+        raise ConfigError(f"port out of range: {port}")
+    return port</code></pre>
+<p>The range check sits outside the <code>try</code>. Only <code>int(text)</code> can raise the <code>ValueError</code> we want to catch.</p>
+</details>
+<div class="passed" data-id="07"></div>
+
+<h2>Say it in an interview</h2>
+<div class="rule">
+<p class="statement"><strong>"How is exception handling in Python different from Java?"</strong></p>
+<p>"There are no throws declarations, so nothing forces me to handle an exception. There is an else block for the success path, and with replaces try-with-resources. In tests I am careful with except Exception, because it also catches a failed assert."</p>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://docs.python.org/3.13/tutorial/errors.html">Python tutorial, chapter 8: Errors and exceptions</a>. Read 8.3 to 8.8. You can skip exception groups for now.</p>
+<p>Anything unclear? Ask me in the chat. I'm your teacher for this course, so bring your own code and questions.</p>
+<p>Next: <a href="0008-files-and-json.html">Lesson 8: Files and JSON</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/passed.js"></script>
+</body></html>

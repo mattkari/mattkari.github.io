@@ -8,6 +8,14 @@ import { SITE_URL } from '@/lib/site';
 // reference pages are copied here; learning records stay private.
 const courses = [
   {
+    href: '/lessons/python-for-java-testers/index.html',
+    title: 'Python for Java testers',
+    summary:
+      'Twelve short lessons from your first line of Python to pytest in GitLab CI, with Java and Python side by side. Types, functions, classes, modules, uv, exceptions, files and JSON, HTTP with requests, then pytest asserts, fixtures, conftest and markers. Each lesson has an exercise you can run.',
+    stack: ['Python 3.13', 'pytest', 'requests', 'uv', 'GitLab CI'],
+    lessons: 12,
+  },
+  {
     href: '/lessons/promptfoo-llm-evals/index.html',
     title: 'Testing LLM applications with Promptfoo',
     summary:

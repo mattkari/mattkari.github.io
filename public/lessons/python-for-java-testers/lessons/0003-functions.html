@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 3: Functions</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 3 of 12 · <a href="../reference/java-to-python.html">Java to Python</a> · <a href="../reference/pytest.html">pytest sheet</a> · <a href="../reference/glossary.html">Glossary</a></nav>
+
+<h1>Functions</h1>
+<p class="lede">Functions live on their own in Python, without a class around them. Arguments can have names and defaults, which replaces most overloads.</p>
+
+
+<h2>Defaults replace overloads</h2>
+<div class="pair"><div><p class="tag">Java</p>
+<pre><code>String url(String path) {
+    return url(path, "https", 443);
+}
+
+String url(String path, String scheme,
+           int port) {
+    return scheme + "://shop.test:"
+        + port + path;
+}</code></pre></div>
+<div><p class="tag">Python</p>
+<pre><code>def url(path, scheme="https", port=443):
+    return f"{scheme}://shop.test:{port}{path}"</code></pre></div></div>
+<pre><code>def url(path, scheme="https", port=443):
+    return f"{scheme}://shop.test:{port}{path}"
+
+url("/login")  # -&gt; 'https://shop.test:443/login'
+url("/login", port=8080)  # -&gt; 'https://shop.test:8080/login'</code></pre>
+<p>The second call names its argument, so it can skip <code>scheme</code>. These are keyword arguments (<a href="https://docs.python.org/3.13/tutorial/controlflow.html#tut-keywordargs">Tutorial</a>). Test code uses them a lot, because <code>timeout=5</code> says more than <code>5</code>.</p>
+<p>A lone <code>*</code> forces the caller to use names. Everything after it "must be passed by keyword argument" (<a href="https://docs.python.org/3.13/tutorial/controlflow.html#keyword-only-arguments">Tutorial, Keyword-only arguments</a>):</p>
+<pre><code>def retry(times, *, delay=1):
+    return times * delay
+
+retry(3, delay=2)  # -&gt; 6
+retry(3, 2)  # raises TypeError</code></pre>
+
+<h2>The trap: a list as a default</h2>
+<p>You may expect a new list for each call. But "the default value is evaluated only once" (<a href="https://docs.python.org/3.13/tutorial/controlflow.html#tut-defaultargs">Tutorial, Default argument values</a>). All calls share that one list.</p>
+<p class="tag bad">Bad: the second call still has the first error</p>
+<pre><code>def collect(error, found=[]):
+    found.append(error)
+    return found
+
+collect("timeout")  # -&gt; ['timeout']
+collect("404")  # -&gt; ['timeout', '404']</code></pre>
+<p class="tag good">Good: <code>None</code> as the default, a new list inside</p>
+<pre class="good"><code>def collect(error, found=None):
+    if found is None:
+        found = []
+    found.append(error)
+    return found</code></pre>
+<p>For a tester this is shared state between tests, a problem you know well.</p>
+
+<h2>Things you will read in other people's code</h2>
+<ul>
+<li><strong>Several results.</strong> <code>return passed, failed</code> returns a tuple. The caller unpacks it: <code>passed, failed = run()</code>.</li>
+<li><strong><code>*args</code> and <code>**kwargs</code>.</strong> The first collects extra positional arguments in a tuple, the second collects extra named ones in a dict (<a href="https://docs.python.org/3.13/tutorial/controlflow.html#tut-keywordargs">Tutorial</a>).</li>
+<li><strong><code>lambda r: r["ms"]</code></strong> is a small function without a name, like <code>r -&gt; r.ms()</code> (<a href="https://docs.python.org/3.13/tutorial/controlflow.html#tut-lambda">Tutorial</a>).</li>
+<li><strong>Type hints.</strong> <code>def load(path: str) -&gt; list:</code> tells readers and tools what to expect. Hints "have no effect on any other part of the function", so Python does not check them when the code runs (<a href="https://docs.python.org/3.13/tutorial/controlflow.html#tut-annotations">Tutorial, Function annotations</a>).</li>
+</ul>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. <code>def log(text, lines=[])</code> adds <code>text</code> to <code>lines</code> and returns it. What does the second call return?</p>
+<button data-why="That needs a new list in each call.">Only the second text</button>
+<button data-right data-why="The default list is created once and shared by all calls.">Both texts, in order</button>
+<button data-why="The code is legal, which is why the trap is easy to miss.">An error about lines</button>
+</fieldset>
+
+<fieldset class="q"><p>2. The function is <code>def get(path, *, timeout=5)</code>. Which call works?</p>
+<button data-right data-why="Everything after the star needs its name."><code>get("/users", timeout=10)</code></button>
+<button data-why="The star stops positional arguments, so this raises TypeError."><code>get("/users", 10)</code></button>
+<button data-why="Named arguments come after positional ones. This is a syntax error."><code>get(timeout=10, "/users")</code></button>
+</fieldset>
+
+<fieldset class="q"><p>3. A function has the hint <code>port: int</code>. What happens when you pass <code>"80"</code>?</p>
+<button data-why="Hints never change a value.">Python converts the text to 80</button>
+<button data-why="Nothing checks the hint while the code runs.">Python raises a TypeError at once</button>
+<button data-right data-why="Hints are for readers and tools. An error may come later, or never.">Python runs it with the text</button>
+</fieldset>
+
+<fieldset class="q"><p>4. From lesson 2: what is the safest way to read a key that may be missing?</p>
+<button data-why="This raises KeyError when the key is missing."><code>case["tags"]</code></button>
+<button data-why="A dict does not offer its keys as attributes."><code>case.tags</code></button>
+<button data-right data-why="It returns None, or a default that you choose."><code>case.get("tags")</code></button>
+</fieldset>
+
+<h2>Write it yourself</h2>
+<p>Open <code>practice/lesson03/cases.py</code>. Write a factory for test cases, the kind you will need for your RAG app. <code>make_case()</code> takes a question, and two optional arguments that must be named: <code>top_k</code> (3 by default) and <code>tags</code> (an empty list by default). It returns a dict with all three.</p>
+<pre><code>uv run pytest lesson03</code></pre>
+<p>One test checks that two cases do not share their tags. You are done at <code>4 passed</code>.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<pre><code>def make_case(question, *, top_k=3, tags=None):
+    if tags is None:
+        tags = []
+    return {"question": question, "top_k": top_k, "tags": tags}</code></pre>
+<p>If only <code>test_cases_do_not_share_tags</code> fails, you wrote <code>tags=[]</code> in the first line.</p>
+</details>
+<div class="passed" data-id="03"></div>
+
+<h2>Say it in an interview</h2>
+<div class="rule">
+<p class="statement"><strong>"What is wrong with a list as a default argument?"</strong></p>
+<p>"The default is created once, when the function is defined, not on each call. So all calls share one list, and data from one call shows up in the next. I use None as the default and create the list inside the function."</p>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://docs.python.org/3.13/tutorial/controlflow.html#tut-functions">Python tutorial, 4.8 and 4.9: Defining functions</a>. Read up to "Keyword arguments", then skip to "Function annotations".</p>
+<p>Anything unclear? Ask me in the chat. I'm your teacher for this course, so bring your own code and questions.</p>
+<p>Next: <a href="0004-classes.html">Lesson 4: Classes and dataclasses</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/passed.js"></script>
+</body></html>
