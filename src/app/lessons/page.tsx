@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Github } from 'lucide-react';
 import { SiteFooter } from '@/components/site-footer';
 import { SubpageHeader } from '@/components/subpage-header';
 import { SITE_URL } from '@/lib/site';
@@ -9,6 +10,7 @@ import { SITE_URL } from '@/lib/site';
 const courses = [
   {
     href: '/lessons/python-for-java-testers/index.html',
+    practice: 'https://github.com/mattkari/test-automation-courses/tree/main/python-for-java-testers/practice',
     title: 'Python for Java testers',
     summary:
       'Twelve short lessons from your first line of Python to pytest in GitLab CI, with Java and Python side by side. Types, functions, classes, modules, uv, exceptions, files and JSON, HTTP with requests, then pytest asserts, fixtures, conftest and markers. Each lesson has an exercise you can run.',
@@ -17,6 +19,7 @@ const courses = [
   },
   {
     href: '/lessons/promptfoo-llm-evals/index.html',
+    practice: 'https://github.com/mattkari/test-automation-courses/tree/main/promptfoo-llm-evals/practice',
     title: 'Testing LLM applications with Promptfoo',
     summary:
       'Ten short lessons on evaluating and red-teaming an LLM app, with no Python. Golden datasets, deterministic and model-graded checks, RAG metrics, testing the judge, evals in CI, and attacks mapped to the OWASP Top 10 for LLM applications. Each lesson ends with a config you can run.',
@@ -25,6 +28,7 @@ const courses = [
   },
   {
     href: '/lessons/playwright-java-standards/index.html',
+    practice: 'https://github.com/mattkari/test-automation-courses/tree/main/playwright-java-standards/practice',
     title: 'Coding standards for Playwright for Java',
     summary:
       'Twelve short lessons. Each ends with one rule for a team coding standards document, backed by an official source, with a quiz and a rule to write yourself.',
@@ -73,12 +77,13 @@ export default function LessonsPage() {
         </h1>
         <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-body">
           Short courses on test automation and AI quality. I designed and reviewed each course with
-          Claude Code; every rule and claim links to the official source it comes from.
+          Claude Code; every rule and claim links to the official source it comes from. The runnable
+          exercises are on GitHub.
         </p>
 
         <ul className="mt-12 space-y-6">
           {courses.map((course) => (
-            <li key={course.href}>
+            <li key={course.href} className="relative">
               <a
                 href={course.href}
                 className="block rounded-2xl border border-line/10 bg-line/5 p-6 transition-colors hover:border-brand/50"
@@ -88,6 +93,14 @@ export default function LessonsPage() {
                 <p className="mt-3 leading-relaxed text-ink-body">{course.summary}</p>
                 <p className="mt-4 text-sm text-ink-muted">{course.stack.join(' · ')}</p>
                 <p className="mt-4 text-sm font-medium text-brand">Start the course →</p>
+              </a>
+              <a
+                href={course.practice}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-flex min-h-11 items-center gap-2 px-6 text-sm text-ink-muted transition-colors hover:text-brand"
+              >
+                <Github size={15} aria-hidden="true" /> Practice exercises on GitHub
               </a>
             </li>
           ))}
