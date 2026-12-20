@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 2: Data types and collections</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 2 of 12 · <a href="../reference/java-to-python.html">Java to Python</a> · <a href="../reference/pytest.html">pytest sheet</a> · <a href="../reference/glossary.html">Glossary</a></nav>
+
+<h1>Data types and collections</h1>
+<p class="lede">Four collections are built into the language. With them you can handle most test data without a single class.</p>
+
+
+<h2>The four collections</h2>
+<table>
+<tr><th>Java</th><th>Python</th><th>Use it for</th></tr>
+<tr><td><code>List.of("a", "b")</code></td><td><code>["a", "b"]</code> (list)</td><td>Items in order, can change</td></tr>
+<tr><td><code>Map.of("id", 1)</code></td><td><code>{"id": 1}</code> (dict)</td><td>Values by key</td></tr>
+<tr><td><code>Set.of("a", "b")</code></td><td><code>{"a", "b"}</code> (set)</td><td>Unique items</td></tr>
+<tr><td>a small record</td><td><code>("a", 1)</code> (tuple)</td><td>A few values that belong together, cannot change</td></tr>
+</table>
+<p>A dict is also what you get when you read JSON, so you will see it everywhere in API tests.</p>
+<pre><code>result = {"name": "login", "status": "passed"}
+result["status"]  # -&gt; 'passed'
+result["ms"] = 120
+"ms" in result  # -&gt; True
+result.get("retries", 0)  # -&gt; 0
+result["retries"]  # raises KeyError</code></pre>
+<p>A Java map returns <code>null</code> for a missing key. A Python dict raises <code>KeyError</code> when you use <code>[ ]</code>. Use <code>get()</code> when a missing key is normal (<a href="https://docs.python.org/3.13/tutorial/datastructures.html#tut-dictionaries">Tutorial, Dictionaries</a>).</p>
+
+<h2>Lists: count from both ends</h2>
+<pre><code>tests = ["login", "search", "basket", "pay"]
+len(tests)  # -&gt; 4
+tests[0]  # -&gt; 'login'
+tests[-1]  # -&gt; 'pay'
+tests[1:3]  # -&gt; ['search', 'basket']
+tests.append("logout")</code></pre>
+<p><code>tests[1:3]</code> is a slice. It starts at position 1 and stops before position 3 (<a href="https://docs.python.org/3.13/tutorial/introduction.html#tut-lists">Tutorial, Lists</a>). It also works on text.</p>
+
+<h2>Comprehensions instead of streams</h2>
+<div class="pair"><div><p class="tag">Java</p>
+<pre><code>List&lt;String&gt; slow = results.stream()
+    .filter(r -&gt; r.ms() &gt; 1000)
+    .map(r -&gt; r.name())
+    .toList();</code></pre></div>
+<div><p class="tag">Python</p>
+<pre><code>slow = [
+    r["name"]
+    for r in results
+    if r["ms"] &gt; 1000
+]</code></pre></div></div>
+<p>Read it from the middle: for each <code>r</code>, if it is slow, take the name. The tutorial calls this "a concise way to create lists" (<a href="https://docs.python.org/3.13/tutorial/datastructures.html#tut-listcomps">List comprehensions</a>).</p>
+
+<h2>The trap: what counts as false</h2>
+<p>An <code>if</code> accepts any value, not only a boolean. <code>None</code>, zero, and empty text or collections are false (<a href="https://docs.python.org/3.13/library/stdtypes.html#truth">Truth value testing</a>). So <code>if not results:</code> means "if the list is empty", and PEP 8 recommends that form.</p>
+<p>But zero can be a real result:</p>
+<p class="tag bad">Bad: a score of 0.0 looks like "no score"</p>
+<pre class="bad"><code>if score:
+    print(f"score: {score}")</code></pre>
+<p class="tag good">Good: ask the question you mean</p>
+<pre class="good"><code>if score is not None:
+    print(f"score: {score}")</code></pre>
+<p>PEP 8 warns about this: "beware of writing <code>if x</code> when you really mean <code>if x is not None</code>" (<a href="https://peps.python.org/pep-0008/#programming-recommendations">PEP 8</a>).</p>
+<p>Two more to remember: <code>{}</code> is an empty dict, and an empty set is <code>set()</code> (<a href="https://docs.python.org/3.13/tutorial/datastructures.html#tut-sets">Tutorial, Sets</a>). And <code>7 / 2</code> is 3.5, even with whole numbers. For 3, write <code>7 // 2</code> (<a href="https://docs.python.org/3.13/tutorial/introduction.html#tut-numbers">Tutorial, Numbers</a>).</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. <code>user = {"name": "Ada"}</code>. What does <code>user["age"]</code> do?</p>
+<button data-why="That is Java&#x27;s null. In Python, use get() for this.">It returns None, like a map</button>
+<button data-right data-why="Square brackets expect the key to exist.">It raises an error, a KeyError</button>
+<button data-why="Reading never adds a key. Only an assignment does.">It adds the key, set empty</button>
+</fieldset>
+
+<fieldset class="q"><p>2. <code>steps = ["open", "login", "pay"]</code>. What is <code>steps[-1]</code>?</p>
+<button data-why="That is steps[0]."><code>"open"</code></button>
+<button data-why="That is steps[1], or steps[-2]."><code>"login"</code></button>
+<button data-right data-why="Negative positions count from the end."><code>"pay"</code></button>
+</fieldset>
+
+<fieldset class="q"><p>3. An answer has a score of <code>0.0</code>. Which check treats it as a real score?</p>
+<button data-why="0.0 counts as false, so the whole check is false."><code>score and not None</code></button>
+<button data-right data-why="Only a missing score is left out."><code>score is not None</code></button>
+<button data-why="This leaves out exactly the score you want to keep."><code>not score == 0.0</code></button>
+</fieldset>
+
+<fieldset class="q"><p>4. From lesson 1: what does <code>range(1, 4)</code> give?</p>
+<button data-right data-why="It starts at the first number and stops before the second.">1, 2, 3</button>
+<button data-why="The end point is never included.">2, 3, 4</button>
+<button data-why="It starts at the first number you give, here 1.">0, 1, 2</button>
+</fieldset>
+
+<h2>Write it yourself</h2>
+<p>Open <code>practice/lesson02/results.py</code>. A test run gives you a list of dicts, each with a <code>name</code> and a <code>status</code>. Write two functions:</p>
+<ul>
+<li><code>failed_names(results)</code>: the names of the failed tests. One comprehension is enough.</li>
+<li><code>count_by_status(results)</code>: how many tests per status. Start with an empty dict and a <code>for</code> loop. <code>get()</code> helps with the first time you see a status.</li>
+</ul>
+<pre><code>uv run pytest lesson02</code></pre>
+<p>You are done at <code>3 passed</code>.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<pre><code>def failed_names(results):
+    return [r["name"] for r in results if r["status"] == "failed"]
+
+
+def count_by_status(results):
+    counts = {}
+    for r in results:
+        status = r["status"]
+        counts[status] = counts.get(status, 0) + 1
+    return counts</code></pre>
+<p>Without <code>get(status, 0)</code>, the first "passed" raises <code>KeyError</code>, because there is nothing to add 1 to.</p>
+</details>
+<div class="passed" data-id="02"></div>
+
+<h2>Say it in an interview</h2>
+<div class="rule">
+<p class="statement"><strong>"When do you use a list, a tuple, a set or a dict?"</strong></p>
+<p>"A list for items in order that can change. A tuple for a few values that belong together and should not change. A set when I only care about unique items, for example to compare expected and actual ids. A dict for values by key, such as a JSON object."</p>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://docs.python.org/3.13/tutorial/datastructures.html">Python tutorial, chapter 5: Data structures</a>. Read 5.1.3 (comprehensions), 5.5 (dictionaries) and 5.6 (looping techniques).</p>
+<p>Anything unclear? Ask me in the chat. I'm your teacher for this course, so bring your own code and questions.</p>
+<p>Next: <a href="0003-functions.html">Lesson 3: Functions</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/passed.js"></script>
+</body></html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 6: Virtual environments: uv and pip</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 6 of 12 · <a href="../reference/java-to-python.html">Java to Python</a> · <a href="../reference/pytest.html">pytest sheet</a> · <a href="../reference/glossary.html">Glossary</a></nav>
+
+<h1>Virtual environments: uv and pip</h1>
+<p class="lede">Maven keeps one shared store and picks versions per project. Python installs into a folder, so each project gets a folder of its own.</p>
+
+
+<h2>The idea</h2>
+<p>A virtual environment is a folder, usually <code>.venv</code>, with its own Python command and its own libraries. By default it is "isolated from the packages in the base environment" (<a href="https://docs.python.org/3.13/library/venv.html">venv</a>). Two projects can use different pytest versions, and neither can break the other.</p>
+<p>The docs describe it as "disposable": you can delete it and create it again. For the same reason it is not checked into git (<a href="https://docs.python.org/3.13/library/venv.html">venv</a>).</p>
+
+<h2>The same job with Maven and uv</h2>
+<table>
+<tr><th>Maven</th><th>uv</th><th>Commit it?</th></tr>
+<tr><td><code>pom.xml</code></td><td><code>pyproject.toml</code></td><td>Yes</td></tr>
+<tr><td>(no direct match)</td><td><code>uv.lock</code>: the exact versions</td><td>Yes</td></tr>
+<tr><td><code>~/.m2</code></td><td><code>.venv</code>, one per project</td><td>No</td></tr>
+<tr><td><code>&lt;scope&gt;test&lt;/scope&gt;</code></td><td><code>uv add --dev pytest</code></td><td></td></tr>
+<tr><td><code>mvn test</code></td><td><code>uv run pytest</code></td><td></td></tr>
+</table>
+<p>This is how the practice project was made:</p>
+<pre><code>uv add requests        # a normal dependency
+uv add --dev pytest    # only for development</code></pre>
+<p>Both commands change <code>pyproject.toml</code>:</p>
+<pre><code>[project]
+name = "practice"
+version = "0.1.0"
+requires-python = "&gt;=3.12"
+dependencies = [
+    "requests&gt;=2.34.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest&gt;=9.2.0",
+]</code></pre>
+<p><code>&gt;=</code> gives a range. The lockfile "contains the exact resolved versions that are installed in the project environment", and it "should be checked into version control" (<a href="https://docs.astral.sh/uv/guides/projects/#uvlock">uv, Working on projects</a>). Before each <code>uv run</code>, uv checks that the lockfile and the environment are up to date (<a href="https://docs.astral.sh/uv/guides/projects/#running-commands">Running commands</a>). So you never have to activate anything.</p>
+
+<h2>The same job with pip</h2>
+<p><code>venv</code> and <code>pip</code> are the standard tools, so you will meet them at work (<a href="https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/">Python Packaging User Guide</a>):</p>
+<pre><code>python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+pytest
+deactivate</code></pre>
+<p><code>activate</code> puts the <code>.venv</code> commands first in your shell's path, until you type <code>deactivate</code>. <code>requirements.txt</code> is a list of packages, one per line.</p>
+
+<h2>The trap: installing without an environment</h2>
+<p>On the Pi, <code>pip install requests</code> outside an environment stops with <code>error: externally-managed-environment</code>. The operating system uses that Python itself, and the packaging standard lets it block pip there (<a href="https://packaging.python.org/en/latest/specifications/externally-managed-environments/">Externally managed environments</a>).</p>
+<p class="tag bad">Bad: forcing it with <code>--break-system-packages</code></p>
+<p class="tag good">Good: create an environment, then install</p>
+<p>The other version of this problem is <code>ModuleNotFoundError</code> for a library you did install. Usually you started a different Python: <code>python3</code> instead of <code>uv run python</code>.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. Which of these belongs in git?</p>
+<button data-why="It is disposable. Anyone can create it again.">The whole <code>.venv</code> folder</button>
+<button data-right data-why="It gives everyone the same exact versions.">The current <code>uv.lock</code> file</button>
+<button data-why="That is a local cache from your own runs.">The local <code>.pytest_cache</code> folder</button>
+</fieldset>
+
+<fieldset class="q"><p>2. A colleague clones your project. What do they run first to start the tests?</p>
+<button data-right data-why="uv creates the environment and installs the locked versions first."><code>uv run pytest</code>, and nothing else</button>
+<button data-why="The dependency is already in pyproject.toml."><code>uv add pytest</code>, then run it</button>
+<button data-why="That ignores your lockfile, and fails outside an environment."><code>pip install pytest</code>, then run it</button>
+</fieldset>
+
+<fieldset class="q"><p>3. <code>import requests</code> fails with <code>python3 check.py</code>, but <code>uv run python check.py</code> works. Why?</p>
+<button data-why="Then it would fail in both cases.">The library is too old</button>
+<button data-why="The same line works in the second command.">The import line is wrong</button>
+<button data-right data-why="Only the one in .venv has the library.">The two Pythons are different</button>
+</fieldset>
+
+<fieldset class="q"><p>4. From lesson 5: <code>import</code> runs a module. How do you protect code that must not run then?</p>
+<button data-why="That file runs on import too.">Move it to the <code>__init__.py</code> file</button>
+<button data-why="That marks a name as internal. The code still runs.">Start its name with an underscore</button>
+<button data-right data-why="Under that check, the code runs only as a script.">Check <code>__name__</code> for the main value</button>
+</fieldset>
+
+<h2>Write it yourself</h2>
+<p>Open <code>practice/lesson06/env_info.py</code>. Write <code>in_virtualenv()</code> and <code>describe(package)</code>. The <a href="https://docs.python.org/3.13/library/venv.html#how-venvs-work">venv page</a> names the two <code>sys</code> values to compare. <code>version</code> is already imported for you, from <a href="https://docs.python.org/3.13/library/importlib.metadata.html#distribution-versions">importlib.metadata</a>.</p>
+<pre><code>uv run pytest lesson06</code></pre>
+<p>At <code>3 passed</code>, run the file with both Pythons, and compare what they print:</p>
+<pre><code>uv run python lesson06/env_info.py
+python3 lesson06/env_info.py</code></pre>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<pre><code>import sys
+from importlib.metadata import version
+
+
+def in_virtualenv():
+    return sys.prefix != sys.base_prefix
+
+
+def describe(package):
+    return f"{package} {version(package)}"
+
+
+if __name__ == "__main__":
+    print(sys.prefix)
+    print("virtual environment:", in_virtualenv())</code></pre>
+<p>The first command prints <code>True</code> and a path that ends in <code>.venv</code>. The second prints <code>False</code> and <code>/usr</code>.</p>
+</details>
+<div class="passed" data-id="06"></div>
+
+<h2>Say it in an interview</h2>
+<div class="rule">
+<p class="statement"><strong>"Why do you need a virtual environment?"</strong></p>
+<p>"It gives each project its own libraries, so versions do not clash, and the Python of the operating system stays untouched. I commit pyproject.toml and the lockfile, not the environment itself. I use uv, and I know the same steps with venv and pip."</p>
+<p>Say the last sentence only after you have tried the pip commands once.</p>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://docs.astral.sh/uv/guides/projects/">uv: Working on projects</a>. Ten minutes, and you know the commands you need. For the pip way, read the <a href="https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/">Python Packaging User Guide</a>.</p>
+<p>Anything unclear? Ask me in the chat. I'm your teacher for this course, so bring your own code and questions.</p>
+<p>Next: <a href="0007-exceptions.html">Lesson 7: Exceptions and with</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/passed.js"></script>
+</body></html>

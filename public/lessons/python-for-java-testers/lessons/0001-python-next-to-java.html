@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 1: Python next to Java</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 1 of 12 · <a href="../reference/java-to-python.html">Java to Python</a> · <a href="../reference/pytest.html">pytest sheet</a> · <a href="../reference/glossary.html">Glossary</a></nav>
+
+<h1>Python next to Java</h1>
+<p class="lede">About 12 minutes. At the end you have a small Python function that makes four tests pass.</p>
+
+
+<h2>Set up once</h2>
+<p>Open a terminal on the Pi. These commands install pytest for this course only, and run the first exercise.</p>
+<pre><code>cd ~/Documents/learning/python-for-java-testers/practice
+uv sync
+uv run pytest lesson01</code></pre>
+<p>You should see <code>4 failed</code>. That is correct: you write the code at the end of this lesson. Lesson 6 explains what <code>uv</code> did.</p>
+
+<h2>The same code twice</h2>
+<div class="pair"><div><p class="tag">Java</p>
+<pre><code>int maxRetries = 3;
+
+for (int i = 0; i &lt; maxRetries; i++) {
+    if (isReady()) {
+        System.out.println("ready");
+    } else if (i == maxRetries - 1) {
+        System.out.println("giving up");
+    }
+}</code></pre></div>
+<div><p class="tag">Python</p>
+<pre><code>max_retries = 3
+
+for i in range(max_retries):
+    if is_ready():
+        print("ready")
+    elif i == max_retries - 1:
+        print("giving up")</code></pre></div></div>
+<ul>
+<li><strong>No braces.</strong> A colon opens a block, and "indentation is Python's way of grouping statements" (<a href="https://docs.python.org/3.13/tutorial/introduction.html#tut-firststeps">Tutorial, First steps</a>). PEP 8, the official style guide, says: "Use 4 spaces per indentation level" (<a href="https://peps.python.org/pep-0008/#indentation">PEP 8</a>).</li>
+<li><strong>No declared type.</strong> <code>max_retries = 3</code> creates the variable. There is no semicolon and no <code>int</code>.</li>
+<li><strong>No counting <code>for</code>.</strong> Python's <code>for</code> walks over the items of a sequence, like the Java for-each loop. <code>range(3)</code> gives 0, 1, 2, because "the given end point is never part of the generated sequence" (<a href="https://docs.python.org/3.13/tutorial/controlflow.html#tut-for">Tutorial, for</a>).</li>
+<li><strong>Names use underscores.</strong> Functions and variables are "lowercase, with words separated by underscores" (<a href="https://peps.python.org/pep-0008/#function-and-variable-names">PEP 8</a>). Classes keep the Java look: <code>LoginPage</code>.</li>
+</ul>
+
+<h2>Small words that differ</h2>
+<table>
+<tr><th>Java</th><th>Python</th></tr>
+<tr><td><code>true</code>, <code>false</code>, <code>null</code></td><td><code>True</code>, <code>False</code>, <code>None</code></td></tr>
+<tr><td><code>a &amp;&amp; b</code>, <code>a || b</code>, <code>!a</code></td><td><code>a and b</code>, <code>a or b</code>, <code>not a</code></td></tr>
+<tr><td><code>ok ? "yes" : "no"</code></td><td><code>"yes" if ok else "no"</code></td></tr>
+<tr><td><code>// comment</code></td><td><code># comment</code></td></tr>
+<tr><td><code>"Got " + code</code></td><td><code>f"Got {code}"</code></td></tr>
+<tr><td><code>code &gt;= 200 &amp;&amp; code &lt; 300</code></td><td><code>200 &lt;= code &lt; 300</code></td></tr>
+</table>
+<p>Sources: <a href="https://docs.python.org/3.13/library/stdtypes.html#boolean-operations-and-or-not">and, or, not</a>, <a href="https://docs.python.org/3.13/reference/expressions.html#conditional-expressions">conditional expressions</a>, <a href="https://docs.python.org/3.13/tutorial/inputoutput.html#tut-f-strings">f-strings</a>, <a href="https://docs.python.org/3.13/library/stdtypes.html#comparisons">chained comparisons</a>.</p>
+
+<h2>The trap: == and is</h2>
+<p>In Java you learned not to compare strings with <code>==</code>. In Python, <code>==</code> is the right choice: it compares the text.</p>
+<pre><code>code = 204
+name = "log" + "in"
+name == "login"  # -&gt; True
+f"{name} returned {code}"  # -&gt; 'login returned 204'
+200 &lt;= code &lt; 300  # -&gt; True</code></pre>
+<p>The word <code>is</code> asks a different question: are these two names the same object? Use it for <code>None</code>. PEP 8: "Comparisons to singletons like None should always be done with <code>is</code> or <code>is not</code>, never the equality operators" (<a href="https://peps.python.org/pep-0008/#programming-recommendations">PEP 8</a>).</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. What ends the body of an <code>if</code> in Python?</p>
+<button data-why="Python has no braces around blocks.">The closing brace on its line</button>
+<button data-right data-why="Indentation groups the statements, so going back to the left ends the block.">The next line with less indentation</button>
+<button data-why="Some languages use end. Python does not.">The keyword end on its line</button>
+</fieldset>
+
+<fieldset class="q"><p>2. What does <code>for i in range(3)</code> do?</p>
+<button data-why="The end point is not included, so 3 is never reached.">It runs four times, ending at 3</button>
+<button data-why="Three times is right, but counting starts at 0.">It runs three times, ending at 3</button>
+<button data-right data-why="The values are 0, 1 and 2. The end point is never part of the sequence.">It runs three times, ending at 2</button>
+</fieldset>
+
+<fieldset class="q"><p>3. A function may return <code>None</code>. How do you check for that, following PEP 8?</p>
+<button data-right data-why="None is a single object, so you ask whether it is that same object."><code>result is None</code></button>
+<button data-why="It often works, but PEP 8 says never to use the equality operators here."><code>result == None</code></button>
+<button data-why="One equals sign assigns a value. It checks nothing."><code>result = None</code></button>
+</fieldset>
+
+<fieldset class="q"><p>4. <code>status</code> holds text from a response. How do you compare it with <code>"ok"</code>?</p>
+<button data-why="This asks if both are the same object, not if the text is equal."><code>status is "ok"</code></button>
+<button data-right data-why="In Python, == compares the text of two strings."><code>status == "ok"</code></button>
+<button data-why="Three equals signs are JavaScript. Python reports a syntax error."><code>status === "ok"</code></button>
+</fieldset>
+
+<h2>Write it yourself</h2>
+<p>Open <code>practice/lesson01/status.py</code>. Replace the <code>raise</code> line, so that the function turns an HTTP status code into a word. The text in triple quotes is a docstring: documentation for the function. The word <code>def</code> starts a function; lesson 3 covers it.</p>
+<pre><code>def status_label(code):
+    """Return "ok", "redirect", "client error", "server error" or "unknown"."""
+    raise NotImplementedError("write me")</code></pre>
+<p>Use <code>if</code>, <code>elif</code> and chained comparisons. The tests also ask what happens with 42 and 600. Run them until you see <code>4 passed</code>:</p>
+<pre><code>uv run pytest lesson01</code></pre>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<pre><code>def status_label(code):
+    if 200 &lt;= code &lt; 300:
+        return "ok"
+    elif 300 &lt;= code &lt; 400:
+        return "redirect"
+    elif 400 &lt;= code &lt; 500:
+        return "client error"
+    elif 500 &lt;= code &lt; 600:
+        return "server error"
+    return "unknown"</code></pre>
+<p>A common first mistake is <code>if 200 &lt;= code &lt;= 300</code>. Then 300 counts as "ok", although it is a redirect code.</p>
+</details>
+<div class="passed" data-id="01"></div>
+
+<h2>Say it in an interview</h2>
+<div class="rule">
+<p class="statement"><strong>"You come from Java. What was new for you in Python?"</strong></p>
+<p>"Blocks are indentation, not braces, and variables have no declared type. So some mistakes that the Java compiler finds before the run, Python shows only when the line runs. For me that makes tests more important, not less."</p>
+<p>Say it in your own words, and add one example from the exercise.</p>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://docs.python.org/3.13/tutorial/introduction.html">Python tutorial, chapter 3</a>. Type its examples into <code>uv run python</code>, which gives you an interactive prompt. Leave it with <code>exit()</code>.</p>
+<p>Keep at hand: <a href="../reference/java-to-python.html">Java to Python</a>, the whole syntax on one page.</p>
+<p>Anything unclear? Ask me in the chat. I'm your teacher for this course, so bring your own code and questions.</p>
+<p>Next: <a href="0002-types-and-collections.html">Lesson 2: Data types and collections</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/passed.js"></script>
+</body></html>

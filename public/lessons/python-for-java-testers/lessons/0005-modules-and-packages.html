@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 5: Modules and packages</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 5 of 12 · <a href="../reference/java-to-python.html">Java to Python</a> · <a href="../reference/pytest.html">pytest sheet</a> · <a href="../reference/glossary.html">Glossary</a></nav>
+
+<h1>Modules and packages</h1>
+<p class="lede">In Java, a file holds a class. In Python, a file is a module, and it can hold anything. This lesson explains every import line you will read.</p>
+
+
+<h2>A file is a module</h2>
+<p>"A module is a file containing Python definitions and statements" (<a href="https://docs.python.org/3.13/tutorial/modules.html">Tutorial, Modules</a>). There is no <code>package</code> line and no rule of one public class per file. <code>clean.py</code> is the module <code>clean</code>.</p>
+<table>
+<tr><th>Java</th><th>Python</th></tr>
+<tr><td><code>import com.shop.Prices;</code></td><td><code>from shop.prices import Prices</code></td></tr>
+<tr><td><code>import static com.shop.Prices.total;</code></td><td><code>from shop.prices import total</code></td></tr>
+<tr><td><code>import com.shop.*;</code></td><td><code>from shop.prices import *</code> (avoid)</td></tr>
+<tr><td>(no direct match)</td><td><code>import shop.prices</code></td></tr>
+</table>
+<p>With <code>import json</code> you write <code>json.loads(...)</code>. With <code>from json import loads</code> you write <code>loads(...)</code>. The tutorial says that importing <code>*</code> "is frowned upon, since it often causes poorly readable code" (<a href="https://docs.python.org/3.13/tutorial/modules.html#tut-moremodules">Tutorial</a>).</p>
+<p>PEP 8 groups imports in three blocks, with a blank line between them (<a href="https://peps.python.org/pep-0008/#imports">PEP 8</a>):</p>
+<pre><code>import json
+from pathlib import Path
+
+import pytest
+import requests
+
+from client import get_user</code></pre>
+<p>First the standard library, then installed packages, then your own code.</p>
+
+<h2>A folder is a package</h2>
+<pre><code>textkit/
+    __init__.py
+    clean.py</code></pre>
+<p>A folder with an <code>__init__.py</code> file is a package (<a href="https://docs.python.org/3.13/tutorial/modules.html#tut-packages">Tutorial, Packages</a>). The file may be empty. It runs when the package is first imported, so teams also use it to offer short imports:</p>
+<pre><code># textkit/__init__.py
+from textkit.clean import normalise</code></pre>
+<p>Now others can write <code>from textkit import normalise</code>, without knowing about <code>clean.py</code>.</p>
+
+<h2>Importing runs the file</h2>
+<p>This is new for a Java developer. The first <code>import</code> runs the module from top to bottom. A <code>print</code> or an HTTP call at the left margin happens right then, also when pytest imports your test file.</p>
+<p>Code that should run only when you start the file yourself goes under this line (<a href="https://docs.python.org/3.13/tutorial/modules.html#tut-modulesasscripts">Tutorial, Executing modules as scripts</a>):</p>
+<pre><code>if __name__ == "__main__":
+    print("started as a script")</code></pre>
+<p>It is the closest thing to <code>public static void main</code>.</p>
+
+<h2>The trap: your file hides a library</h2>
+<p>Python looks for modules in the folders listed in <code>sys.path</code>. The folder of the script you run comes first. So files there "will be loaded instead of modules of the same name in the library directory" (<a href="https://docs.python.org/3.13/tutorial/modules.html#tut-searchpath">Tutorial, The module search path</a>).</p>
+<p>So never call a file of your own <code>json.py</code> or <code>requests.py</code>. Then <code>import json</code> can find your file, and <code>json.loads</code> does not exist.</p>
+<p>The practice project has a file <code>case_files.py</code>, not <code>json.py</code>, for this reason. Test files need care too: in a layout like ours, without <code>__init__.py</code> files, pytest says "your test files must have unique names" (<a href="https://docs.pytest.org/en/stable/explanation/goodpractices.html#tests-outside-application-code">Good practices</a>).</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. <code>report.py</code> has <code>print("hi")</code> at the left margin. A test imports the module. What happens?</p>
+<button data-right data-why="Importing runs the file from top to bottom.">It prints during the import</button>
+<button data-why="The code runs as part of the import, not later.">It prints after the import</button>
+<button data-why="That needs the check on the name __main__.">It prints nothing at all</button>
+</fieldset>
+
+<fieldset class="q"><p>2. You save a script as <code>requests.py</code> next to your tests. What goes wrong?</p>
+<button data-why="The name is not reserved. That is why this is confusing.">Python refuses the reserved name</button>
+<button data-why="Only the first match on the search path is loaded.">Python loads both of them</button>
+<button data-right data-why="Your folder can come before the installed packages.">Python may load your file</button>
+</fieldset>
+
+<fieldset class="q"><p>3. What does <code>__init__.py</code> do for a folder?</p>
+<button data-why="pytest finds tests by name, not through this file.">It starts all of its tests</button>
+<button data-right data-why="It can be empty, or offer short imports.">It marks it as a package</button>
+<button data-why="Installing is the job of uv or pip.">It installs all of its libraries</button>
+</fieldset>
+
+<fieldset class="q"><p>4. From lesson 4: <code>@dataclass</code> writes some methods for you. Which ones?</p>
+<button data-why="Python code reads the fields directly.">The getters and the setters</button>
+<button data-right data-why="It also writes the text form, __repr__.">The constructor and the equality</button>
+<button data-why="These have nothing to do with classes.">The main method and imports</button>
+</fieldset>
+
+<h2>Write it yourself</h2>
+<p>The folder <code>practice/lesson05/textkit</code> has one module, <code>clean.py</code>. It prints a demo each time somebody imports it. Make two changes:</p>
+<ol>
+<li>Add <code>textkit/__init__.py</code>, so that <code>from textkit import normalise</code> works.</li>
+<li>Change <code>clean.py</code>, so that the demo is printed only when you run the file itself.</li>
+</ol>
+<pre><code>uv run pytest lesson05
+uv run python lesson05/textkit/clean.py</code></pre>
+<p>You are done at <code>3 passed</code>, and the second command still prints the demo.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<pre><code># textkit/__init__.py
+from textkit.clean import normalise</code></pre>
+<pre><code># textkit/clean.py
+def normalise(text):
+    """Lower case, with single spaces."""
+    return " ".join(text.lower().split())
+
+
+if __name__ == "__main__":
+    print(normalise("  This is   the DEMO "))</code></pre>
+</details>
+<div class="passed" data-id="05"></div>
+
+<h2>Say it in an interview</h2>
+<div class="rule">
+<p class="statement"><strong>"What does <code>if __name__ == "__main__"</code> mean?"</strong></p>
+<p>"Importing a Python file runs it. Inside a file that was started directly, the name is "__main__". When it is imported, the name is the module name. So code under this check runs only as a script, and the same file can be used as a library without side effects."</p>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://docs.python.org/3.13/tutorial/modules.html">Python tutorial, chapter 6: Modules</a>. Read 6.1 and 6.4. You can skip 6.1.3 and 6.3.</p>
+<p>Anything unclear? Ask me in the chat. I'm your teacher for this course, so bring your own code and questions.</p>
+<p>Next: <a href="0006-virtual-environments.html">Lesson 6: Virtual environments: uv and pip</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/passed.js"></script>
+</body></html>

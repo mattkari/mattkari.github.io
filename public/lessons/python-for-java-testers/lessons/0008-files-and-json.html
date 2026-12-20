@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 8: Files and JSON</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 8 of 12 · <a href="../reference/java-to-python.html">Java to Python</a> · <a href="../reference/pytest.html">pytest sheet</a> · <a href="../reference/glossary.html">Glossary</a></nav>
+
+<h1>Files and JSON</h1>
+<p class="lede">JSON becomes dicts and lists in one call. This is how you will load questions and expected answers for your RAG tests.</p>
+
+
+<h2>Read a file</h2>
+<pre><code>from pathlib import Path
+
+path = Path("data") / "cases.json"
+text = path.read_text(encoding="utf-8")</code></pre>
+<p><code>Path</code> is like <code>java.nio.file.Path</code>, and <code>/</code> joins the parts (<a href="https://docs.python.org/3.13/library/pathlib.html#operators">pathlib</a>). <code>read_text()</code> opens the file, reads it and closes it. For large files, or line by line, use <code>with open(...)</code> from lesson 7.</p>
+<p>Always write the encoding. On the Pi's Python 3.13 the default is "platform dependent", and the tutorial recommends <code>encoding="utf-8"</code> (<a href="https://docs.python.org/3.13/tutorial/inputoutput.html#tut-files">Tutorial, Files</a>). Without it, a test can pass on your machine and fail on another one.</p>
+
+<h2>JSON in, dicts out</h2>
+<div class="pair"><div><p class="tag">Java</p>
+<pre><code>record Case(int id, String question) { }
+
+var mapper = new ObjectMapper();
+Case c = mapper.readValue(text, Case.class);
+c.question();</code></pre></div>
+<div><p class="tag">Python</p>
+<pre><code>import json
+
+text = '{"id": 1, "question": "What is uv?"}'
+case = json.loads(text)
+case["question"]</code></pre></div></div>
+<p>You need no class. JSON types become Python types, and back (<a href="https://docs.python.org/3.13/library/json.html#json-to-py-table">json, conversion table</a>):</p>
+<table>
+<tr><th>JSON</th><th>Python</th></tr>
+<tr><td>object</td><td><code>dict</code></td></tr>
+<tr><td>array</td><td><code>list</code></td></tr>
+<tr><td>string</td><td><code>str</code></td></tr>
+<tr><td>number</td><td><code>int</code> or <code>float</code></td></tr>
+<tr><td><code>true</code>, <code>false</code>, <code>null</code></td><td><code>True</code>, <code>False</code>, <code>None</code></td></tr>
+</table>
+<p>There are four functions. The ones with an <strong>s</strong> at the end work with a <strong>string</strong>:</p>
+<table>
+<tr><th></th><th>From or to text</th><th>From or to an open file</th></tr>
+<tr><td>Read</td><td><code>json.loads(text)</code></td><td><code>json.load(f)</code></td></tr>
+<tr><td>Write</td><td><code>json.dumps(data)</code></td><td><code>json.dump(data, f)</code></td></tr>
+</table>
+<pre><code>import json
+
+data = json.loads('{"id": 1, "tags": ["smoke"], "score": null}')
+data["tags"][0]  # -&gt; 'smoke'
+data["score"] is None  # -&gt; True
+json.dumps(data)  # -&gt; '{"id": 1, "tags": ["smoke"], "score": null}'</code></pre>
+<p>Broken JSON raises <code>json.JSONDecodeError</code>, with the line and column (<a href="https://docs.python.org/3.13/library/json.html#json.JSONDecodeError">json</a>).</p>
+
+<h2>Reports that people can read</h2>
+<p>By default everything is on one line, and letters such as é become codes such as <code>\u00e9</code>. Two arguments change that (<a href="https://docs.python.org/3.13/library/json.html#json.dumps">json.dumps</a>):</p>
+<pre><code>json.dumps(data, indent=2, ensure_ascii=False)</code></pre>
+
+<h2>The trap: number keys become text</h2>
+<p>"Keys in key/value pairs of JSON are always of the type <code>str</code>" (<a href="https://docs.python.org/3.13/library/json.html#json.dumps">json.dumps</a>). A dict with number keys does not survive the trip:</p>
+<pre><code>scores = {1: 0.8}
+copy = json.loads(json.dumps(scores))
+copy  # -&gt; {'1': 0.8}
+copy == scores  # -&gt; False</code></pre>
+<p>Python does not warn you. If you store results by id, use text ids from the start.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. You have an open file <code>f</code> with JSON in it. Which call reads it?</p>
+<button data-right data-why="Without the s, it reads from a file."><code>json.load(f)</code></button>
+<button data-why="The s stands for string. It needs text, not a file."><code>json.loads(f)</code></button>
+<button data-why="dump writes, and it needs the data first."><code>json.dump(f)</code></button>
+</fieldset>
+
+<fieldset class="q"><p>2. What do you get from <code>json.loads('{"ok": true}')</code>?</p>
+<button data-why="That would be a mapped class. Python gives you a dict.">An object with a field <code>ok</code></button>
+<button data-right data-why="JSON true becomes Python&#x27;s True.">A dict with the value <code>True</code></button>
+<button data-why="The value is a boolean, not text.">A dict with the text <code>"true"</code></button>
+</fieldset>
+
+<fieldset class="q"><p>3. You save <code>{7: "passed"}</code> as JSON and load it again. What is the key now?</p>
+<button data-why="JSON has no number keys.">The number <code>7</code></button>
+<button data-right data-why="All keys in JSON are text, so the number is converted.">The text <code>"7"</code></button>
+<button data-why="The key is converted, not lost.">The value <code>None</code></button>
+</fieldset>
+
+<fieldset class="q"><p>4. From lesson 7: what does <code>with open(...) as f:</code> do at the end?</p>
+<button data-why="Closing writes what is left, but the point is the closing.">It saves the file</button>
+<button data-why="Nothing is deleted.">It deletes the file</button>
+<button data-right data-why="Also when the block raises an exception.">It closes the file</button>
+</fieldset>
+
+<h2>Write it yourself</h2>
+<p>Open <code>practice/lesson08/case_files.py</code>. Write two functions:</p>
+<ul>
+<li><code>load_cases(path)</code>: read a list of cases, and return the enabled ones. A case without the key <code>enabled</code> counts as enabled.</li>
+<li><code>save_report(path, results)</code>: write the results as readable JSON. Accents must stay accents.</li>
+</ul>
+<pre><code>uv run pytest lesson08</code></pre>
+<p>You are done at <code>2 passed</code>. The tests use <code>tmp_path</code>, an empty folder that pytest creates for each test. More about that in lesson 11.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<pre><code>import json
+from pathlib import Path
+
+
+def load_cases(path):
+    with open(path, encoding="utf-8") as f:
+        cases = json.load(f)
+    return [case for case in cases if case.get("enabled", True)]
+
+
+def save_report(path, results):
+    text = json.dumps(results, indent=2, ensure_ascii=False)
+    Path(path).write_text(text, encoding="utf-8")</code></pre>
+<p>Both styles are in there: <code>with open</code> for reading, <code>Path.write_text</code> for writing. In your own code, pick one.</p>
+</details>
+<div class="passed" data-id="08"></div>
+
+<h2>Say it in an interview</h2>
+<div class="rule">
+<p class="statement"><strong>"How do you work with JSON test data in Python?"</strong></p>
+<p>"The json module is part of the standard library. It turns an object into a dict and an array into a list, so I do not need a mapper or a class. I always set the encoding to UTF-8. When the structure matters, I put the data into a dataclass."</p>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://docs.python.org/3.13/tutorial/inputoutput.html#tut-files">Python tutorial, 7.2: Reading and writing files</a>, including 7.2.2 about JSON. Keep the <a href="https://docs.python.org/3.13/library/json.html">json</a> page for details.</p>
+<p>Anything unclear? Ask me in the chat. I'm your teacher for this course, so bring your own code and questions.</p>
+<p>Next: <a href="0009-http-with-requests.html">Lesson 9: HTTP calls with requests</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/passed.js"></script>
+</body></html>

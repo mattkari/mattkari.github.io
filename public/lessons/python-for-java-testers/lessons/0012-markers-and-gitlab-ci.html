@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 12: Markers and GitLab CI</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 12 of 12 · <a href="../reference/java-to-python.html">Java to Python</a> · <a href="../reference/pytest.html">pytest sheet</a> · <a href="../reference/glossary.html">Glossary</a></nav>
+
+<h1>Markers and GitLab CI</h1>
+<p class="lede">Markers are the tags you know from JUnit and Cucumber. With them, and ten lines of YAML, your tests run on every push.</p>
+
+
+<h2>Put a marker on a test</h2>
+<div class="pair"><div><p class="tag">Java</p>
+<pre><code>@Tag("slow")
+@Test
+void answersAllQuestions() { }
+
+// mvn test -DexcludedGroups=slow</code></pre></div>
+<div><p class="tag">Python</p>
+<pre><code>@pytest.mark.slow
+def test_answers_all_questions():
+    ...
+
+# uv run pytest -m "not slow"</code></pre></div></div>
+<p>You choose the name. Register it in <code>pyproject.toml</code>, so that others know what it means (<a href="https://docs.pytest.org/en/stable/how-to/mark.html#registering-marks">Registering marks</a>):</p>
+<pre><code>[tool.pytest]
+strict_markers = true
+markers = [
+    "slow: takes more than a second",
+]</code></pre>
+
+<h2>The trap: a typo in a marker</h2>
+<p>By default, <code>@pytest.mark.solw</code> gives only a warning. The test is then not "slow", and it runs where you did not want it. With <code>strict_markers</code>, an unknown marker "will trigger an error" (<a href="https://docs.pytest.org/en/stable/how-to/mark.html#raising-errors-on-unknown-marks">Raising errors on unknown marks</a>). The practice project has it switched on.</p>
+
+<h2>Built-in markers</h2>
+<table>
+<tr><th>Marker</th><th>Meaning</th></tr>
+<tr><td><code>@pytest.mark.skip(reason="...")</code></td><td>Do not run it</td></tr>
+<tr><td><code>@pytest.mark.skipif(condition, reason="...")</code></td><td>Do not run it when the condition is true</td></tr>
+<tr><td><code>@pytest.mark.xfail(reason="...")</code></td><td>Run it, and expect it to fail, for example for a known bug</td></tr>
+</table>
+<p>When an <code>xfail</code> test passes, it is reported as XPASS, and the run stays green. Add <code>strict=True</code>, and a fixed bug fails the run, so that you notice it and remove the marker (<a href="https://docs.pytest.org/en/stable/how-to/skipping.html#xfail">Skip and xfail</a>).</p>
+
+<h2>The pipeline</h2>
+<pre><code>tests:
+  image: ghcr.io/astral-sh/uv:0.12.17-python3.13-trixie-slim
+  variables:
+    UV_LINK_MODE: copy
+  script:
+    - uv run --locked pytest -m "not slow" --junit-xml=report.xml
+  artifacts:
+    when: always
+    reports:
+      junit: report.xml</code></pre>
+<ul>
+<li><strong><code>image</code></strong>: a Docker image with uv and Python inside. The uv docs say to use a variant with a shell (<a href="https://docs.astral.sh/uv/guides/integration/gitlab/#using-the-uv-image">uv in GitLab</a>). <code>UV_LINK_MODE: copy</code> comes from the same page.</li>
+<li><strong><code>--locked</code></strong>: fail if the lockfile does not match <code>pyproject.toml</code>, instead of changing it (<a href="https://docs.astral.sh/uv/concepts/projects/sync/#automatic-lock-and-sync">uv, Locking and syncing</a>).</li>
+<li><strong><code>--junit-xml</code></strong>: pytest writes the report format you know from Surefire (<a href="https://docs.pytest.org/en/stable/how-to/output.html#creating-junitxml-format-files">JUnit XML files</a>).</li>
+<li><strong><code>reports: junit</code></strong>: GitLab shows the results "directly in merge requests" (<a href="https://docs.gitlab.com/ci/testing/unit_test_reports/">Unit test reports</a>).</li>
+<li><strong><code>when: always</code></strong>: without it, the report is uploaded only when the job succeeds (<a href="https://docs.gitlab.com/ci/yaml/#artifactswhen">artifacts:when</a>). You need it most when a test fails.</li>
+</ul>
+<p>GitLab looks for this file in the root of the project (<a href="https://docs.gitlab.com/ci/">GitLab CI/CD</a>). In your own project, <code>pyproject.toml</code> and <code>uv.lock</code> are there too.</p>
+
+<h2>What makes the job red</h2>
+<p>Not the report. Unit test reports "do not affect job status" (<a href="https://docs.gitlab.com/ci/testing/unit_test_reports/">GitLab</a>). The job fails because pytest ends with exit code 1 when a test failed (<a href="https://docs.pytest.org/en/stable/reference/exit-codes.html">Exit codes</a>). So this line hides every failure:</p>
+<pre><code>- uv run --locked pytest || true</code></pre>
+<p>One more code is useful to know: 5 means that no tests were collected. A wrong <code>-m</code> expression that matches nothing makes the job red, and that is good.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. In CI you want all tests except the ones marked <code>slow</code>. Which command?</p>
+<button data-why="-k looks at names, not only at markers. A test called test_slow_page would be left out too."><code>pytest -k "not slow"</code></button>
+<button data-right data-why="-m selects by marker."><code>pytest -m "not slow"</code></button>
+<button data-why="-x stops after the first failure."><code>pytest -x "not slow"</code></button>
+</fieldset>
+
+<fieldset class="q"><p>2. A test failed, but the GitLab job is green. What is the likely cause?</p>
+<button data-why="A missing report does not change the job status.">The report file has the wrong name</button>
+<button data-why="A test without a marker runs and fails normally.">The test has no marker at all</button>
+<button data-right data-why="It replaces pytest&#x27;s exit code 1 with 0.">The script line ends with <code>|| true</code></button>
+</fieldset>
+
+<fieldset class="q"><p>3. A known bug makes a test fail. You want to hear when it is fixed. What do you use?</p>
+<button data-right data-why="The test runs. When it passes, the run fails, and you remove the marker.">The <code>xfail</code> marker, with <code>strict=True</code> set</button>
+<button data-why="The test does not run, so you never hear about the fix.">The <code>skip</code> marker, with a <code>reason</code></button>
+<button data-why="That says how long it takes, not that it fails.">The <code>slow</code> marker, with a <code>comment</code></button>
+</fieldset>
+
+<fieldset class="q"><p>4. From lesson 11: you want to use one fixture in four test files. Where does it go?</p>
+<button data-why="pytest does not look for shared fixtures there.">Into <code>__init__.py</code>, once</button>
+<button data-why="That holds settings, not code.">Into <code>pyproject.toml</code>, once</button>
+<button data-right data-why="All tests in that folder and below can use it.">Into <code>conftest.py</code>, once</button>
+</fieldset>
+
+<h2>Write it yourself</h2>
+<p>In <code>practice/</code>, prepare the pipeline. You change two files and create one:</p>
+<ol>
+<li><code>pyproject.toml</code>: register a marker <code>slow</code>, next to <code>smoke</code>.</li>
+<li><code>lesson12/test_answers.py</code>: mark <code>test_all_questions</code> with it. The marker goes on the line right above <code>def</code>.</li>
+<li><code>.gitlab-ci.yml</code> in <code>practice/</code>: write the job from this lesson. Try it from memory first.</li>
+</ol>
+<pre><code>uv run pytest lesson12
+uv run pytest lesson12/test_answers.py -m "not slow"</code></pre>
+<p>You are done when the first command shows <code>5 passed</code>, and the second one <code>1 passed, 1 deselected</code>. The check reads your YAML as text only. The real proof is a green job on GitLab, when you have a project there.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<pre><code># pyproject.toml
+markers = [
+    "smoke: quick checks to run first",
+    "slow: takes more than a second",
+]</code></pre>
+<pre><code># lesson12/test_answers.py
+import time
+
+import pytest
+
+
+def test_one_question():
+    assert "uv" in "Use uv to create the environment."
+
+
+@pytest.mark.slow
+def test_all_questions():  # this one is slow
+    time.sleep(2)
+    assert True</code></pre>
+<p>The pipeline is the one shown above. Use the uv version that <code>uv --version</code> prints in the image name.</p>
+</details>
+<div class="passed" data-id="12"></div>
+
+<h2>Say it in an interview</h2>
+<div class="rule">
+<p class="statement"><strong>"How do you run pytest in a pipeline?"</strong></p>
+<p>"In GitLab I use an image with uv, and run pytest against the lockfile, so CI has the same versions as my machine. I select tests with markers: quick ones on each push, slow ones at night. pytest writes a JUnit XML report, and GitLab shows it in the merge request. The exit code decides if the job is red."</p>
+<p>Say what you have really done. "I have set this up in a practice project" is a good and honest answer.</p>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://docs.astral.sh/uv/guides/integration/gitlab/">uv: Using uv in GitLab CI/CD</a>, then <a href="https://docs.gitlab.com/ci/testing/unit_test_reports/">GitLab: Unit test reports</a>.</p>
+<p>You can now write tests for your own RAG app. Start small: a JSON file with ten questions (lesson 8), a client with a timeout (lesson 9), a parametrized test per question (lesson 10), and a session fixture for the app (lesson 11).</p>
+<p>Anything unclear? Ask me in the chat. I'm your teacher for this course, so bring your own code and questions.</p>
+<p>This was the last lesson. Next: <a href="../review.html">a mixed review</a> of all of them, a few days from now.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/passed.js"></script>
+</body></html>

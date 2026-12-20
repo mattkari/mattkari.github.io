@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reference: Java to Python</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · <a href="pytest.html">pytest sheet</a> · <a href="glossary.html">Glossary</a></nav>
+<h1>Java to Python</h1>
+<p class="lede">The syntax from lessons 1 to 9, side by side.</p>
+
+<h2>Basics</h2>
+<table>
+<tr><th>Java</th><th>Python</th></tr>
+<tr><td><code>int n = 3;</code></td><td><code>n = 3</code></td></tr>
+<tr><td><code>static final int MAX = 5;</code></td><td><code>MAX = 5</code> (<a href="https://peps.python.org/pep-0008/#constants">capitals</a> by convention)</td></tr>
+<tr><td><code>true</code>, <code>false</code>, <code>null</code></td><td><code>True</code>, <code>False</code>, <code>None</code></td></tr>
+<tr><td><code>a &amp;&amp; b</code>, <code>a || b</code>, <code>!a</code></td><td><code>a and b</code>, <code>a or b</code>, <code>not a</code></td></tr>
+<tr><td><code>s.equals(t)</code></td><td><code>s == t</code></td></tr>
+<tr><td><code>x == null</code></td><td><code>x is None</code></td></tr>
+<tr><td><code>ok ? a : b</code></td><td><code>a if ok else b</code></td></tr>
+<tr><td><code>"Got " + code</code></td><td><code>f"Got {code}"</code></td></tr>
+<tr><td><code>7 / 2</code> gives 3</td><td><code>7 // 2</code> gives 3, <code>7 / 2</code> gives 3.5</td></tr>
+<tr><td><code>// comment</code></td><td><code># comment</code></td></tr>
+<tr><td><code>{ }</code> (empty block)</td><td><code>pass</code></td></tr>
+</table>
+<p>Lessons: <a href="../lessons/0001-python-next-to-java.html">1</a>, <a href="../lessons/0002-types-and-collections.html">2</a></p>
+
+<h2>Control flow</h2>
+<table>
+<tr><th>Java</th><th>Python</th></tr>
+<tr><td><code>if (a) { } else if (b) { } else { }</code></td><td><code>if a:</code> / <code>elif b:</code> / <code>else:</code></td></tr>
+<tr><td><code>for (String s : list)</code></td><td><code>for s in items:</code></td></tr>
+<tr><td><code>for (int i = 0; i &lt; 3; i++)</code></td><td><code>for i in range(3):</code></td></tr>
+<tr><td>index and item together</td><td><code>for i, s in enumerate(items):</code></td></tr>
+<tr><td><code>for (var e : map.entrySet())</code></td><td><code>for key, value in d.items():</code></td></tr>
+<tr><td><code>while (busy) { }</code></td><td><code>while busy:</code></td></tr>
+</table>
+<p>Source: <a href="https://docs.python.org/3.13/tutorial/datastructures.html#tut-loopidioms">Tutorial, Looping techniques</a></p>
+
+<h2>Collections</h2>
+<table>
+<tr><th>Java</th><th>Python</th></tr>
+<tr><td><code>list.add(x)</code></td><td><code>items.append(x)</code></td></tr>
+<tr><td><code>list.size()</code></td><td><code>len(items)</code></td></tr>
+<tr><td><code>list.get(0)</code></td><td><code>items[0]</code></td></tr>
+<tr><td><code>list.get(list.size() - 1)</code></td><td><code>items[-1]</code></td></tr>
+<tr><td><code>list.subList(1, 3)</code></td><td><code>items[1:3]</code></td></tr>
+<tr><td><code>list.contains(x)</code></td><td><code>x in items</code></td></tr>
+<tr><td><code>map.put(k, v)</code></td><td><code>d[k] = v</code></td></tr>
+<tr><td><code>map.getOrDefault(k, 0)</code></td><td><code>d.get(k, 0)</code></td></tr>
+<tr><td><code>map.containsKey(k)</code></td><td><code>k in d</code></td></tr>
+<tr><td><code>stream().filter(p).map(f).toList()</code></td><td><code>[f(x) for x in items if p(x)]</code></td></tr>
+<tr><td><code>stream().anyMatch(p)</code></td><td><code>any(p(x) for x in items)</code></td></tr>
+<tr><td><code>stream().allMatch(p)</code></td><td><code>all(p(x) for x in items)</code></td></tr>
+<tr><td><code>String.join(", ", list)</code></td><td><code>", ".join(items)</code></td></tr>
+</table>
+<p>False in an <code>if</code>: <code>None</code>, <code>False</code>, <code>0</code>, <code>0.0</code>, <code>""</code>, <code>[]</code>, <code>{}</code>, <code>set()</code></p>
+
+<h2>Functions and classes</h2>
+<table>
+<tr><th>Java</th><th>Python</th></tr>
+<tr><td><code>int add(int a, int b) { return a + b; }</code></td><td><code>def add(a, b):</code> / <code>return a + b</code></td></tr>
+<tr><td>overloads</td><td><code>def get(path, timeout=5):</code></td></tr>
+<tr><td><code>r -&gt; r.ms()</code></td><td><code>lambda r: r["ms"]</code></td></tr>
+<tr><td><code>new Page(url)</code></td><td><code>Page(url)</code></td></tr>
+<tr><td>constructor</td><td><code>def __init__(self, url):</code></td></tr>
+<tr><td><code>this.url</code></td><td><code>self.url</code></td></tr>
+<tr><td><code>private String url;</code></td><td><code>self._url</code> (by convention)</td></tr>
+<tr><td><code>static</code> field</td><td>variable in the class body</td></tr>
+<tr><td><code>class A extends B</code></td><td><code>class A(B):</code></td></tr>
+<tr><td><code>super(url);</code></td><td><code>super().__init__(url)</code></td></tr>
+<tr><td><code>toString()</code>, <code>equals()</code></td><td><code>__repr__</code>, <code>__eq__</code></td></tr>
+<tr><td><code>record User(String name) { }</code></td><td><code>@dataclass</code> / <code>class User:</code> / <code>name: str</code></td></tr>
+</table>
+<p>Lessons: <a href="../lessons/0003-functions.html">3</a>, <a href="../lessons/0004-classes.html">4</a></p>
+
+<h2>Exceptions, files, JSON</h2>
+<table>
+<tr><th>Java</th><th>Python</th></tr>
+<tr><td><code>try { } catch (E e) { }</code></td><td><code>try:</code> / <code>except E as e:</code></td></tr>
+<tr><td><code>catch (A | B e)</code></td><td><code>except (A, B) as e:</code></td></tr>
+<tr><td><code>throw new E("text", cause);</code></td><td><code>raise E("text") from cause</code></td></tr>
+<tr><td><code>try (var in = open())</code></td><td><code>with open(path, encoding="utf-8") as f:</code></td></tr>
+<tr><td><code>Files.readString(path)</code></td><td><code>Path(p).read_text(encoding="utf-8")</code></td></tr>
+<tr><td><code>mapper.readValue(text, ...)</code></td><td><code>json.loads(text)</code></td></tr>
+<tr><td><code>mapper.writeValueAsString(x)</code></td><td><code>json.dumps(x)</code></td></tr>
+</table>
+<p>Lessons: <a href="../lessons/0007-exceptions.html">7</a>, <a href="../lessons/0008-files-and-json.html">8</a></p>
+
+<h2>Tools</h2>
+<table>
+<tr><th>Java</th><th>Python</th></tr>
+<tr><td><code>package com.shop;</code></td><td>a folder with <code>__init__.py</code></td></tr>
+<tr><td><code>public static void main</code></td><td><code>if __name__ == "__main__":</code></td></tr>
+<tr><td><code>pom.xml</code></td><td><code>pyproject.toml</code> and <code>uv.lock</code></td></tr>
+<tr><td>add a dependency by hand</td><td><code>uv add requests</code></td></tr>
+<tr><td><code>&lt;scope&gt;test&lt;/scope&gt;</code></td><td><code>uv add --dev pytest</code></td></tr>
+<tr><td><code>mvn test</code></td><td><code>uv run pytest</code></td></tr>
+<tr><td>REST Assured</td><td><code>requests</code></td></tr>
+<tr><td>JUnit 5</td><td><a href="pytest.html">pytest</a></td></tr>
+</table>
+<p>Lessons: <a href="../lessons/0005-modules-and-packages.html">5</a>, <a href="../lessons/0006-virtual-environments.html">6</a>, <a href="../lessons/0009-http-with-requests.html">9</a></p>
+
+<h2>Seven traps</h2>
+<ol>
+<li>A list as a default argument is shared by all calls. Use <code>None</code>. (<a href="../lessons/0003-functions.html">Lesson 3</a>)</li>
+<li>A list in the class body is shared by all objects. Create it in <code>__init__</code>. (<a href="../lessons/0004-classes.html">Lesson 4</a>)</li>
+<li><code>if score:</code> is false for 0. Write <code>if score is not None:</code>. (<a href="../lessons/0002-types-and-collections.html">Lesson 2</a>)</li>
+<li>A file called <code>json.py</code> can hide the library. (<a href="../lessons/0005-modules-and-packages.html">Lesson 5</a>)</li>
+<li><code>except Exception:</code> also catches a failed <code>assert</code>. (<a href="../lessons/0007-exceptions.html">Lesson 7</a>)</li>
+<li><code>requests.get(url)</code> without a timeout can hang. (<a href="../lessons/0009-http-with-requests.html">Lesson 9</a>)</li>
+<li><code>assert (x == 1, "text")</code> is always true. (<a href="../lessons/0010-pytest-asserts.html">Lesson 10</a>)</li>
+</ol>
+</main>
+</body></html>
