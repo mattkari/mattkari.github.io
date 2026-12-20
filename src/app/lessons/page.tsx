@@ -8,6 +8,14 @@ import { SITE_URL } from '@/lib/site';
 // reference pages are copied here; learning records stay private.
 const courses = [
   {
+    href: '/lessons/promptfoo-llm-evals/index.html',
+    title: 'Testing LLM applications with Promptfoo',
+    summary:
+      'Ten short lessons on evaluating and red-teaming an LLM app, with no Python. Golden datasets, deterministic and model-graded checks, RAG metrics, testing the judge, evals in CI, and attacks mapped to the OWASP Top 10 for LLM applications. Each lesson ends with a config you can run.',
+    stack: ['Promptfoo', 'YAML', 'Ollama (local models)', 'GitLab CI', 'OWASP GenAI'],
+    lessons: 10,
+  },
+  {
     href: '/lessons/playwright-java-standards/index.html',
     title: 'Coding standards for Playwright for Java',
     summary:
@@ -18,7 +26,7 @@ const courses = [
 ];
 
 const description =
-  'Short courses on test automation and AI quality by Matt Karimov. Every rule cites an official source.';
+  'Short courses on test automation and AI quality by Matt Karimov, each grounded in official sources.';
 
 export const metadata: Metadata = {
   title: 'Lessons | Matt Karimov',
@@ -57,7 +65,7 @@ export default function LessonsPage() {
         </h1>
         <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-body">
           Short courses on test automation and AI quality. I designed and reviewed each course with
-          Claude Code; every rule links to the official documentation it comes from.
+          Claude Code; every rule and claim links to the official source it comes from.
         </p>
 
         <ul className="mt-12 space-y-6">

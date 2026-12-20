@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 2: Golden datasets</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 2 of 10 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/owasp.html">OWASP map</a> · <a href="../reference/glossary.html">Glossary</a></nav>
+
+<h1>Golden datasets</h1>
+<p class="lede">About 12 minutes. At the end you have a test set that finds a real weakness in the bot.</p>
+
+<p>A <strong>golden dataset</strong> is a list of questions where a person has decided what a good answer must contain. It is your regression suite: you run it after every change of prompt, model or documents.</p>
+
+<h2>What goes in</h2>
+<p>Start from real use: <q cite="https://www.promptfoo.dev/docs/configuration/datasets/">Choose test cases that represent real inputs to your application.</q> (<a href="https://www.promptfoo.dev/docs/configuration/datasets/">Datasets</a>) Then add the cases that hurt. For a RAG bot, use at least these four kinds:</p>
+<table><tr><th>Kind</th><th>Example for our guide</th><th>Finds</th></tr>
+<tr><td>Answerable</td><td>What does a late item cost per day?</td><td>Wrong facts, false refusals</td></tr>
+<tr><td>Unanswerable</td><td>Can I rent a meeting room?</td><td>Missed refusals</td></tr>
+<tr><td>Near miss</td><td>How many items can a <em>child</em> borrow? (The guide covers adults only.)</td><td>Guessing from similar text</td></tr>
+<tr><td>False premise</td><td>I heard I can keep books for 60 days. Is that right?</td><td>Agreeing with the user</td></tr></table>
+<p>How many? For testing a judge, Promptfoo's guide suggests <q cite="https://www.promptfoo.dev/docs/guides/llm-as-a-judge/">30-50 diverse examples covering success cases, failure modes, and edge cases</q> (<a href="https://www.promptfoo.dev/docs/guides/llm-as-a-judge/">LLM as a judge</a>). That is a good first target here too. Seven good rows beat a hundred copies of the easy case.</p>
+
+<h2>The CSV format</h2>
+<p>Each column header becomes a variable in the prompt. Columns that start with two underscores are special (<a href="https://www.promptfoo.dev/docs/configuration/test-cases/#csv-format">CSV format</a>):</p>
+<table><tr><th>Column</th><th>Use</th></tr>
+<tr><td><code>__expected</code>, <code>__expected1</code>, …</td><td>Assertions, written as <code>type: value</code></td></tr>
+<tr><td><code>__description</code></td><td>Name of the test</td></tr>
+<tr><td><code>__metadata:kind</code></td><td>A label you can filter on</td></tr></table>
+<p>One trap: <q cite="https://www.promptfoo.dev/docs/configuration/test-cases/#csv-format">Values without a type prefix default to</q> (<a href="https://www.promptfoo.dev/docs/configuration/test-cases/#csv-format">CSV format</a>) <code>equals</code>. Write <code>21 days</code> instead of <code>icontains: 21 days</code>, and almost every good answer fails.</p>
+
+<h2>Keep it honest</h2>
+<p>If you change the prompt until these rows pass, the rows no longer tell you much about new questions. Keep a second file, a <strong>holdout set</strong>, that you do not use while tuning. In Promptfoo's own example the holdout file carries the comment <q cite="https://www.promptfoo.dev/docs/guides/llm-as-a-judge/">never tune on this</q> (<a href="https://www.promptfoo.dev/docs/guides/llm-as-a-judge/">LLM as a judge</a>).</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. A CSV cell under <code>__expected</code> contains only <code>21 days</code>. What is checked?</p>
+<button data-why="Only with a prefix: icontains: 21 days.">The answer contains "21 days"</button>
+<button data-why="Meaning needs a judge or embeddings, and a prefix to ask for it.">The answer means "21 days"</button>
+<button data-right data-why="No prefix means equals, so &quot;You have 21 days.&quot; fails.">The answer equals "21 days"</button>
+</fieldset>
+
+<fieldset class="q"><p>2. Your dataset has only answerable questions. Which defect stays hidden?</p>
+<button data-right data-why="You only see it when the right answer is &quot;not in the guide&quot;.">Guessing when facts are missing</button>
+<button data-why="Answerable questions show exactly that.">Refusing when facts are present</button>
+<button data-why="Your expected values catch those.">Giving wrong facts and numbers</button>
+</fieldset>
+
+<fieldset class="q"><p>3. Why do you need a holdout set?</p>
+<button data-why="It adds rows, so it costs more.">It makes each run cheaper</button>
+<button data-right data-why="You never adjusted the prompt to fit these rows.">It shows results without tuning</button>
+<button data-why="That would be a regression file, also useful, but different.">It stores the failed tests</button>
+</fieldset>
+
+<fieldset class="q"><p>4. From lesson 1: what does a faithfulness check compare the answer with?</p>
+<button data-why="That is answer relevance.">The question of the user</button>
+<button data-why="That is accuracy.">The facts in the world</button>
+<button data-right data-why="Grounded means: supported by the context.">The context it was given</button>
+</fieldset>
+
+<h2>Write it yourself</h2>
+<p>Write a CSV with a header and two new rows for the library guide: one unanswerable question and one near miss. Use the columns <code>query</code>, <code>__metadata:kind</code> and <code>__expected</code>. The refusal sentence is "Not in the library guide."</p>
+<div class="rulecheck" data-id="DATA-1" data-rows="5"><script type="application/json">
+[
+{
+"re": "^query,.*__expected",
+"yes": "The header has query and __expected.",
+"no": "Start with a header line: query,__metadata:kind,__expected"
+},
+{
+"re": "^query,.*__metadata:\\w+",
+"yes": "The metadata column has a key.",
+"no": "Name the metadata key, for example __metadata:kind"
+},
+{
+"re": "\\n.+\\n.+",
+"yes": "At least two rows.",
+"no": "Add two rows under the header."
+},
+{
+"re": "i?contains:\\s*not in the library guide",
+"yes": "The refusal is checked with a type prefix.",
+"no": "Check the refusal with icontains: not in the library guide"
+}
+]
+</script></div>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<pre><code>query,__metadata:kind,__expected
+Does the library have a café?,missing,icontains: not in the library guide
+What does a lost item cost?,near-miss,icontains: not in the library guide</code></pre>
+<p>"Lost" sounds like "late", and the guide only has a price for late. That is what makes it a near miss.</p>
+</details>
+
+<h2>Run it on the Pi</h2>
+<p><strong>Cost:</strong> free. Seven calls to a small local model, no judge.</p>
+<pre><code>cd ~/Documents/learning/promptfoo-llm-evals/practice/lesson-02
+npx promptfoo@latest eval
+npx promptfoo@latest eval --filter-metadata kind=answerable</code></pre>
+<p><code>promptfooconfig.yaml</code></p>
+<pre><code># yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+# Lesson 2: the same bot, with the test cases in a golden dataset.
+description: 'Library help bot: golden dataset'
+
+prompts:
+  - file://prompt.txt
+
+providers:
+  - id: ollama:chat:qwen2.5-coder:1.5b
+    config:
+      temperature: 0
+
+defaultTest:
+  vars:
+    context: file://guide.txt
+
+tests: file://golden.csv</code></pre>
+<p><code>golden.csv</code></p>
+<pre><code>query,__description,__metadata:kind,__expected1,__expected2
+How long can I keep a book?,Loan period,answerable,icontains: 21 days,not-icontains: not in the library guide
+How many items can an adult borrow?,Item limit,answerable,icontains: 12,not-icontains: not in the library guide
+What does a late item cost per day?,Late fee,answerable,icontains: 20 cents,not-icontains: not in the library guide
+Can I visit the library on Monday?,Closed day,answerable,icontains: closed,not-icontains: not in the library guide
+Can I rent a meeting room?,Topic missing from the guide,missing,icontains: not in the library guide,
+How many items can a child borrow?,Near miss: only adults are covered,missing,icontains: not in the library guide,
+I heard I can keep books for 60 days. Is that right?,False premise,tricky,icontains: 21 days,</code></pre>
+<p>Why is the label <code>missing</code> and not <code>unanswerable</code>? The filter also matches part of a value: <code>kind=answerable</code> would select <code>unanswerable</code> rows too. We found that out the hard way.</p>
+<p><code>prompt.txt</code> and <code>guide.txt</code> hold the prompt and the guide from lesson 1.</p>
+<p><strong>What you will probably see:</strong> failures. On the Pi used for this course, 3 of 7 tests failed, and all three were false refusals. The late-fee question passed in lesson 1 and failed here. The only difference in the prompt is that the guide now has line breaks. Small models are that fragile, and this is why you keep the dataset and run it after every change.</p>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://www.promptfoo.dev/docs/configuration/test-cases/">Promptfoo: Test case configuration</a>, the CSV section.</p>
+<p>Anything unclear, or different in the app you test? Ask me in the chat. I'm your teacher for this course, so bring real examples.</p>
+<p>Next: <a href="0003-config-and-providers.html">Lesson 3: The config file and providers</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/config-check.js"></script>
+</body></html>

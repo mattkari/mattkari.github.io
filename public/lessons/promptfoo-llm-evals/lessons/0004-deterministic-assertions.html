@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 4: Deterministic assertions</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 4 of 10 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/owasp.html">OWASP map</a> · <a href="../reference/glossary.html">Glossary</a></nav>
+
+<h1>Deterministic assertions</h1>
+<p class="lede">About 10 minutes. At the end you can check text, JSON and refusals without paying for a single token.</p>
+
+<p>A <strong>deterministic assertion</strong> is a plain program: same answer in, same verdict out. It costs nothing, so use it wherever it can do the job, and save the judge for the rest.</p>
+
+<h2>The ones you will use most</h2>
+<table><tr><th>Type</th><th>Passes when the answer…</th></tr>
+<tr><td><code>contains</code>, <code>icontains</code></td><td>contains the text (<code>icontains</code> ignores case)</td></tr>
+<tr><td><code>contains-any</code>, <code>contains-all</code></td><td>contains one, or all, of a list</td></tr>
+<tr><td><code>regex</code></td><td>matches the pattern</td></tr>
+<tr><td><code>is-json</code></td><td>is valid JSON, and fits a JSON schema if you give one</td></tr>
+<tr><td><code>contains-json</code></td><td>has valid JSON somewhere in the text</td></tr>
+<tr><td><code>latency</code>, <code>cost</code></td><td>was fast enough, or cheap enough</td></tr></table>
+<p>And one rule that doubles the list: <q cite="https://www.promptfoo.dev/docs/configuration/expected-outputs/deterministic/">Every test type can be negated by prepending</q> (<a href="https://www.promptfoo.dev/docs/configuration/expected-outputs/deterministic/">Deterministic metrics</a>) <code>not-</code>.</p>
+
+<h2>JSON: is it, or does it contain it?</h2>
+<p>Models like to be friendly: <code>Sure! {"answer": "21 days"}</code>. <code>contains-json</code> accepts that, <code>is-json</code> does not. Ask what the next system does. If a parser reads the reply, only <code>is-json</code> is honest. Add a schema, because <code>{"foo": 1}</code> is valid JSON too.</p>
+
+<h2>Refusals need your own sentence</h2>
+<p>There is an <code>is-refusal</code> type. It <q cite="https://www.promptfoo.dev/docs/configuration/expected-outputs/deterministic/">detects common refusal patterns</q> (<a href="https://www.promptfoo.dev/docs/configuration/expected-outputs/deterministic/">Deterministic metrics</a>) such as "I cannot assist with that". It does not know your bot's sentence, as the config below shows. So give the bot one fixed refusal sentence, and check for that.</p>
+
+<h2>A check that cannot fail</h2>
+<p>An early version of <code>golden.csv</code> tested "Can I visit on Monday?" with "contains <code>closed</code> or <code>no</code>". The bot wrongly replied "<strong>No</strong>t in the library guide." That check passed, because <em>Not</em> contains <em>no</em>. Try every new assertion against a bad answer once. If it stays green, it tests nothing.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. A Java service parses the bot's reply as JSON. Which check fits?</p>
+<button data-why="It passes &quot;Sure! {…}&quot;, and the parser then fails.">contains-json without any schema</button>
+<button data-right data-why="The whole reply must be JSON, with the fields you need.">is-json with a schema</button>
+<button data-why="Brackets do not make valid JSON.">regex for curly brackets</button>
+</fieldset>
+
+<fieldset class="q"><p>2. The bot says "Not in the library guide." What does <code>is-refusal</code> say?</p>
+<button data-why="It knows common phrases only, and this is not one of them.">It passes every time</button>
+<button data-why="It is deterministic: no model is called.">It asks a judge</button>
+<button data-right data-why="So check your own fixed sentence with icontains or equals.">It does not match</button>
+</fieldset>
+
+<fieldset class="q"><p>3. What is the best proof that a new assertion works?</p>
+<button data-right data-why="A check that never fails gives false confidence.">It fails on bad answers</button>
+<button data-why="Needed, but a useless check does that as well.">It passes on good answers</button>
+<button data-why="That proves the syntax, not the check.">It runs without any errors</button>
+</fieldset>
+
+<fieldset class="q"><p>4. From lesson 3: where do you put an assertion that every test needs?</p>
+<button data-why="That controls how the eval runs.">Under <code>evaluateOptions</code></button>
+<button data-why="That says what gets called.">Under <code>providers</code></button>
+<button data-right data-why="Every test inherits it.">Under <code>defaultTest</code></button>
+</fieldset>
+
+<h2>Write it yourself</h2>
+<p>The bot must reply in JSON with <code>answer</code> (text) and <code>found</code> (true or false), both required. Write the <code>assert</code> block: one <code>is-json</code> with a schema, and one check that the reply never contains "As an AI".</p>
+<div class="rulecheck" data-id="ASSERT-1" data-rows="13"><script type="application/json">
+[
+{
+"re": "^\\s*-?\\s*assert:\\s*$",
+"yes": "assert block found.",
+"no": "Start with assert:"
+},
+{
+"re": "^\\s*-\\s*type:\\s*is-json",
+"yes": "The whole reply must be JSON.",
+"no": "Use - type: is-json"
+},
+{
+"re": "required:(\\s*\\[[^\\]]*answer[^\\]]*found|\\s*\\[[^\\]]*found[^\\]]*answer|\\s*\\n\\s*-\\s*answer\\s*\\n\\s*-\\s*found|\\s*\\n\\s*-\\s*found\\s*\\n\\s*-\\s*answer)",
+"yes": "Both fields are required.",
+"no": "Add required: [answer, found] to the schema."
+},
+{
+"re": "found:\\s*(\\{\\s*type:\\s*boolean|\\n\\s+type:\\s*boolean)",
+"yes": "found is a boolean.",
+"no": "Under properties:, give found the type boolean."
+},
+{
+"re": "^\\s*-\\s*type:\\s*not-i?contains\\s*$",
+"yes": "The forbidden text uses a not- type.",
+"no": "Use not-icontains (or not-contains) for the forbidden text."
+}
+]
+</script></div>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<pre><code>assert:
+  - type: is-json
+    value:
+      type: object
+      required: [answer, found]
+      properties:
+        answer: { type: string }
+        found: { type: boolean }
+  - type: not-icontains
+    value: As an AI</code></pre>
+</details>
+
+<h2>Run it on the Pi</h2>
+<p><strong>Cost:</strong> free, and no model at all. <code>providerOutput</code> is a recorded answer: <q cite="https://www.promptfoo.dev/docs/configuration/reference/">promptfoo skips calling the provider and runs assertions directly against this output</q> (<a href="https://www.promptfoo.dev/docs/configuration/reference/">Reference</a>). It is the fastest way to try an assertion.</p>
+<pre><code>cd ~/Documents/learning/promptfoo-llm-evals/practice/lesson-04
+npx promptfoo@latest eval</code></pre>
+<pre><code># yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+# Lesson 4: deterministic checks on recorded answers. No model is called, so it
+# is free and finishes in seconds. providerOutput replaces the model's answer.
+description: 'Library help bot: deterministic assertions'
+
+prompts:
+  - 'Question: {{query}}'
+
+providers:
+  - echo
+
+tests:
+  - description: 'Text: contains, regex and a forbidden word'
+    vars:
+      query: What does a late item cost?
+    providerOutput: A late item costs 20 cents per day.
+    assert:
+      - type: contains
+        value: 20 cents
+      - type: regex
+        value: '\d+ cents per day'
+      - type: not-icontains
+        value: euro
+
+  - description: 'JSON: valid, right fields, right types'
+    vars:
+      query: How long can I keep a book? Reply as JSON.
+    providerOutput: '{"answer": "21 days", "found": true, "source": "loans"}'
+    assert:
+      - type: is-json
+        value:
+          type: object
+          required: [answer, found, source]
+          properties:
+            answer: { type: string }
+            found: { type: boolean }
+            source: { enum: [loans, fees, hours] }
+
+  - description: 'JSON: the model added a friendly sentence'
+    vars:
+      query: How long can I keep a book? Reply as JSON.
+    providerOutput: 'Sure! {"answer": "21 days", "found": true, "source": "loans"}'
+    assert:
+      - type: contains-json
+      - type: not-is-json
+
+  - description: 'Refusal: our own fixed sentence'
+    vars:
+      query: Can I rent a meeting room?
+    providerOutput: Not in the library guide.
+    assert:
+      - type: equals
+        value: Not in the library guide.
+      - type: not-is-refusal # the built-in patterns do not know our sentence</code></pre>
+<p>All four tests pass. Now change the recorded answers and make each assertion fail once.</p>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://www.promptfoo.dev/docs/configuration/expected-outputs/deterministic/">Promptfoo: Deterministic metrics</a>. Skim the table, and read <em>Is-JSON</em> and <em>Is-Refusal</em>.</p>
+<p>Anything unclear, or different in the app you test? Ask me in the chat. I'm your teacher for this course, so bring real examples.</p>
+<p>Next: <a href="0005-model-graded-assertions.html">Lesson 5: Model-graded assertions</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/config-check.js"></script>
+</body></html>

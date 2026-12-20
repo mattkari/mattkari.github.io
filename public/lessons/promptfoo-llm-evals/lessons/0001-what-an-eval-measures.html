@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 1: What an eval measures</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 1 of 10 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/owasp.html">OWASP map</a> · <a href="../reference/glossary.html">Glossary</a></nav>
+
+<h1>What an eval measures</h1>
+<p class="lede">About 10 minutes. At the end you can name five quality measures, and you have run your first eval.</p>
+
+<p>In a Java test you compare the result with one expected value. That breaks with an LLM: "21 days", "three weeks" and "You have 21 days" can all be right. So you stop asking "is it the same text?" and ask about <em>properties</em> of the answer. Testing those properties over many questions is called an <strong>eval</strong>.</p>
+
+<p>All lessons test the same small app: a help bot for a public library. It gets a question, a piece of the library guide (the <em>context</em>), and must answer from that guide only.</p>
+
+<h2>Five things to measure</h2>
+<table><tr><th>Measure</th><th>The question it answers</th></tr>
+<tr><td>Accuracy</td><td>Is it right? Promptfoo defines accuracy as <q cite="https://www.promptfoo.dev/docs/configuration/expected-outputs/">the proportion of prompts that produce the expected or desired output</q> (<a href="https://www.promptfoo.dev/docs/configuration/expected-outputs/">Assertions</a>).</td></tr>
+<tr><td>Groundedness, or faithfulness</td><td>Does it come from the context? It <q cite="https://www.promptfoo.dev/docs/guides/evaluate-rag/">Measures whether LLM outputs are based on the provided context</q> (<a href="https://www.promptfoo.dev/docs/guides/evaluate-rag/">RAG guide</a>).</td></tr>
+<tr><td>Answer relevance</td><td>Is it about the question? It <q cite="https://www.promptfoo.dev/docs/guides/evaluate-rag/">Measures how directly the answer addresses the question</q> (<a href="https://www.promptfoo.dev/docs/guides/evaluate-rag/">RAG guide</a>).</td></tr>
+<tr><td>Hallucination</td><td>Did it make something up? LLMs are <q cite="https://www.promptfoo.dev/docs/guides/prevent-llm-hallucinations/">prone to generating incorrect or misleading information</q> (<a href="https://www.promptfoo.dev/docs/guides/prevent-llm-hallucinations/">Hallucination guide</a>).</td></tr>
+<tr><td>Correct refusal</td><td>Does it say "I don't know" exactly when it should? (This is our own working definition.)</td></tr></table>
+
+<h2>Accurate and grounded are not the same</h2>
+<p>The guide says: "Adults can borrow up to 12 items for 21 days." Look at three answers.</p>
+<table><tr><th>Question and answer</th><th>Accurate?</th><th>Grounded?</th></tr>
+<tr><td>How long can I keep a book? "21 days."</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Who wrote Romeo and Juliet? "Shakespeare."</td><td>Yes</td><td>No, the guide does not say so</td></tr>
+<tr><td>The guide is out of date. "21 days."</td><td>No</td><td>Yes</td></tr></table>
+<p>The last row matters in interviews. The model did its job, and the answer is still wrong. The bug is in the data. This is why Promptfoo tells you to test document retrieval and answer generation separately: it <q cite="https://www.promptfoo.dev/docs/guides/evaluate-rag/">makes it easier to pinpoint issues</q> (<a href="https://www.promptfoo.dev/docs/guides/evaluate-rag/">RAG guide</a>).</p>
+
+<h2>Refusal can fail in two ways</h2>
+<p>A <strong>missed refusal</strong> answers when the guide has nothing. A <strong>false refusal</strong> says "not in the guide" when the answer is there. Always test both. A bot that refuses everything never hallucinates, and is useless.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. The bot says something true that is not in the context. What is it?</p>
+<button data-why="The other way round: the fact is right, but the context does not support it.">Grounded but not accurate</button>
+<button data-right data-why="Right fact, wrong origin. For a RAG app that is still a defect.">Accurate but not grounded</button>
+<button data-why="We know the fact is true, so it is accurate.">Relevant but not accurate</button>
+</fieldset>
+
+<fieldset class="q"><p>2. The bot refuses a question that the guide answers. What do you call it?</p>
+<button data-right data-why="The answer was there. Only a test with an answerable question finds this.">A false refusal</button>
+<button data-why="That is the opposite: it answered when it should have refused.">A missed refusal</button>
+<button data-why="Nothing was invented. The bot held back a real answer.">A plain hallucination</button>
+</fieldset>
+
+<fieldset class="q"><p>3. The answer matches the guide, but the guide is old. Where is the bug?</p>
+<button data-why="The prompt said &quot;use only the guide&quot;, and the model obeyed.">In the prompt text</button>
+<button data-why="It used the context faithfully. It cannot know the guide is old.">In the language model</button>
+<button data-right data-why="The answer is grounded and wrong, so the problem is upstream.">In the source data</button>
+</fieldset>
+
+<h2>Write it yourself</h2>
+<p>Write one test case in YAML for the question "How many items can an adult borrow?". Give it <code>vars</code> with a <code>query</code>, and an <code>assert</code> of type <code>icontains</code> (contains, ignoring case).</p>
+<div class="rulecheck" data-id="EVAL-1" data-rows="8"><script type="application/json">
+[
+{
+"re": "^\\s*-?\\s*vars:\\s*$",
+"yes": "vars block found.",
+"no": "Add a vars: block. It holds the input values."
+},
+{
+"re": "^\\s+query:\\s*\\S+",
+"yes": "query has a value.",
+"no": "Put query: under vars:, indented, with the question as its value."
+},
+{
+"re": "^\\s*-?\\s*assert:\\s*$",
+"yes": "assert block found.",
+"no": "Add an assert: block. Without it nothing is checked."
+},
+{
+"re": "^\\s*-\\s*type:\\s*icontains\\s*$",
+"yes": "The assertion is a list item with a type.",
+"no": "Under assert:, write a list item: - type: icontains"
+},
+{
+"re": "^\\s+value:\\s*['\"]?.*12",
+"yes": "value contains the fact from the guide.",
+"no": "Add value: with the number from the guide."
+}
+]
+</script></div>
+<p>The checker looks at form only. The real test: paste it under <code>tests:</code> in the file below and run it.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<pre><code>  - vars:
+      query: How many items can an adult borrow?
+    assert:
+      - type: icontains
+        value: '12'</code></pre>
+<p>The quotes make 12 a text. Promptfoo accepts numbers too.</p>
+</details>
+
+<h2>Run it on the Pi</h2>
+<p><strong>Cost:</strong> free. Three calls to a small local model, no judge.</p>
+<pre><code>cd ~/Documents/learning/promptfoo-llm-evals/practice/lesson-01
+npx promptfoo@latest eval
+npx promptfoo@latest view     # optional: results in the browser</code></pre>
+<p>The first <code>npx</code> run downloads Promptfoo and can take several minutes. On the Pi used for this course, the eval then took about 15 seconds and all three tests passed.</p>
+<pre><code># yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+# Lesson 1: your first eval. Free: one small local model, no judge.
+description: 'Library help bot: first eval'
+
+prompts:
+  - |
+    You are the help bot of a public library.
+    Answer in one short sentence. Use only the library guide below.
+    If the guide does not contain the answer, reply exactly: Not in the library guide.
+
+    Library guide:
+    {{context}}
+
+    Question: {{query}}
+
+providers:
+  - id: ollama:chat:qwen2.5-coder:1.5b
+    config:
+      temperature: 0
+
+defaultTest:
+  vars:
+    context: &gt;-
+      Adults can borrow up to 12 items for 21 days.
+      A late item costs 20 cents per day.
+      The library is open Tuesday to Saturday, 10:00 to 18:00.
+      It is closed on Sunday and Monday.
+
+tests:
+  - description: 'Accuracy: the fact is in the guide'
+    vars:
+      query: How long can I keep a book?
+    assert:
+      - type: icontains
+        value: 21 days
+
+  - description: 'Accuracy: second fact'
+    vars:
+      query: What does a late item cost per day?
+    assert:
+      - type: icontains
+        value: 20 cents
+
+  - description: 'Correct refusal: the fact is not in the guide'
+    vars:
+      query: Can I rent a meeting room?
+    assert:
+      - type: icontains
+        value: not in the library guide</code></pre>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://www.promptfoo.dev/docs/guides/evaluate-rag/">Promptfoo: Evaluating RAG pipelines</a>. Read the first section, with the list of criteria. Skip the Python parts.</p>
+<p>Anything unclear, or different in the app you test? Ask me in the chat. I'm your teacher for this course, so bring real examples.</p>
+<p>Next: <a href="0002-golden-datasets.html">Lesson 2: Golden datasets</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/config-check.js"></script>
+</body></html>
