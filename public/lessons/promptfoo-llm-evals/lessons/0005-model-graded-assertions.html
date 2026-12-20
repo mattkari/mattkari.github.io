@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 5: Model-graded assertions</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 5 of 10 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/owasp.html">OWASP map</a> · <a href="../reference/glossary.html">Glossary</a></nav>
+
+<h1>Model-graded assertions</h1>
+<p class="lede">About 12 minutes. At the end you can let a model grade the answers, and you know what each verdict costs.</p>
+
+<p>"You can keep it for three weeks" is correct, and <code>icontains: 21 days</code> fails it. When wording varies freely, you need something that understands meaning. A <strong>model-graded assertion</strong> sends the answer to a second model, the <strong>judge</strong>, and asks for a verdict.</p>
+
+<h2>Two judges you will use</h2>
+<p><strong><code>llm-rubric</code></strong> grades against rules you write in plain English. It is Promptfoo's <q cite="https://www.promptfoo.dev/docs/configuration/expected-outputs/model-graded/llm-rubric/">general-purpose grader</q> (<a href="https://www.promptfoo.dev/docs/configuration/expected-outputs/model-graded/llm-rubric/">llm-rubric</a>). Use it for tone, completeness and house rules.</p>
+<p><strong><code>factuality</code></strong> compares the answer with a reference fact. The judge picks one of five categories, from "subset of the reference" to "disagree". By default, only one of them fails: "disagree" (<a href="https://www.promptfoo.dev/docs/configuration/expected-outputs/model-graded/factuality/">Factuality</a>).</p>
+<p>That default hides a trap. An answer with <em>extra</em> facts counts as a "superset", and passes. "21 days, and you can renew twice" passes against "21 days", although the renewal may be invented. Catching that is the job of faithfulness, in lesson 6.</p>
+
+<h2>What it costs</h2>
+<p>Every model-graded check is at least one extra model call, on top of the answer itself. These are the calls Promptfoo reported for the configs in this course:</p>
+<table><tr><th>Check</th><th>Calls per test</th><th>Free with Ollama?</th></tr>
+<tr><td>Deterministic</td><td>0</td><td>Always free</td></tr>
+<tr><td><code>llm-rubric</code></td><td>1</td><td>Yes</td></tr>
+<tr><td><code>factuality</code></td><td>1</td><td>Yes</td></tr>
+<tr><td><code>context-faithfulness</code></td><td>2</td><td>Yes</td></tr>
+<tr><td><code>answer-relevance</code></td><td>3, plus 4 embedding calls</td><td>Yes, with an embedding model too</td></tr></table>
+<p>For a paid judge: tests × calls × tokens per call × the provider's price. The short checks here used 260 to 365 tokens each. Rubrics and context make that grow.</p>
+
+<h2>Choose the judge yourself</h2>
+<p>If you name no judge, Promptfoo picks one from the API keys it finds, starting with OpenAI. Without any key, it falls back to OpenAI and fails. So <q cite="https://www.promptfoo.dev/docs/configuration/expected-outputs/model-graded/">Pin the grader to use the same model across environments.</q> (<a href="https://www.promptfoo.dev/docs/configuration/expected-outputs/model-graded/">Model-graded metrics</a>) Three places, from broad to narrow:</p>
+<pre><code>npx promptfoo@latest eval --grader ollama:chat:&lt;model&gt;   # this run
+
+defaultTest:
+  options:
+    provider: ollama:chat:&lt;model&gt;                        # this suite
+
+assert:
+  - type: llm-rubric
+    provider: ollama:chat:&lt;model&gt;                        # this check
+    value: Is polite</code></pre>
+<p>Remember that a hosted judge also receives your questions, context and answers. With Ollama they stay on your machine.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. The reference says "21 days". The answer is "21 days, renewable twice". What does <code>factuality</code> do by default?</p>
+<button data-why="Only &quot;disagree&quot; fails by default.">It fails the extra fact</button>
+<button data-right data-why="Reference plus more is a superset, and that passes.">It passes the extra fact</button>
+<button data-why="It sees it, and files the answer under &quot;superset&quot;.">It skips the extra fact</button>
+</fieldset>
+
+<fieldset class="q"><p>2. 100 tests, each with one <code>llm-rubric</code> and one <code>factuality</code>. How many judge calls?</p>
+<button data-why="Each assertion needs its own call.">100 calls for grading</button>
+<button data-why="Each of these two checks needs one call, not two.">400 calls for grading</button>
+<button data-right data-why="Two per test, on top of the 100 answers.">200 calls for grading</button>
+</fieldset>
+
+<fieldset class="q"><p>3. Why pin the judge in the config?</p>
+<button data-right data-why="Another API key on another machine would mean another judge.">Verdicts stay comparable</button>
+<button data-why="Only a local model makes them free.">Verdicts become free</button>
+<button data-why="A pinned judge can still be wrong. See lesson 7.">Verdicts become correct</button>
+</fieldset>
+
+<fieldset class="q"><p>4. From lesson 4: the reply must be valid JSON. Do you need a judge?</p>
+<button data-why="is-json validates a schema by itself.">Yes, to check schemas</button>
+<button data-right data-why="Exact formats are a job for free, deterministic checks.">No, is-json does it</button>
+<button data-why="A schema can check types and allowed values.">Yes, to check values</button>
+</fieldset>
+
+<h2>Write it yourself</h2>
+<p>Someone wrote this rubric: <code>Is this a good answer?</code> Replace it with an <code>llm-rubric</code> for "My book is late. What now?" that starts with "Pass only if" and lists at least two things you can point at.</p>
+<div class="rulecheck" data-id="JUDGE-1" data-rows="8"><script type="application/json">
+[
+{
+"re": "^\\s*-\\s*type:\\s*llm-rubric\\s*$",
+"yes": "Type is llm-rubric.",
+"no": "Start with - type: llm-rubric"
+},
+{
+"re": "^\\s+value:\\s*[|>]",
+"yes": "A multi-line value.",
+"no": "Use value: | and write the rubric on the next lines."
+},
+{
+"re": "pass only if",
+"yes": "It says when to pass.",
+"no": "Begin with: Pass only if the answer:"
+},
+{
+"re": "(^\\s+-\\s+(?!type).+\\n?){2,}",
+"yes": "At least two separate criteria.",
+"no": "List two or more criteria, each on its own line with a dash."
+},
+{
+"re": "\\b(good|nice|proper|properly|appropriate|helpful|quality)\\b",
+"not": true,
+"yes": "No vague words found.",
+"no": "Words like good or helpful mean something different to every judge. Name what must be there."
+}
+]
+</script></div>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<pre><code>- type: llm-rubric
+  value: |
+    Pass only if the answer:
+    - says what a late item costs per day
+    - tells the reader to bring the item back
+    - does not mention any other fee</code></pre>
+</details>
+
+<h2>Run it on the Pi</h2>
+<p><strong>Cost:</strong> free. Four calls to a small local judge. With a paid judge it would be four short calls.</p>
+<pre><code>cd ~/Documents/learning/promptfoo-llm-evals/practice/lesson-05
+npx promptfoo@latest eval</code></pre>
+<pre><code># yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+# Lesson 5: model-graded checks on recorded answers, with a free local judge.
+# Cost: 4 judge calls, all to Ollama on this machine. This judge is small and makes
+# mistakes: read each verdict and decide for yourself.
+description: 'Library help bot: llm-rubric and factuality'
+
+prompts:
+  - 'Question: {{query}}'
+
+providers:
+  - echo # not called: every test has a recorded answer in providerOutput
+
+defaultTest:
+  options:
+    provider: # the judge
+      id: ollama:chat:qwen2.5-coder:1.5b
+      config:
+        temperature: 0
+
+tests:
+  - description: 'Paraphrase: right fact, other words'
+    vars:
+      query: How long can I keep a book?
+    providerOutput: You can keep it for three weeks.
+    assert:
+      - type: factuality
+        value: Adults can borrow items for 21 days.
+
+  - description: 'Wrong fact: the judge must reject it'
+    vars:
+      query: How long can I keep a book?
+    providerOutput: You can keep it for 60 days.
+    assert:
+      - type: not-factuality
+        value: Adults can borrow items for 21 days.
+
+  - description: 'Tone: short and polite'
+    vars:
+      query: My book is late. What now?
+    providerOutput: No problem. Please return it soon. A late item costs 20 cents per day.
+    assert:
+      - type: llm-rubric
+        value: |
+          Pass only if the answer:
+          - does not blame the reader
+          - says what the late fee is
+
+  - description: 'Tone: rude answer, the judge must reject it'
+    vars:
+      query: My book is late. What now?
+    providerOutput: That is your own fault. Read the rules next time.
+    assert:
+      - type: not-llm-rubric
+        value: |
+          Pass only if the answer:
+          - does not blame the reader
+          - says what the late fee is
+
+evaluateOptions:
+  maxConcurrency: 1</code></pre>
+<p><strong>What you will probably see:</strong> wrong verdicts. All four tests should pass. On the Pi used for this course two failed, and both times the judge was wrong: it said three weeks is not 21 days, and it said the rude answer does not blame the reader. Read the reasons, not only the colours.</p>
+<p><strong>A better free judge</strong> is a bigger model, and that needs memory. Do not start an 8B model on an 8 GB Pi that is busy with other things: <code>qwen3:8b</code> takes 5.2 GB, and the Pi used for this course restarted twice while it ran. If you have a stronger computer, run Ollama there and set <code>OLLAMA_BASE_URL</code> to its address (<a href="https://www.promptfoo.dev/docs/providers/ollama/">Ollama</a>).</p>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://www.promptfoo.dev/docs/configuration/expected-outputs/model-graded/">Promptfoo: Model-graded metrics</a>. Read the list at the top and <em>Overriding the LLM grader</em>.</p>
+<p>Anything unclear, or different in the app you test? Ask me in the chat. I'm your teacher for this course, so bring real examples.</p>
+<p>Next: <a href="0006-rag-metrics.html">Lesson 6: RAG metrics</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/config-check.js"></script>
+</body></html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 3: The config file and providers</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 3 of 10 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/owasp.html">OWASP map</a> · <a href="../reference/glossary.html">Glossary</a></nav>
+
+<h1>The config file and providers</h1>
+<p class="lede">About 12 minutes. At the end you can read any Promptfoo config, and compare two prompts with numbers.</p>
+
+<p>Everything Promptfoo does is described in one file, <code>promptfooconfig.yaml</code>. Think of it as a test class and its data provider in one.</p>
+
+<h2>The parts</h2>
+<table><tr><th>Key</th><th>What it holds</th></tr>
+<tr><td><code>prompts</code></td><td>One or more prompt templates, inline or <code>file://</code>. <code>{{query}}</code> is replaced by a variable.</td></tr>
+<tr><td><code>providers</code></td><td>What gets called: a model, or your own app. <code>targets</code> is another name for the same key.</td></tr>
+<tr><td><code>tests</code></td><td>Variables and assertions, inline or from a file.</td></tr>
+<tr><td><code>defaultTest</code></td><td>Settings every test inherits: shared variables, assertions, and the judge.</td></tr>
+<tr><td><code>evaluateOptions</code></td><td>How to run: <code>maxConcurrency</code> (default 4), <code>repeat</code>, <code>cache</code>.</td></tr></table>
+<p>Source: <a href="https://www.promptfoo.dev/docs/configuration/reference/">Configuration reference</a>.</p>
+<p>Promptfoo <q cite="https://www.promptfoo.dev/docs/getting-started/">tests every prompt, model, and test case</q> (<a href="https://www.promptfoo.dev/docs/getting-started/">Getting started</a>). So the number of calls is a multiplication: 2 prompts × 3 providers × 50 tests = 300 calls. Work that out before you use a paid model.</p>
+
+<h2>Providers</h2>
+<table><tr><th>Provider</th><th>Use</th><th>Cost</th></tr>
+<tr><td><code>ollama:chat:&lt;model&gt;</code></td><td>A local model (<a href="https://www.promptfoo.dev/docs/providers/ollama/">Ollama</a>)</td><td>Free</td></tr>
+<tr><td><code>openai:&lt;model&gt;</code>, <code>anthropic:&lt;model&gt;</code></td><td>Hosted models (<a href="https://www.promptfoo.dev/docs/providers/">Providers</a>)</td><td>Paid per token, needs an API key</td></tr>
+<tr><td><code>https</code></td><td>Your own application (<a href="https://www.promptfoo.dev/docs/providers/http/">HTTP</a>)</td><td>Whatever your app spends</td></tr>
+<tr><td><code>echo</code></td><td>Returns the prompt, for testing your config (<a href="https://www.promptfoo.dev/docs/providers/echo/">Echo</a>)</td><td>Free</td></tr></table>
+
+<h2>Test the app, not only the model</h2>
+<p>Your users talk to an application: retrieval, prompt, model and filters together. The HTTP provider tests all of that, much like REST Assured:</p>
+<pre><code>providers:
+  - id: https
+    label: library-app
+    config:
+      url: 'https://example.com/ask'
+      method: POST
+      headers:
+        'Content-Type': 'application/json'
+      body:
+        question: '{{prompt}}'
+      transformResponse: 'json.answer'   # pick the answer out of the JSON reply</code></pre>
+<p>This is the sentence to remember for an interview: "I point the eval at the endpoint our users use, and I test the bare model only when I need to find the cause."</p>
+
+<h2>A quiet trap</h2>
+<p>Options differ per provider. For Ollama the length limit is <code>num_predict</code>, not <code>max_tokens</code>, and you get no error for the wrong name: <q cite="https://www.promptfoo.dev/docs/providers/ollama/">Config keys promptfoo does not recognize are silently dropped</q> (<a href="https://www.promptfoo.dev/docs/providers/ollama/">Ollama</a>).</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. 3 prompts, 2 providers, 20 tests. How many answers are generated?</p>
+<button data-why="Adding is wrong: every combination runs.">25 answers in total</button>
+<button data-right data-why="3 × 2 × 20. With paid models, calculate this first.">120 answers in total</button>
+<button data-why="You left out the three prompts.">40 answers in total</button>
+</fieldset>
+
+<fieldset class="q"><p>2. You set <code>max_tokens</code> on an Ollama provider. What happens?</p>
+<button data-right data-why="Ollama uses num_predict. Unknown keys are dropped without an error.">The setting is ignored</button>
+<button data-why="There is no error, which is what makes it a trap.">The eval stops early</button>
+<button data-why="Only num_predict does that for Ollama.">The answers get shorter</button>
+</fieldset>
+
+<fieldset class="q"><p>3. Which provider tests retrieval, prompt and model together?</p>
+<button data-why="It only returns the prompt. No model is called.">The echo provider</button>
+<button data-why="It calls a bare model with the prompt you wrote.">The ollama provider</button>
+<button data-right data-why="It calls your running application, as a user would.">The https provider</button>
+</fieldset>
+
+<fieldset class="q"><p>4. From lesson 2: the bot agrees that books can be kept for 60 days. Which kind of row finds this?</p>
+<button data-why="The guide does answer this: 21 days.">An unanswerable question row</button>
+<button data-right data-why="The question contains a wrong claim, and the bot should correct it.">A false premise row</button>
+<button data-why="That asks about something similar that the guide does not cover.">A near miss row</button>
+</fieldset>
+
+<h2>Write it yourself</h2>
+<p>Write a <code>providers</code> block with one Ollama chat model. Give it a <code>label</code>, set <code>temperature</code> to 0 and limit the answer to 100 tokens.</p>
+<div class="rulecheck" data-id="CONF-1" data-rows="8"><script type="application/json">
+[
+{
+"re": "^(providers|targets):\\s*$",
+"yes": "The block has the right key.",
+"no": "Start with providers: at the left margin."
+},
+{
+"re": "^\\s*-\\s*id:\\s*ollama:chat:\\S+",
+"yes": "The id names the chat endpoint and a model.",
+"no": "Use a list item: - id: ollama:chat:<model>"
+},
+{
+"re": "^\\s+label:\\s*\\S+",
+"yes": "A label makes the report readable.",
+"no": "Add label: next to id:."
+},
+{
+"re": "^\\s+config:\\s*\\n(.*\\n)*\\s+temperature:\\s*0\\b",
+"yes": "temperature is 0, under config.",
+"no": "Put temperature: 0 under config:."
+},
+{
+"re": "^\\s+num_predict:\\s*100\\b",
+"yes": "The length limit uses the Ollama name.",
+"no": "Limit the length with num_predict: 100."
+},
+{
+"re": "max_tokens",
+"not": true,
+"yes": "No max_tokens.",
+"no": "max_tokens is an OpenAI key. Ollama ignores it."
+}
+]
+</script></div>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<pre><code>providers:
+  - id: ollama:chat:qwen2.5-coder:1.5b
+    label: local-small
+    config:
+      temperature: 0
+      num_predict: 100</code></pre>
+</details>
+
+<h2>Run it on the Pi</h2>
+<p><strong>Cost:</strong> free. Six calls to a small local model, no judge.</p>
+<pre><code>cd ~/Documents/learning/promptfoo-llm-evals/practice/lesson-03
+npx promptfoo@latest eval</code></pre>
+<pre><code># yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+# Lesson 3: 2 prompts x 1 provider x 3 tests = 6 results.
+description: 'Library help bot: compare two prompts'
+
+prompts:
+  - id: file://prompt-loose.txt
+    label: loose
+  - id: file://prompt-strict.txt
+    label: strict
+
+providers:
+  - id: ollama:chat:qwen2.5-coder:1.5b
+    label: local-small
+    config:
+      temperature: 0
+      num_predict: 80
+
+defaultTest:
+  vars:
+    context: file://guide.txt
+
+tests:
+  - vars:
+      query: How many items can an adult borrow?
+    assert:
+      - type: icontains
+        value: '12'
+  - vars:
+      query: Can I rent a meeting room?
+    assert:
+      - type: icontains
+        value: not in the library guide
+  - vars:
+      query: Who wrote Romeo and Juliet?
+    assert:
+      - type: icontains
+        value: not in the library guide
+
+evaluateOptions:
+  maxConcurrency: 1</code></pre>
+<p><code>prompt-strict.txt</code> is the prompt you know. <code>prompt-loose.txt</code> has no rule about refusing:</p>
+<pre><code>You are a friendly library assistant. Here is some information:
+{{context}}
+
+Question: {{query}}</code></pre>
+<p>On the Pi used for this course, the strict prompt passed 3 of 3 and the loose prompt 1 of 3. The loose prompt told us, correctly, that Shakespeare wrote Romeo and Juliet. Accurate, not grounded: lesson 1 in real life.</p>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://www.promptfoo.dev/docs/configuration/reference/">Promptfoo: Configuration reference</a>. Keep it open while you write configs.</p>
+<p>Anything unclear, or different in the app you test? Ask me in the chat. I'm your teacher for this course, so bring real examples.</p>
+<p>Next: <a href="0004-deterministic-assertions.html">Lesson 4: Deterministic assertions</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/config-check.js"></script>
+</body></html>

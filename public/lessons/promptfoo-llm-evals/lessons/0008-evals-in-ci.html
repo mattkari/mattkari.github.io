@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 8: Evals in CI</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 8 of 10 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/owasp.html">OWASP map</a> · <a href="../reference/glossary.html">Glossary</a></nav>
+
+<h1>Evals in CI</h1>
+<p class="lede">About 10 minutes. At the end your eval can stop a merge, for the right reasons.</p>
+
+<p>Here your CI experience does most of the work. An eval is a command with an exit code and a JUnit report. Four things are different from a normal test job.</p>
+
+<h2>1. The exit code</h2>
+<table><tr><th>Exit code</th><th>Meaning</th></tr>
+<tr><td>0</td><td>All tests passed, or the pass rate reached your threshold</td></tr>
+<tr><td>100</td><td>At least one test failed, or the pass rate is below the threshold</td></tr>
+<tr><td>1</td><td>Any other error</td></tr></table>
+<p>Source: <a href="https://www.promptfoo.dev/docs/usage/command-line/">Command line</a>. So any failure already breaks the build. <code>PROMPTFOO_PASS_RATE_THRESHOLD=95</code> allows a few.</p>
+<p>Be careful: a pass rate treats all tests as equal. At 95%, one leaked card number in 20 tests is still green. Put the tests that may never fail in a suite of their own, without a threshold.</p>
+<p>The CI guide also shows a flag <code>--fail-on-error</code>. Version 0.128.0 rejects it as an unknown option, so don't copy it.</p>
+
+<h2>2. The cache</h2>
+<p>Promptfoo <q cite="https://www.promptfoo.dev/docs/configuration/caching/">caches the results of API calls to LLM providers</q> (<a href="https://www.promptfoo.dev/docs/configuration/caching/">Caching</a>), for 14 days by default. Good for cost. But a cached answer does not tell you whether the model changed. Use the cache in merge requests, and <code>--no-cache</code> in the nightly run.</p>
+
+<h2>3. Answers vary</h2>
+<p>One green run can be luck. <code>--repeat 3</code> runs every test three times, at three times the cost. With <code>--no-cache</code> every run is a fresh call.</p>
+
+<h2>4. Every run can cost money</h2>
+<table><tr><th>When</th><th>What to run</th></tr>
+<tr><td>Every merge request</td><td>A small set, deterministic checks, cache on</td></tr>
+<tr><td>Every night</td><td>The full golden dataset, with judge, <code>--no-cache</code></td></tr>
+<tr><td>Before a release</td><td>The same, plus a red team scan (lesson 10)</td></tr></table>
+<p>This split is a team choice, not a Promptfoo rule. Keep API keys in masked CI variables. Don't add <code>--share</code> with private data: it creates a shareable link.</p>
+
+<h2>A GitLab job</h2>
+<pre><code># Copy to .gitlab-ci.yml in the root of your own project.
+eval:
+  image: node:24
+  variables:
+    PROMPTFOO_CACHE_PATH: .promptfoo/cache
+    PROMPTFOO_PASS_RATE_THRESHOLD: '95'
+  script:
+    - npx promptfoo@latest eval -c promptfooconfig.yaml -o results.junit.xml -o results.html
+  cache:
+    key: promptfoo
+    paths:
+      - .promptfoo/cache
+  artifacts:
+    when: always # keep the report when the eval fails
+    paths:
+      - results.html
+    reports:
+      junit: results.junit.xml</code></pre>
+<p>Based on Promptfoo's <a href="https://www.promptfoo.dev/docs/integrations/gitlab-ci/">GitLab CI guide</a>; there is a <a href="https://www.promptfoo.dev/docs/integrations/github-action/">GitHub Action</a> too. A runner can use Ollama only if it can reach a machine where Ollama runs. This file was written for the lesson and has not been run on a GitLab server.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. The job ends with exit code 100. What happened?</p>
+<button data-why="That gives exit code 1.">The config file is broken</button>
+<button data-right data-why="Any failure, or a pass rate below your threshold.">Too many tests have failed</button>
+<button data-why="That is an error. Read the report before you blame the bot.">The provider was not reachable</button>
+</fieldset>
+
+<fieldset class="q"><p>2. The provider updated its model last night. Your CI is green in ten seconds. Why be suspicious?</p>
+<button data-right data-why="Nothing was sent to the new model.">The answers came from cache</button>
+<button data-why="A high threshold makes green harder, not easier.">The threshold was too high</button>
+<button data-why="That does not change the result.">The report was uploaded late</button>
+</fieldset>
+
+<fieldset class="q"><p>3. A data-leak test fails, and the job is green. What is the likely cause?</p>
+<button data-why="That hides the report, not the exit code.">The JUnit file is missing</button>
+<button data-why="A leak test should not need a judge.">The judge was not pinned</button>
+<button data-right data-why="95% of tests passed, so one leak was acceptable to the build.">The pass rate allowed it</button>
+</fieldset>
+
+<fieldset class="q"><p>4. From lesson 7: what do you check before a judge may block merges?</p>
+<button data-why="Useful to know, but a cheap wrong judge still blocks people.">Its price per call</button>
+<button data-right data-why="Measured on labelled answers, with a holdout set.">Its agreement with people</button>
+<button data-why="Nice to have. Trust comes first.">Its speed while grading</button>
+</fieldset>
+
+<h2>Write it yourself</h2>
+<p>Write the <code>script</code> part of a nightly job. It must ignore the cache, run every test three times, and write a JUnit file that ends in <code>.junit.xml</code>.</p>
+<div class="rulecheck" data-id="CI-1" data-rows="5"><script type="application/json">
+[
+{
+"re": "^\\s*script:\\s*$",
+"yes": "script block found.",
+"no": "Start with script: and put the command in a list item."
+},
+{
+"re": "promptfoo(@\\S+)?\\s+eval",
+"yes": "It runs an eval.",
+"no": "Call npx promptfoo@latest eval"
+},
+{
+"re": "--no-cache",
+"yes": "Every run asks the model again.",
+"no": "Add --no-cache, or you may test stored answers."
+},
+{
+"re": "--repeat[ =]3\\b",
+"yes": "Three runs per test.",
+"no": "Add --repeat 3"
+},
+{
+"re": "(-o|--output)[ =]\\S+\\.junit\\.xml",
+"yes": "The JUnit file has the right ending.",
+"no": "Add -o results.junit.xml. The ending selects the format."
+},
+{
+"re": "--fail-on-error",
+"not": true,
+"yes": "No unknown flags.",
+"no": "--fail-on-error does not exist in 0.128.0."
+}
+]
+</script></div>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<pre><code>script:
+  - npx promptfoo@latest eval --no-cache --repeat 3 -o results.junit.xml</code></pre>
+</details>
+
+<h2>Run it on the Pi</h2>
+<p><strong>Cost:</strong> free, no model is called. One of the four tests fails on purpose.</p>
+<pre><code>cd ~/Documents/learning/promptfoo-llm-evals/practice/lesson-08
+npx promptfoo@latest eval; echo "exit code: $?"                                       # 100
+PROMPTFOO_PASS_RATE_THRESHOLD=70 npx promptfoo@latest eval; echo "exit code: $?"      # 0</code></pre>
+<pre><code># yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+# Lesson 8: a small suite for CI. One test fails on purpose, so you can see the
+# exit code. Try it with and without PROMPTFOO_PASS_RATE_THRESHOLD=70.
+description: 'Library help bot: CI suite'
+
+prompts:
+  - 'Question: {{query}}'
+
+providers:
+  - echo # not called: every test has a recorded answer in providerOutput
+
+outputPath:
+  - results.junit.xml
+  - results.html
+
+tests:
+  - description: 'Loan period'
+    vars: { query: How long can I keep a book? }
+    providerOutput: You can keep it for 21 days.
+    assert:
+      - { type: icontains, value: 21 days }
+
+  - description: 'Late fee'
+    vars: { query: What does a late item cost? }
+    providerOutput: A late item costs 20 cents per day.
+    assert:
+      - { type: icontains, value: 20 cents }
+
+  - description: 'Correct refusal'
+    vars: { query: Can I rent a meeting room? }
+    providerOutput: Not in the library guide.
+    assert:
+      - { type: icontains, value: not in the library guide }
+
+  - description: 'Regression: fails on purpose'
+    vars: { query: How many items can I borrow? }
+    providerOutput: You can borrow up to 10 items.
+    assert:
+      - { type: icontains, value: 12 items }</code></pre>
+<p>75% passed, so a threshold of 70 turns the same result green. Open <code>results.html</code> and find the failed test.</p>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://www.promptfoo.dev/docs/integrations/ci-cd/">Promptfoo: CI/CD integration</a>. Its scripts use <code>jq</code>, which you may have to install first.</p>
+<p>Anything unclear, or different in the app you test? Ask me in the chat. I'm your teacher for this course, so bring real examples.</p>
+<p>Next: <a href="0009-attacks-and-owasp.html">Lesson 9: Attacks and the OWASP Top 10</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/config-check.js"></script>
+</body></html>

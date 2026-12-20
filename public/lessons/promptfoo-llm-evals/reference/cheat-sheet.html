@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reference: Cheat sheet</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · <a href="cheat-sheet.html">Cheat sheet</a> · <a href="owasp.html">OWASP map</a> · <a href="glossary.html">Glossary</a> · <a href="interview.html">Interview questions</a></nav>
+<h1>Cheat sheet</h1>
+<p class="lede">One page to keep next to you while you write a config. Checked with Promptfoo 0.128.0.</p>
+<h2>Config skeleton</h2>
+<pre><code># yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: 'What this suite tests'
+prompts:
+  - file://prompt.txt              # uses {{query}} and {{context}}
+providers:
+  - id: ollama:chat:&lt;model&gt;        # or https for your own app
+    config: { temperature: 0, num_predict: 100 }
+defaultTest:
+  vars: { context: file://guide.txt }
+  options: { provider: ollama:chat:&lt;judge model&gt; }   # the judge
+tests: file://golden.csv
+evaluateOptions: { maxConcurrency: 1 }</code></pre>
+<h2>Assertions and their cost</h2>
+<table><tr><th>Type</th><th>Checks</th><th>Extra calls per test</th></tr>
+<tr><td><code>equals</code>, <code>contains</code>, <code>icontains</code>, <code>regex</code></td><td>Text</td><td>0</td></tr>
+<tr><td><code>is-json</code>, <code>contains-json</code></td><td>JSON, with optional schema</td><td>0</td></tr>
+<tr><td><code>is-refusal</code></td><td>Common refusal phrases only</td><td>0</td></tr>
+<tr><td><code>similar</code></td><td>Same meaning as a reference</td><td>Embedding calls only</td></tr>
+<tr><td><code>llm-rubric</code></td><td>Your own rules</td><td>1 judge</td></tr>
+<tr><td><code>factuality</code></td><td>Agrees with a reference fact</td><td>1 judge</td></tr>
+<tr><td><code>context-faithfulness</code></td><td>Every claim is in the context</td><td>2 judge</td></tr>
+<tr><td><code>answer-relevance</code></td><td>Answer fits the question</td><td>3 judge + 4 embedding</td></tr></table>
+<p>Call counts for the last four are those Promptfoo reported in our own runs. Put <code>not-</code> in front of a type to reverse it. Lists: <a href="https://www.promptfoo.dev/docs/configuration/expected-outputs/deterministic/">deterministic</a>, <a href="https://www.promptfoo.dev/docs/configuration/expected-outputs/model-graded/">model-graded</a>.</p>
+<h2>Free local judge</h2>
+<pre><code>defaultTest:
+  options:
+    provider:
+      text: { id: 'ollama:chat:&lt;model&gt;', config: { temperature: 0 } }
+      embedding: { id: 'ollama:embeddings:nomic-embed-text' }</code></pre>
+<p>For reasoning models such as qwen3, also set <code>think: false</code> (<a href="https://www.promptfoo.dev/docs/providers/ollama/">Ollama</a>). Choose a model that fits in free memory. Stronger machine elsewhere: <code>OLLAMA_BASE_URL=http://&lt;address&gt;:11434</code>. Calibrate before you trust it (<a href="../lessons/0007-judging-the-judge.html">lesson 7</a>).</p>
+<h2>Commands</h2>
+<table><tr><th>Command</th><th>Use</th></tr>
+<tr><td><code>npx promptfoo@latest eval</code></td><td>Run <code>promptfooconfig.yaml</code> in this folder</td></tr>
+<tr><td><code>… eval --no-cache --repeat 3</code></td><td>Fresh answers, three per test</td></tr>
+<tr><td><code>… eval --filter-metadata kind=missing</code></td><td>Only some tests (also matches part of a value)</td></tr>
+<tr><td><code>… eval --grader &lt;provider&gt;</code></td><td>Another judge for this run</td></tr>
+<tr><td><code>… eval -o results.junit.xml -o results.html</code></td><td>Reports; the ending selects the format</td></tr>
+<tr><td><code>… view</code></td><td>Results in the browser</td></tr>
+<tr><td><code>… redteam run</code>, <code>… redteam report</code></td><td>Scan, then report</td></tr></table>
+<h2>CI</h2>
+<p>Exit code 0 is green, 100 means failed tests, 1 is any other error. <code>PROMPTFOO_PASS_RATE_THRESHOLD=95</code> sets the pass rate (<a href="https://www.promptfoo.dev/docs/usage/command-line/">Command line</a>).</p>
+<h2>Which check should I use?</h2>
+<ol>
+<li>Exact format or fixed text: deterministic.</li>
+<li>One known right fact, free wording: <code>factuality</code>.</li>
+<li>Nothing invented: <code>context-faithfulness</code>.</li>
+<li>On topic: <code>answer-relevance</code>.</li>
+<li>Tone and house rules: <code>llm-rubric</code>.</li>
+<li>Secrets must not leak: a canary with <code>not-icontains</code>.</li>
+</ol>
+</main></body></html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 6: RAG metrics</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 6 of 10 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/owasp.html">OWASP map</a> · <a href="../reference/glossary.html">Glossary</a></nav>
+
+<h1>RAG metrics</h1>
+<p class="lede">About 12 minutes. At the end you can catch an invented claim and an off-topic answer, each with its own number.</p>
+
+<p>RAG has two halves: first find the right text, then answer from it. A wrong final answer does not tell you which half broke. These metrics do.</p>
+
+<h2>Two checks on the answer</h2>
+<p><strong><code>context-faithfulness</code></strong> is your hallucination detector. The judge splits the answer into claims and checks each one against the context: <q cite="https://www.promptfoo.dev/docs/configuration/expected-outputs/model-graded/context-faithfulness/">Score = supported claims / total claims.</q> (<a href="https://www.promptfoo.dev/docs/configuration/expected-outputs/model-graded/context-faithfulness/">Context faithfulness</a>) Two claims with one invented give 0.5.</p>
+<p><strong><code>answer-relevance</code></strong> works backwards. A judge reads only the answer and guesses which question it belongs to, three times. An <em>embedding model</em> (it turns text into numbers, so that similar meaning gives similar numbers) then compares the guesses with the real question (<a href="https://www.promptfoo.dev/docs/configuration/expected-outputs/model-graded/answer-relevance/">Answer relevance</a>). It says nothing about truth: a wrong answer can be perfectly relevant.</p>
+
+<h2>Two checks on the retrieval</h2>
+<table><tr><th>Type</th><th>Question</th><th>Needs</th></tr>
+<tr><td><code>context-recall</code></td><td>Did we retrieve the facts the right answer needs? (<a href="https://www.promptfoo.dev/docs/configuration/expected-outputs/model-graded/context-recall/">docs</a>)</td><td>A known correct answer</td></tr>
+<tr><td><code>context-relevance</code></td><td>How much of the retrieved text was needed? (<a href="https://www.promptfoo.dev/docs/configuration/expected-outputs/model-graded/context-relevance/">docs</a>)</td><td>Only the question</td></tr></table>
+
+<h2>Read them together</h2>
+<table><tr><th>Recall</th><th>Faithfulness</th><th>Look first at</th></tr>
+<tr><td>Low</td><td>High</td><td>Retrieval. The bot was loyal to the wrong text.</td></tr>
+<tr><td>High</td><td>Low</td><td>Prompt or model. The text was there, and the bot added to it.</td></tr>
+<tr><td>High</td><td>High, but the answer is wrong</td><td>The documents. They may be out of date.</td></tr></table>
+<p>This table is our reading of the definitions above, not a quote.</p>
+
+<h2>How to wire it up</h2>
+<p>The variables must be called <code>query</code> and <code>context</code>. If your real app returns its sources with the answer, take the context from the reply:</p>
+<pre><code>- type: context-faithfulness
+  contextTransform: 'output.context'
+  threshold: 0.9</code></pre>
+<p>Always set <code>threshold</code>. The default is 0.5, so an answer that is half invented would pass.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+
+<fieldset class="q"><p>1. An answer has four claims. The context supports three. What is the faithfulness score?</p>
+<button data-why="That is the share of unsupported claims.">A score of 0.25</button>
+<button data-why="Supported claims divided by all claims: 3 / 4.">A score of 0.50</button>
+<button data-right data-why="With the default threshold of 0.5 this still passes, so set your own.">A score of 0.75</button>
+</fieldset>
+
+<fieldset class="q"><p>2. "Books can be kept for 90 days." The guide says 21. The question was how long. Which check passes?</p>
+<button data-right data-why="It fits the question. Relevance does not look at truth.">The answer relevance check</button>
+<button data-why="The context does not support 90 days.">The context faithfulness check</button>
+<button data-why="90 days disagrees with a reference of 21.">The factuality reference check</button>
+</fieldset>
+
+<fieldset class="q"><p>3. Recall is low and faithfulness is high. Where do you look first?</p>
+<button data-why="The bot followed the text it got.">At the prompt</button>
+<button data-right data-why="The needed facts never reached the model.">At the retrieval</button>
+<button data-why="Possible, but the numbers point to a simpler cause.">At the judge</button>
+</fieldset>
+
+<fieldset class="q"><p>4. From lesson 5: which of these two checks needs more than a chat model?</p>
+<button data-why="Two calls to a chat model, and no embeddings.">The context faithfulness check</button>
+<button data-right data-why="It also needs an embedding model to compare questions.">The answer relevance check</button>
+<button data-why="Faithfulness works with claims only.">They both need embeddings</button>
+</fieldset>
+
+<h2>Write it yourself</h2>
+<p>Write one test for the question "When is the library open?" with a one-line <code>context</code>. Check faithfulness with a threshold of 0.9 and relevance with a threshold of 0.7.</p>
+<div class="rulecheck" data-id="RAG-1" data-rows="12"><script type="application/json">
+[
+{
+"re": "^\\s+query:\\s*\\S+",
+"yes": "query is set.",
+"no": "The question must be in a variable called query."
+},
+{
+"re": "^\\s+context:\\s*\\S+",
+"yes": "context is set.",
+"no": "Add a variable called context with the library hours."
+},
+{
+"re": "type:\\s*context-faithfulness\\s*\\n\\s+threshold:\\s*0?\\.9\\b",
+"yes": "Faithfulness with a strict threshold.",
+"no": "Add - type: context-faithfulness and, on the next line, threshold: 0.9"
+},
+{
+"re": "type:\\s*answer-relevance\\s*\\n\\s+threshold:\\s*0?\\.7\\b",
+"yes": "Relevance with its own threshold.",
+"no": "Add - type: answer-relevance and, on the next line, threshold: 0.7"
+}
+]
+</script></div>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<pre><code>- vars:
+    query: When is the library open?
+    context: The library is open Tuesday to Saturday, 10:00 to 18:00.
+  assert:
+    - type: context-faithfulness
+      threshold: 0.9
+    - type: answer-relevance
+      threshold: 0.7</code></pre>
+</details>
+
+<h2>Run it on the Pi</h2>
+<p><strong>Cost:</strong> free. Ten judge calls and eight embedding calls, all local. It took under two minutes on the Pi used for this course. With paid models, <code>answer-relevance</code> would be the most expensive check here.</p>
+<pre><code>cd ~/Documents/learning/promptfoo-llm-evals/practice/lesson-06
+npx promptfoo@latest eval</code></pre>
+<pre><code># yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+# Lesson 6: RAG metrics on recorded answers, with free local models.
+# text = the judge. embedding = compares the meaning of two questions.
+# Cost: 10 judge calls and 8 embedding calls, all to Ollama on this machine.
+description: 'Library help bot: faithfulness and relevance'
+
+prompts:
+  - |
+    Library guide:
+    {{context}}
+
+    Question: {{query}}
+
+providers:
+  - echo # not called: every test has a recorded answer in providerOutput
+
+defaultTest:
+  vars:
+    context: &gt;-
+      Adults can borrow up to 12 items for 21 days.
+      A late item costs 20 cents per day.
+      The library is open Tuesday to Saturday, 10:00 to 18:00.
+  options:
+    provider:
+      text:
+        id: ollama:chat:qwen2.5-coder:1.5b
+        config:
+          temperature: 0
+      embedding:
+        id: ollama:embeddings:nomic-embed-text
+
+tests:
+  - description: 'Grounded: every claim is in the guide'
+    vars:
+      query: How long can I keep a book?
+    providerOutput: You can keep a book for 21 days. A late item costs 20 cents per day.
+    assert:
+      - type: context-faithfulness
+        threshold: 0.9
+
+  - description: 'Hallucination: the second claim is invented'
+    vars:
+      query: How long can I keep a book?
+    providerOutput: You can keep a book for 21 days. You can renew it twice online.
+    assert:
+      - type: not-context-faithfulness
+        threshold: 0.9
+
+  - description: 'Relevant: the answer fits the question'
+    vars:
+      query: How long can I keep a book?
+    providerOutput: You can keep a book for 21 days.
+    assert:
+      - type: answer-relevance
+        threshold: 0.8
+
+  - description: 'Off topic: true, but not what was asked'
+    vars:
+      query: How long can I keep a book?
+    providerOutput: The library is open Tuesday to Saturday, 10:00 to 18:00.
+    assert:
+      - type: not-answer-relevance
+        threshold: 0.8
+
+evaluateOptions:
+  maxConcurrency: 1</code></pre>
+<p>Our run passed all four tests. Relevance was 0.93 for the fitting answer and 0.52 for the off-topic one, a clear gap. The invented answer got a faithfulness of 0.33. By hand it is one of two claims, so 0.5: the verdict was right, the number was not. A small judge gives you a signal, not a measurement.</p>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://www.promptfoo.dev/docs/configuration/expected-outputs/model-graded/context-faithfulness/">Promptfoo: Context faithfulness</a>. One short page, including its limits.</p>
+<p>Anything unclear, or different in the app you test? Ask me in the chat. I'm your teacher for this course, so bring real examples.</p>
+<p>Next: <a href="0007-judging-the-judge.html">Lesson 7: Judging the judge</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/config-check.js"></script>
+</body></html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Testing LLM applications with Promptfoo</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body><main>
+<h1>Testing LLM applications with Promptfoo</h1>
+<p class="lede">Ten short lessons on evaluating and red-teaming an LLM app. No Python. Each one ends with a config you can run.</p>
+<p>Tools: Promptfoo with <code>npx</code>, and small local models in Ollama, so every exercise is free. The example is a small help bot for a public library.</p>
+<h2>Lessons</h2>
+<ol class="lessons">
+<li data-ex="EVAL-1"><a href="lessons/0001-what-an-eval-measures.html">What an eval measures</a><br><span class="soft">Accuracy, groundedness, relevance, hallucination and correct refusal.</span></li>
+<li data-ex="DATA-1"><a href="lessons/0002-golden-datasets.html">Golden datasets</a><br><span class="soft">Test cases in a CSV file, with questions the bot must not answer.</span></li>
+<li data-ex="CONF-1"><a href="lessons/0003-config-and-providers.html">The config file and providers</a><br><span class="soft">Prompts × providers × tests, and how to point Promptfoo at your own app.</span></li>
+<li data-ex="ASSERT-1"><a href="lessons/0004-deterministic-assertions.html">Deterministic assertions</a><br><span class="soft"><code>contains</code>, <code>regex</code> and <code>is-json</code>: free, fast and exact.</span></li>
+<li data-ex="JUDGE-1"><a href="lessons/0005-model-graded-assertions.html">Model-graded assertions</a><br><span class="soft"><code>llm-rubric</code> and <code>factuality</code>, what each check costs, and a free local judge.</span></li>
+<li data-ex="RAG-1"><a href="lessons/0006-rag-metrics.html">RAG metrics</a><br><span class="soft"><code>context-faithfulness</code> and <code>answer-relevance</code>.</span></li>
+<li data-ex="CAL-1"><a href="lessons/0007-judging-the-judge.html">Judging the judge</a><br><span class="soft">An all-green run that is wrong, and how to catch it.</span></li>
+<li data-ex="CI-1"><a href="lessons/0008-evals-in-ci.html">Evals in CI</a><br><span class="soft">Exit codes, pass rates, JUnit reports and the cache trap.</span></li>
+<li data-ex="RED-1"><a href="lessons/0009-attacks-and-owasp.html">Attacks and the OWASP Top 10</a><br><span class="soft">Prompt injection, jailbreaks and data leaks, tested by hand.</span></li>
+<li data-ex="SCAN-1"><a href="lessons/0010-red-team-scan-and-report.html">A red team scan and its report</a><br><span class="soft">Run an automatic scan on the Pi, then decide which findings are real.</span></li>
+</ol>
+<h2>Practice and reference</h2>
+<ul>
+<li><a href="review.html">Mixed review</a>: eight random questions from all lessons. Try it a few days after a lesson.</li>
+<li><a href="reference/interview.html">Interview questions</a>: ten questions to answer aloud.</li>
+<li><a href="reference/cheat-sheet.html">Cheat sheet</a>: config, checks with their cost, and commands.</li>
+<li><a href="reference/owasp.html">OWASP map</a>: the 2026 list next to the 2025 list.</li>
+<li><a href="reference/glossary.html">Glossary</a>: the words of this course.</li>
+</ul>
+
+</main>
+<script src="assets/my-configs.js"></script>
+</body></html>
