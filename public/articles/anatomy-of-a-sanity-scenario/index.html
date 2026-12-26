@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Anatomy of a Sanity Scenario: What the Sources Settle and What Remains a Team Choice</title>
-<meta name="description" content="What belongs inside one sanity scenario: steps, actions, checks, hooks and tags. Which numbers have an official source, what research on test size and oracles suggests, and what stays a team choice.">
+<meta name="description" content="A citable reference for building a sanity pack: thirteen rules (SAN-1 to SAN-13) for one sanity scenario, with a template, a review checklist and a procedure. Each rule shows whether it rests on an official source, research or a team choice.">
 <meta name="author" content="Matt Karimov">
 <link rel="canonical" href="https://mattkari.github.io/articles/anatomy-of-a-sanity-scenario/">
 <meta property="og:title" content="The Anatomy of a Sanity Scenario: What the Sources Settle and What Remains a Team Choice">
-<meta property="og:description" content="What belongs inside one sanity scenario: steps, actions, checks, hooks and tags. Which numbers have an official source, what research on test size and oracles suggests, and what stays a team choice.">
+<meta property="og:description" content="A citable reference for building a sanity pack: thirteen rules (SAN-1 to SAN-13) for one sanity scenario, with a template, a review checklist and a procedure. Each rule shows whether it rests on an official source, research or a team choice.">
 <meta property="og:url" content="https://mattkari.github.io/articles/anatomy-of-a-sanity-scenario/">
 <meta property="og:type" content="article">
 <meta property="og:image" content="https://mattkari.github.io/og/anatomy-of-a-sanity-scenario.png">
@@ -16,7 +16,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="The Anatomy of a Sanity Scenario: What the Sources Settle and What Remains a Team Choice">
-<meta name="twitter:description" content="What belongs inside one sanity scenario: steps, actions, checks, hooks and tags. Which numbers have an official source, what research on test size and oracles suggests, and what stays a team choice.">
+<meta name="twitter:description" content="A citable reference for building a sanity pack: thirteen rules (SAN-1 to SAN-13) for one sanity scenario, with a template, a review checklist and a procedure. Each rule shows whether it rests on an official source, research or a team choice.">
 <meta name="twitter:image" content="https://mattkari.github.io/og/anatomy-of-a-sanity-scenario.png">
 <meta property="article:published_time" content="2026-12-26">
 <link rel="alternate" type="application/rss+xml" title="Matt Karimov: Writing" href="https://mattkari.github.io/feed.xml">
@@ -25,7 +25,7 @@
  "@context": "https://schema.org",
  "@type": "BlogPosting",
  "headline": "The Anatomy of a Sanity Scenario: What the Sources Settle and What Remains a Team Choice",
- "description": "What belongs inside one sanity scenario: steps, actions, checks, hooks and tags. Which numbers have an official source, what research on test size and oracles suggests, and what stays a team choice.",
+ "description": "A citable reference for building a sanity pack: thirteen rules (SAN-1 to SAN-13) for one sanity scenario, with a template, a review checklist and a procedure. Each rule shows whether it rests on an official source, research or a team choice.",
  "datePublished": "2026-12-26",
  "inLanguage": "en-GB",
  "url": "https://mattkari.github.io/articles/anatomy-of-a-sanity-scenario/",
@@ -106,7 +106,7 @@
 </header>
 <article>
 <h1>The Anatomy of a Sanity Scenario: What the Sources Settle and What Remains a Team Choice</h1>
-<p class="meta">Dusmamat (Matt) Karimov · 26 December 2026 · 13 min read</p>
+<p class="meta">Dusmamat (Matt) Karimov · 26 December 2026 · 20 min read</p>
 <nav class="toc" aria-label="On this page">
 <details open>
 <summary>On this page</summary>
@@ -120,8 +120,13 @@
 <li><a href="#6-what-stays-outside-the-scenario">6. What stays outside the scenario</a></li>
 <li><a href="#7-where-the-scenario-lives-tags-not-copies">7. Where the scenario lives: tags, not copies</a></li>
 <li><a href="#8-proving-that-the-scenario-ran">8. Proving that the scenario ran</a></li>
+<li><a href="#9-the-rules-san-1-to-san-13">9. The rules: SAN-1 to SAN-13</a></li>
+<li><a href="#10-templates-for-a-team-s-own-pack">10. Templates for a team's own pack</a></li>
+<li><a href="#11-applying-the-rules-to-an-existing-suite">11. Applying the rules to an existing suite</a></li>
+<li><a href="#how-to-cite-this-article">How to cite this article</a></li>
 <li><a href="#limits">Limits</a></li>
 <li><a href="#summary-and-conclusion">Summary and conclusion</a></li>
+<li><a href="#version-history">Version history</a></li>
 <li><a href="#references">References</a></li>
 </ol>
 </details>
@@ -129,7 +134,8 @@
 <h2 id="introduction">Introduction</h2>
 <p>A sanity pack is usually discussed as a list: which journeys belong in it, how many tests it may hold and how long it may run. Far less attention is given to the single scenario inside the pack, although it is the scenario that a test lead reads, that a pipeline runs and that eventually turns red at eight in the morning. This article will explore that smaller unit. To this end, it asks four questions: how many steps a sanity scenario should have, how many actions and checks it should contain, what must be written inside it and what should be kept outside it, and how a team can prove that the scenario actually ran.</p>
 <p>The material comes from a short course on designing a sanity pack for system integration testing (SIT), which was built with Claude Code and reviewed by its author, and from the course's practice project, a two-stage gate written in Playwright for Java, Cucumber 7 on JUnit 5, PicoContainer and Maven <sup><a href="#src-41">[41]</a></sup><sup><a href="#src-42">[42]</a></sup>. Every source that was used to prepare the course is listed at the end, and the claims that rest on each source were checked against the source itself rather than against a summary of it.</p>
-<p>It should be noted at the outset that this article does not argue that there is a correct number of steps or checks for a sanity scenario. Rather, it claims that only one of these numbers has an official recommendation behind it, that research on test size and test oracles gives good reasons for the rest, and that the remaining values are team choices which ought to be written down as such. The overall structure is organised as follows: the first section defines what a sanity scenario is for; the second and third sections deal with steps, size and run time; the fourth deals with checks; the fifth and sixth describe what belongs inside and outside the scenario; the seventh and eighth deal with where the scenario lives and how its run is verified; and the article closes with its limits and a summary and conclusion.</p>
+<p>It should be noted at the outset that this article does not argue that there is a correct number of steps or checks for a sanity scenario. Rather, it claims that only one of these numbers has an official recommendation behind it, that research on test size and test oracles gives good reasons for the rest, and that the remaining values are team choices which ought to be written down as such. The overall structure is organised as follows: the first section defines what a sanity scenario is for; the second and third sections deal with steps, size and run time; the fourth deals with checks; the fifth and sixth describe what belongs inside and outside the scenario; the seventh and eighth deal with where the scenario lives and how its run is verified; the ninth to eleventh sections turn these findings into rules, templates and a procedure; and the article closes with its limits and a summary and conclusion.</p>
+<p>The article is also written as a reference. Section 9 gathers its conclusions into thirteen numbered rules (SAN-1 to SAN-13), each with its basis and the sources behind it, so that a team can cite a single rule in a design document or a code review. Section 10 gives a scenario template, a review checklist and a decision record, and section 11 gives a procedure for applying the rules to an existing suite. A reader who needs only the rules can go straight to section 9.</p>
 <h2 id="1-what-a-sanity-scenario-is-for">1. What a sanity scenario is for</h2>
 <p>The most useful definition for a team in a regulated firm comes from the Financial Conduct Authority. In the glossary of its review of technology change, sanity testing is "a quick, broad and shallow functional test used to determine whether it is possible to proceed with further testing" <sup><a href="#src-1">[1]</a></sup>. The ISTQB glossary, in its current version, defines smoke testing in similar terms, as "a test type to gain sufficient confidence that a test object is ready for planned testing" <sup><a href="#src-2">[2]</a></sup>. Interestingly, the live glossary lists no synonyms for this entry, so the common claim that "sanity" and "smoke" are official synonyms appears to rest on an older version of the glossary; practitioner articles still repeat it <sup><a href="#src-3">[3]</a></sup>. The Foundation syllabus, for its part, gives passed smoke tests as an example of an entry criterion <sup><a href="#src-4">[4]</a></sup>.</p>
 <p>From the above, it can be assumed that a sanity scenario answers one question only: is it worth starting the planned testing on this build? In other words, it is a gate, and a gate must be both quick and trustworthy. This purpose is supported by Cannavacciuolo and Mariani, who argue that smoke tests should run before the other suites so that the team avoids investigating spurious failures caused by a system that was never operational <sup><a href="#src-5">[5]</a></sup>. Similarly, McConnell describes the daily smoke test as one that exercises the system "end to end" without being exhaustive; however, he also accepts that such a test can grow to "30 minutes, an hour, or more", so his column cannot be used to justify a strict time limit <sup><a href="#src-6">[6]</a></sup>.</p>
@@ -167,11 +173,206 @@ Scenario: Calculate a price
 <h2 id="8-proving-that-the-scenario-ran">8. Proving that the scenario ran</h2>
 <p>The final part of the anatomy is easy to forget, because it lies outside the scenario. A mistyped tag selects nothing, and Maven reports success. When the practice pack was run for this article with the tag <code>@sanity-stag1</code> instead of <code>@sanity-stage1</code>, Maven reported six tests run, six skipped and a successful build. The project's own check, which counts the scenarios that actually ran, reported that 0 of 3 expected scenarios had run and failed the gate. In other words, a green job is not evidence that a sanity scenario passed; only a count of executed scenarios is. Cucumber's dry-run option, documented in the JUnit Platform engine README, offers a cheap way to list the scenarios a tag expression selects without opening a browser <sup><a href="#src-38">[38]</a></sup>.</p>
 <p>The same logic applies to the pipeline. According to the advanced test automation syllabus, tests run in a separate pipeline after deployment do not act as a quality gate by themselves <sup><a href="#src-24">[24]</a></sup>, and the ISTQB glossary defines a quality gate as "a milestone at which a decision about proceeding to the next phase is taken based on predefined quality criteria" <sup><a href="#src-39">[39]</a></sup>. In GitLab, a trigger job only waits for the downstream pipeline when it is told to do so; the older <code>strategy: depend</code> still works, but GitLab now recommends <code>strategy: mirror</code> <sup><a href="#src-40">[40]</a></sup>. These settings make the gate explicit; however, they do not roll back a bad build, so the team still has to name the person who does.</p>
+<h2 id="9-the-rules-san-1-to-san-13">9. The rules: SAN-1 to SAN-13</h2>
+<p>The rules below restate the findings of sections 1 to 8 in a form that can be cited one at a time. Each rule says whether it rests on an official recommendation, on research, on a measurement in the practice project or on a team choice. It should be noted that a rule marked as a team choice is a reasoned default, not a standard; a team that changes such a value should record the new value and its reason, as section 10 suggests.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Rule</th>
+<th>Basis</th>
+<th>Sources</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SAN-1</td>
+<td>The title names the result ("A sent message keeps its values"), not the activity ("Test messaging").</td>
+<td>Quality principle for BDD suites</td>
+<td><sup><a href="#src-26">[26]</a></sup></td>
+</tr>
+<tr>
+<td>SAN-2</td>
+<td>Tags sit on the scenario, never on the <code>Feature</code>: the pack (<code>@sanity</code>), the stage (<code>@sanity-stage1</code> or <code>@sanity-stage2</code>) and a test ID (<code>@S07</code>).</td>
+<td>Official documentation; measured in the practice project</td>
+<td><sup><a href="#src-7">[7]</a></sup><sup><a href="#src-34">[34]</a></sup><sup><a href="#src-36">[36]</a></sup></td>
+</tr>
+<tr>
+<td>SAN-3</td>
+<td>A scenario has 3 to 5 steps. More than 7 steps needs a reason in the review.</td>
+<td>Official recommendation (3 to 5); team choice (7)</td>
+<td><sup><a href="#src-7">[7]</a></sup></td>
+</tr>
+<tr>
+<td>SAN-4</td>
+<td>A scenario has one <code>When</code>: one business action on the main path. Steps describe what, not how, and never join two actions with "and".</td>
+<td>Official guidance</td>
+<td><sup><a href="#src-9">[9]</a></sup><sup><a href="#src-10">[10]</a></sup><sup><a href="#src-26">[26]</a></sup></td>
+</tr>
+<tr>
+<td>SAN-5</td>
+<td>The <code>Then</code> steps check one outcome against a fixed expected value. As many checks as that outcome needs; the most important check first.</td>
+<td>Research</td>
+<td><sup><a href="#src-20">[20]</a></sup><sup><a href="#src-21">[21]</a></sup><sup><a href="#src-22">[22]</a></sup><sup><a href="#src-23">[23]</a></sup></td>
+</tr>
+<tr>
+<td>SAN-6</td>
+<td>If the action saves something, the scenario reads it back after a reload.</td>
+<td>Inference from SAN-5</td>
+<td><sup><a href="#src-20">[20]</a></sup></td>
+</tr>
+<tr>
+<td>SAN-7</td>
+<td>The scenario creates or finds its own data and runs in a new browser context, so it can run alone or in parallel.</td>
+<td>Official documentation</td>
+<td><sup><a href="#src-25">[25]</a></sup></td>
+</tr>
+<tr>
+<td>SAN-8</td>
+<td>Only the sign-in test logs in through the user interface; the rest reuse a saved state, which is never committed.</td>
+<td>Official documentation</td>
+<td><sup><a href="#src-27">[27]</a></sup></td>
+</tr>
+<tr>
+<td>SAN-9</td>
+<td>No fixed waits. Use web-first assertions and role, label or test ID locators.</td>
+<td>Official documentation; research</td>
+<td><sup><a href="#src-14">[14]</a></sup><sup><a href="#src-15">[15]</a></sup><sup><a href="#src-16">[16]</a></sup><sup><a href="#src-30">[30]</a></sup></td>
+</tr>
+<tr>
+<td>SAN-10</td>
+<td>Traces, screenshots and clean-up live in hooks. The trace starts before the first page opens, and the evidence hook runs before the hook that closes the context.</td>
+<td>Official documentation; measured in the practice project</td>
+<td><sup><a href="#src-28">[28]</a></sup><sup><a href="#src-29">[29]</a></sup><sup><a href="#src-32">[32]</a></sup><sup><a href="#src-33">[33]</a></sup></td>
+</tr>
+<tr>
+<td>SAN-11</td>
+<td>A scenario runs in under 60 seconds, inside a pack budget of about 10 minutes; the practice project budgets about 40 seconds per scenario.</td>
+<td>Research (size and duration correlate with flakiness); team choice (the values)</td>
+<td><sup><a href="#src-11">[11]</a></sup><sup><a href="#src-12">[12]</a></sup><sup><a href="#src-13">[13]</a></sup></td>
+</tr>
+<tr>
+<td>SAN-12</td>
+<td>The gate counts the scenarios that ran and fails if fewer ran than expected. The trigger job mirrors the downstream status.</td>
+<td>Measured in the practice project; official documentation</td>
+<td><sup><a href="#src-24">[24]</a></sup><sup><a href="#src-38">[38]</a></sup><sup><a href="#src-39">[39]</a></sup><sup><a href="#src-40">[40]</a></sup></td>
+</tr>
+<tr>
+<td>SAN-13</td>
+<td>A flaky scenario is quarantined with an owner and an expiry date and listed in every result; a retry, if allowed, is counted and reported.</td>
+<td>Expert guidance; official documentation; team choice (owner and expiry)</td>
+<td><sup><a href="#src-18">[18]</a></sup><sup><a href="#src-19">[19]</a></sup></td>
+</tr>
+</tbody>
+</table>
+<p>Two of these rules deserve a brief comment. SAN-2 and SAN-12 are the rules most often missed, because a misplaced or mistyped tag fails silently: in the practice project, a tag on a <code>Feature</code> selected three scenarios instead of one, and a mistyped tag produced a green build in which nothing ran. In other words, the two rules protect the pack against errors that no individual scenario can detect.</p>
+<h2 id="10-templates-for-a-team-s-own-pack">10. Templates for a team's own pack</h2>
+<p>The templates below are written for Cucumber 7 and Playwright for Java; however, their structure applies to any Gherkin-based framework, since it follows the rules rather than the tools. The values in angle brackets are placeholders.</p>
+<h3 id="10-1-scenario-template">10.1 Scenario template</h3>
+<pre><code class="language-gherkin">@sanity @sanity-stage2 @S&lt;nn&gt;
+Scenario: &lt;the result, in business words&gt;
+  Given &lt;the user and role&gt; is signed in
+  And &lt;the data this scenario creates or finds for itself&gt;
+  When &lt;one business action on the main path&gt;
+  Then &lt;the business result&gt; is &quot;&lt;fixed expected value&gt;&quot;
+  And &lt;the saved value&gt; is unchanged after a reload
+</code></pre>
+<h3 id="10-2-review-checklist">10.2 Review checklist</h3>
+<p>According to the rules above, a reviewer can ask the following questions before a scenario enters the pack. A "no" to any of them should block the change or be recorded as an exception.</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Does the title name a result?</td>
+<td>SAN-1</td>
+</tr>
+<tr>
+<td>Are the sanity tags on the scenario, with a unique test ID?</td>
+<td>SAN-2</td>
+</tr>
+<tr>
+<td>Does it have 3 to 5 steps, or a recorded reason for more?</td>
+<td>SAN-3</td>
+</tr>
+<tr>
+<td>Is there exactly one <code>When</code>, written as what rather than how?</td>
+<td>SAN-4</td>
+</tr>
+<tr>
+<td>Do the checks compare a fixed expected value for one outcome?</td>
+<td>SAN-5</td>
+</tr>
+<tr>
+<td>If it saves something, does it read it back after a reload?</td>
+<td>SAN-6</td>
+</tr>
+<tr>
+<td>Does it pass when run alone and when run in parallel?</td>
+<td>SAN-7</td>
+</tr>
+<tr>
+<td>Is the saved sign-in state excluded from version control?</td>
+<td>SAN-8</td>
+</tr>
+<tr>
+<td>Is the code free of fixed waits, CSS and XPath locators?</td>
+<td>SAN-9</td>
+</tr>
+<tr>
+<td>Are evidence and clean-up in hooks, in the right order?</td>
+<td>SAN-10</td>
+</tr>
+<tr>
+<td>Has it run in under 60 seconds in the last ten runs?</td>
+<td>SAN-11</td>
+</tr>
+<tr>
+<td>Does the gate's expected count include this scenario?</td>
+<td>SAN-12</td>
+</tr>
+<tr>
+<td>Is it free of unexplained failures in its trial period?</td>
+<td>SAN-13</td>
+</tr>
+</tbody>
+</table>
+<h3 id="10-3-decision-record">10.3 Decision record</h3>
+<p>A team that departs from a rule, or adopts a team-choice value, can therefore record the decision in a short entry such as the one below, kept beside the feature files or in the test management tool; in other words, the record turns a silent exception into a reviewed one.</p>
+<pre><code class="language-text">Rule:        SAN-3 (3 to 5 steps; more than 7 needs a reason)
+Scenario:    @S08 A standard order gets the expected total
+Decision:    8 steps accepted
+Reason:      The checkout needs two confirmation pages; no shorter path exists in SIT
+Approved by: &lt;name, role&gt;
+Review by:   &lt;date&gt;
+Source:      Karimov (2026), The Anatomy of a Sanity Scenario, rule SAN-3
+</code></pre>
+<h2 id="11-applying-the-rules-to-an-existing-suite">11. Applying the rules to an existing suite</h2>
+<p>A team rarely builds a sanity pack from nothing; more often it selects a few scenarios from a suite of hundreds. The procedure below, which the course teaches in its lesson on finding the pack in an existing suite <sup><a href="#src-41">[41]</a></sup>, applies the rules in that setting:</p>
+<ol>
+<li>List every scenario with its tags, without running a browser, by using Cucumber's dry-run option and a JSON report, which is therefore cheap enough to repeat after every change <sup><a href="#src-38">[38]</a></sup>.</li>
+<li>Map each scenario to a critical journey agreed with the product owner, and score each journey for likelihood and impact <sup><a href="#src-4">[4]</a></sup>.</li>
+<li>Keep the candidates that a failed deployment would most likely break, and drop those with unexplained failures or long run times in their recent history (SAN-11, SAN-13).</li>
+<li>Check each candidate against SAN-1 to SAN-10, and shorten the ones that fail by moving clicks into step code and the start state into a <code>Given</code> <sup><a href="#src-9">[9]</a></sup>.</li>
+<li>Tag the chosen scenarios in place rather than copying them, because copies drift apart over time (SAN-2) <sup><a href="#src-35">[35]</a></sup>.</li>
+<li>Set the gate's expected count and confirm that a mistyped tag fails it (SAN-12).</li>
+<li>Run the pack without blocking for two weeks, then turn the gate on.</li>
+</ol>
+<p>It should be noted that steps 2 and 3 depend on a team's own risk judgement and run history, which no external source can supply. Therefore, the procedure states what to check, while the threshold for each check remains a team choice.</p>
+<h2 id="how-to-cite-this-article">How to cite this article</h2>
+<p>A team that adopts these rules can cite the article as a whole or a single rule by its ID. The suggested form is: Karimov, M. (2026). <em>The Anatomy of a Sanity Scenario: What the Sources Settle and What Remains a Team Choice</em>, version 1.1, rule SAN-n. https://mattkari.github.io/articles/anatomy-of-a-sanity-scenario/. However, the rules cite their own sources, and a reader who needs to defend a rule in a review should cite those primary sources as well, since an article of this kind is a secondary source.</p>
 <h2 id="limits">Limits</h2>
 <p>Several limits should be stated plainly. First, the ISO/IEC/IEEE 29119 standards and ISO/IEC 25010 were cited by title only in the course brief; their texts are paid for and were not read. Second, the claim that no standard prescribes the size of a sanity pack rests on the sources listed here; it is weaker than proof that no such standard exists. Third, the research on flakiness and assertions comes from unit tests, mobile projects and large industrial suites, not from Cucumber sanity packs. Fourth, the practice project tests a public demo shop, and its GitLab files were checked against GitLab's schema but not run on a GitLab server. Finally, the course and this article were drafted with an AI assistant and reviewed by their author; the measured results in sections 6 to 8 come from runs of the practice project on a Raspberry Pi with Playwright 1.66.1.</p>
 <h2 id="summary-and-conclusion">Summary and conclusion</h2>
 <p>This article set out to describe the anatomy of a single sanity scenario. The main finding is that only one value has an official recommendation behind it: three to five steps, which Cucumber advises for readability. The research on test size, run time and flakiness supports a limit on duration as well as on steps, and the research on oracles supports one business outcome per scenario, checked strongly, with the most important check first. The remaining values, such as seven steps as an upper bound, sixty seconds per scenario or one sanity scenario per feature file, are team choices and should be recorded as such.</p>
 <p>Taken together, the sources suggest that a good sanity scenario has a result-naming title, scenario-level tags, a known start, one action, a fixed expected result and, where something is saved, proof that it lasts; everything else belongs in hooks and step code. It should be added that a scenario is only as useful as the evidence that it ran. In other words, the anatomy of a sanity scenario ends not at its last <code>Then</code> step but at the count of scenarios that the pipeline actually executed.</p>
+<p>For practical use, these findings are gathered into thirteen rules, SAN-1 to SAN-13, with a scenario template, a review checklist, a decision record and a seven-step procedure for an existing suite. Each rule states its basis, so a team can see at once which values it may change and which rest on an external source.</p>
+<h2 id="version-history">Version history</h2>
+<p>Version 1.0 was published on 26 December 2026. Version 1.1, published on the same day, added the rules SAN-1 to SAN-13, the templates, the procedure for an existing suite and the citation guidance; the findings in sections 1 to 8 did not change.</p>
 <h2 id="references">References</h2>
 <ol>
 <li id="src-1">Financial Conduct Authority (2021). Implementing Technology Change, Annex C. <a href="https://www.fca.org.uk/publications/multi-firm-reviews/implementing-technology-change">https://www.fca.org.uk/publications/multi-firm-reviews/implementing-technology-change</a>.</li>

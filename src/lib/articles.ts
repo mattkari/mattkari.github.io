@@ -20,9 +20,9 @@ export const articles: Article[] = [
     slug: 'anatomy-of-a-sanity-scenario',
     title: 'The Anatomy of a Sanity Scenario: What the Sources Settle and What Remains a Team Choice',
     summary:
-      'What belongs inside one sanity scenario: steps, actions, checks, hooks and tags. Which numbers have an official source, what research on test size and oracles suggests, and what stays a team choice.',
+      'A citable reference for building a sanity pack: thirteen rules (SAN-1 to SAN-13) for one sanity scenario, with a template, a review checklist and a procedure. Each rule shows whether it rests on an official source, research or a team choice.',
     date: '2026-12-26',
-    readingMinutes: 13,
+    readingMinutes: 20,
     topic: 'Testing',
     tags: ['Sanity testing', 'Cucumber', 'Playwright', 'Test design', 'Research'],
   },
