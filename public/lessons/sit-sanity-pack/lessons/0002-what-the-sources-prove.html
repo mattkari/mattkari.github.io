@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 2: What your sources really prove</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 2 of 17 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../reference/brief-corrections.html">Brief corrections</a></nav>
+
+<h1>What your sources really prove</h1>
+<p class="lede">The fastest way to lose a room is a source that does not say what you claimed. Here you separate evidence from inference.</p>
+<p>The brief is careful in places. It says that no source gives a test count or a time limit, and it lists limits of the evidence. But four rows still lean on a source harder than the source allows.</p>
+<h2>Three labels</h2>
+<table>
+<tr><th>Label</th><th>Meaning</th><th>Example from the brief</th></tr>
+<tr><td>Source says</td><td>You can point at the sentence</td><td>Smoke tests can be run "before running any other test suite" (<a href="https://icst2022.vrain.upv.es/details/icst-2022-papers/6/Smoke-Testing-of-Cloud-Systems">Cannavacciuolo and Mariani</a>)</td></tr>
+<tr><td>We infer</td><td>A reasonable step from the source to your case</td><td>So our regression waits for the pack</td></tr>
+<tr><td>Team choice</td><td>No source. You agreed on it</td><td>10 to 15 tests, under 10 minutes</td></tr>
+</table>
+<p>All three are respectable. Trouble starts when one is presented as another.</p>
+
+<h2>Where the brief goes too far</h2>
+<p><strong>Memon and Xie [2].</strong> The brief concludes "keep the pack small". The study's smallest suites had 100 generated tests, not 15. The number of faults found grew with suite size, and the authors say it is "better to use large test suites" with a good, cheap oracle (<a href="https://www.cs.umd.edu/~atif/papers/MemonTSE2005.pdf">section 6.3</a>). The part you can use: a suite that looks at more can beat a much bigger one that looks at little.</p>
+<p><strong>Elbaum et al. [4].</strong> The brief uses it for "run the deployment checks first". The paper reorders large test suites at Google, using past failures (<a href="https://research.google/pubs/techniques-for-improving-regression-testing-in-continuous-integration-development-environments/">abstract</a>). Your stage order rests on dependency instead: if login is down, nothing after it can run.</p>
+<p><strong>McConnell [5].</strong> He does want a test that runs "from end to end" and is not "exhaustive". He also says it can grow to "30 minutes, an hour, or more" (<a href="https://web.archive.org/web/20231002233637/https://stevemcconnell.com/articles/daily-build-and-smoke-test/">archived copy</a>). Do not quote him next to a 10-minute limit.</p>
+<p><strong>CTFL 5.1.5 [16].</strong> Criteria C3, C4 and C7 cite its prioritisation strategies. That section is about "the order in which they are to be run", not about which tests to include (<a href="https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf">page 50</a>). Borrowing the idea for selection is fine. Call it an inference.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+<fieldset class="q"><p>1. "Our pack has at most 15 tests." Which label is honest?</p>
+<button data-why="No source gives a number, and the brief says so itself.">Source says</button>
+<button data-why="There is no source to infer it from.">We infer</button>
+<button data-right data-why="And it is easier to defend, because the team can change it.">Team choice</button>
+</fieldset>
+<fieldset class="q"><p>2. What does the Memon and Xie study support?</p>
+<button data-right data-why="2,000 tests with the weakest oracle did much worse than 100 with the next level up.">Weak checks cannot be fixed by adding tests</button>
+<button data-why="With the same checks, larger suites found more faults.">Small suites find more than large suites do</button>
+<button data-why="Its smallest suites had 100 tests.">Ten tests are enough for a smoke suite</button>
+</fieldset>
+<fieldset class="q"><p>3. Someone opens your source and it says less than you claimed. What is the best reply?</p>
+<button data-why="You cannot know that, and they have the page open.">The authors surely meant that too</button>
+<button data-right data-why="You keep your credibility, and the discussion moves to your reasoning.">It is an inference, as follows</button>
+<button data-why="That gives up the one thing the source was for.">It is standard practice in testing</button>
+</fieldset>
+
+<h2>Exercise</h2>
+<p>Rewrite the brief's row on study [2]: "Keep the pack small, and check business results as well as page loads." Say only what the study supports, and give the size limit its honest label.</p><div class="rulecheck" data-id="EVID-2"></div>
+<p>The checker looks at form only, and keeps a finished decision in this browser. Paste it into our chat and I will review the content.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<p><strong>Decision:</strong> Each sanity test checks a business result, and the size limit is ours. <strong>Why:</strong> in the study, adding tests did not make up for checks that looked at too little. <strong>Source:</strong> the Memon and Xie link. <strong>Objection:</strong> "Those were student programs with seeded faults." <strong>Answer:</strong> True, and the authors say results may differ for complex business logic. We use it as support, not as proof.</p>
+</details>
+
+<h2>The decision for your team</h2>
+<div class="rule" id="EVID-1">
+<p class="statement"><strong>EVID-1.</strong> Every claim in the sanity document is marked as a source, an inference or a team choice.</p>
+<dl>
+<dt>Why</dt><dd>A reader who finds one overstated source stops trusting the others.</dd>
+<dt>Source</dt><dd>Team choice. The corrections are listed in <a href="../reference/brief-corrections.html">Brief corrections</a></dd>
+<dt>They will say</dt><dd>"If it is only a team choice, why should we follow it?"</dd>
+<dt>You answer</dt><dd>Because we agreed on it, we know why, and we will review it every quarter.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://www.cs.umd.edu/~atif/papers/MemonTSE2005.pdf">Memon and Xie (2005)</a>. Read the abstract, then "Threats to Validity" (6.2.5) and "Effect of Test Suite Size" (6.3).</p>
+<p>Anything unclear, or different in your team? Ask me in the chat. I'm your teacher for this course, so bring real examples, without employer names.</p>
+
+<p>Next: <a href="0003-risk-scoring.html">Lesson 3: Scoring risk</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/decision-check.js"></script>
+</body></html>

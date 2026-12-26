@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/lessons/playwright-java-standards/index.html`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${SITE_URL}/lessons/promptfoo-llm-evals/index.html`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${SITE_URL}/lessons/python-for-java-testers/index.html`, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${SITE_URL}/lessons/sit-sanity-pack/index.html`, changeFrequency: 'monthly', priority: 0.6 },
     ...projects.map((project) => ({
       url: `${SITE_URL}/projects/${project.slug}`,
       changeFrequency: 'monthly' as const,

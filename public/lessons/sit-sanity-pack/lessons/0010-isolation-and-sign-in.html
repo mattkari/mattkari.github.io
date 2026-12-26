@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 10: Isolation, locators and saved sign-in</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 10 of 17 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../reference/brief-corrections.html">Brief corrections</a></nav>
+
+<h1>Isolation, locators and saved sign-in</h1>
+<p class="lede">You know these rules from your framework. Here you check whether the brief's version works in a pipeline with two jobs.</p>
+<p>Section 6 of the brief has eight rules. Three need no debate: a new <code>BrowserContext</code> per test, role, label or test ID locators, and <code>assertThat</code>. The fourth, "log in through the UI in S03, and reuse saved state elsewhere", has a hidden problem.</p>
+<h2>The rules with a clear source</h2>
+<table>
+<tr><th>Rule</th><th>What Playwright says</th></tr>
+<tr><td>New context per test</td><td>"It's recommended to create a new BrowserContext for each test to ensure they don't interfere with each other" (<a href="https://playwright.dev/java/docs/writing-tests">Writing tests</a>)</td></tr>
+<tr><td>No CSS or XPath</td><td>They are "not recommended as the DOM can often change" (<a href="https://playwright.dev/java/docs/locators">Locators</a>)</td></tr>
+<tr><td>Test IDs</td><td>"The most resilient way", but "not user facing" (<a href="https://playwright.dev/java/docs/locators">Locators</a>)</td></tr>
+<tr><td><code>assertThat</code></td><td>Retries until the condition is met, 5 seconds by default (<a href="https://playwright.dev/java/docs/test-assertions">Assertions</a>)</td></tr>
+</table>
+<p>If the application names its test IDs differently, change the attribute once instead of writing CSS. The practice project does this in <code>Browsers.java</code>.</p>
+
+<h2>S03 cannot hand its login to Stage 2</h2>
+<p>Stage 1 and Stage 2 are separate GitLab jobs, so separate machines and separate Java processes. To pass the state on, you would have to save it as a job artifact. The brief forbids that in spirit: the file "could be used to impersonate you or your test account" (<a href="https://playwright.dev/java/docs/auth">Authentication</a>). And its pipeline uploads all of <code>target/</code>, so a state file saved there would be published for days.</p>
+<p>It may not even work. The demo shop's token is valid for 5 minutes. By the time Stage 2 starts, it could be dead.</p>
+<p>So Stage 2 signs in once for itself and keeps the state in memory:</p>
+<pre class="good"><code>static synchronized String get() {
+  if (state == null) {
+    // open a temporary context, sign in through the login page ...
+    state = temporary.browserContext().storageState();   // a String, never a file
+  }
+  return state;
+}</code></pre>
+
+<h2>What the saved state leaves out</h2>
+<p>The brief warns about session storage. There is a second gap: IndexedDB "is not included in the snapshot by default". If the application keeps its tokens there, switch on <code>setIndexedDB</code> (<a href="https://playwright.dev/java/docs/auth">Authentication</a>). Ask where the token lives before you design this.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+<fieldset class="q"><p>1. Why can Stage 2 not reuse the state from S03?</p>
+<button data-right data-why="Memory is gone, and a file would have to travel as an artifact.">It runs in another job</button>
+<button data-why="Both stages use the same one.">It uses a different browser</button>
+<button data-why="Not in general. The process boundary is the problem.">It needs a different password</button>
+</fieldset>
+<fieldset class="q"><p>2. Where should the signed-in state live?</p>
+<button data-why="Then everyone with access to artifacts can use the session.">In the job artifacts folder</button>
+<button data-why="Playwright discourages private repositories too.">In a private Git repository</button>
+<button data-right data-why="Nothing to commit, upload or clean up.">In memory during the run</button>
+</fieldset>
+<fieldset class="q"><p>3. The application keeps its token in session storage. What happens?</p>
+<button data-why="It has no API to persist session storage.">Playwright saves it by default</button>
+<button data-right data-why="You need the workaround from the Authentication page, or a sign-in per test.">The saved state misses it</button>
+<button data-why="It starts, but as a visitor who is not signed in.">The browser refuses to start</button>
+</fieldset>
+
+<h2>Exercise</h2>
+<p>Find out how your sign-in state behaves (ask a developer, or look in the browser's developer tools): where is the token, and how long does it live? Then write the decision for Stage 2. Leave out all names and URLs.</p><div class="rulecheck" data-id="AUTH-2"></div>
+<p>The checker looks at form only, and keeps a finished decision in this browser. Paste it into our chat and I will review the content.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<p><strong>Decision:</strong> Stage 2 signs in once per run through the login page and keeps the state in memory. <strong>Why:</strong> a state file in the artifacts would let others use the test account. <strong>Source:</strong> the Authentication link. <strong>Objection:</strong> "That is a second login, so it is slower." <strong>Answer:</strong> One extra sign-in per run costs seconds. A leaked session costs far more.</p>
+</details>
+
+<h2>The decision for your team</h2>
+<div class="rule" id="AUTH-1">
+<p class="statement"><strong>AUTH-1.</strong> Each test gets its own BrowserContext. S03 signs in through the UI. Stage 2 signs in once per run and keeps the state in memory.</p>
+<dl>
+<dt>Why</dt><dd>Failures and session data stay inside one test, and no session ends up in the artifacts.</dd>
+<dt>Source</dt><dd><a href="https://playwright.dev/java/docs/browser-contexts">Isolation</a> and <a href="https://playwright.dev/java/docs/auth">Authentication</a>. Keeping it in memory: Team choice</dd>
+<dt>They will say</dt><dd>"S03 already logs in. Why do it twice?"</dd>
+<dt>You answer</dt><dd>S03 tests the login. Stage 2 only needs to be signed in, and it runs in another job.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://playwright.dev/java/docs/auth">Playwright Java: Authentication</a>. Read the red warning and "Session storage".</p>
+<p>Anything unclear, or different in your team? Ask me in the chat. I'm your teacher for this course, so bring real examples, without employer names.</p>
+
+<p>Next: <a href="0011-tags-hooks-and-traces.html">Lesson 11: Tags, hooks and traces</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/decision-check.js"></script>
+</body></html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 16: Presenting the decisions</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 16 of 17 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../reference/brief-corrections.html">Brief corrections</a></nav>
+
+<h1>Presenting the decisions</h1>
+<p class="lede">Section 11 has six open questions. If you present them as questions, you will leave with six questions.</p>
+<h2>Bring a proposal for each</h2>
+<p>People find it easier to correct a proposal than to fill an empty box. Bring a default, the reason, and the one person who can change it.</p>
+<table>
+<tr><th>Section 11 asks</th><th>A proposal you could bring</th><th>Who decides</th></tr>
+<tr><td>Which journeys are critical?</td><td>S01, S02, S03, S07 and S08 first, with the score sheet</td><td>Product owner</td></tr>
+<tr><td>Which integrations must be checked?</td><td>Those whose failure blocks a scored journey. One visible result each</td><td>Product owner and architect</td></tr>
+<tr><td>Who triages, and how quickly?</td><td>One named person per day. Classified within 30 minutes</td><td>Test lead</td></tr>
+<tr><td>Who approves an exception or a rollback?</td><td>One role and one deputy, not the person asking</td><td>Release manager</td></tr>
+<tr><td>Which accounts and roles are available?</td><td>One synthetic account per role, owned by the team, password in a <a href="https://docs.gitlab.com/ci/variables/">protected CI variable</a></td><td>Environment owner</td></tr>
+<tr><td>How long are traces kept?</td><td>7 days, developers only, and "keep latest" checked with the GitLab administrator</td><td>Security</td></tr>
+</table>
+<p>The 30 minutes, the 7 days and the roles are examples of mine. They are team choices, so say that.</p>
+
+<h2>Ten minutes, five steps</h2>
+<ol>
+<li><strong>The problem (1 min).</strong> The last bad deployment on SIT, and what it cost in hours. Use your own number, or leave it out.</li>
+<li><strong>The one question (1 min).</strong> "Is this build healthy enough to start testing?"</li>
+<li><strong>The demo (3 min).</strong> <code>sh ci/run-gate.sh</code>, then the same with <code>-Dfault=lost-save</code>. The application says "Thanks", the gate says no.</li>
+<li><strong>What is sourced and what is ours (1 min).</strong> Say it before anyone asks.</li>
+<li><strong>Six decisions (4 min).</strong> One proposal each. Write down the name and the date.</li>
+</ol>
+
+<h2>When you are challenged</h2>
+<p>Three moves cover most objections. <strong>Agree and locate</strong>: "True, and that is why it is not blocking in the trial." <strong>Label it</strong>: "That number is ours. What would you change it to?" <strong>Ask for the consequence</strong>: "If this fails, would you want people to go on testing?" When you do not know, say so and write it down.</p>
+<p>Before you present, fix the points in <a href="../reference/brief-corrections.html">Brief corrections</a>. Three are easy to find with a browser: the ISTQB definition, <code>strategy: depend</code> and <code>expire_in</code>.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+<fieldset class="q"><p>1. How do you present the question "who approves exceptions?"</p>
+<button data-why="Everyone will agree that someone should.">As an open question to everyone</button>
+<button data-right data-why="The group can accept it or correct it in a minute.">As a proposal with a name</button>
+<button data-why="The first red morning comes sooner than that.">As a detail for much later</button>
+</fieldset>
+<fieldset class="q"><p>2. "Why 10 minutes and not 20?" What is your best answer?</p>
+<button data-why="You have no source for that.">It is the industry limit</button>
+<button data-why="It does not.">The syllabus recommends ten minutes</button>
+<button data-right data-why="Then give your reason, and ask what they would change.">It is our choice, because</button>
+</fieldset>
+<fieldset class="q"><p>3. What makes the strongest demo?</p>
+<button data-right data-why="They see the value and the failure message in one go.">The gate stopping a bad build</button>
+<button data-why="Green output looks the same whether tests work or not.">The pack passing without any errors</button>
+<button data-why="Interesting to testers, not to the people who decide.">The feature files with all steps</button>
+</fieldset>
+<fieldset class="q"><p>4. From lesson 13: the gate is red. Who removes the bad build?</p>
+<button data-why="It stops the pipeline, not the deployment.">GitLab, when the job fails</button>
+<button data-right data-why="So that role must be one of your six decisions.">A person with that role</button>
+<button data-why="It would test the same build again.">The next sanity pack run</button>
+</fieldset>
+
+<h2>Exercise</h2>
+<p>Rehearse aloud, with a timer set to ten minutes. Use the table above and <a href="../reference/decisions.html">all decisions</a>, which also shows the ones you wrote. Then take three random questions from <a href="../reference/interview-questions.html">Interview questions</a> and answer each in under a minute.</p>
+<p>Want a harder round? Tell me in the chat: "Challenge me on section 11." I will play the sceptical release manager.</p>
+
+<h2>The decision for your team</h2>
+<div class="rule" id="PRESENT-1">
+<p class="statement"><strong>PRESENT-1.</strong> Every open question goes to the meeting as a proposal with a reason and one person who decides.</p>
+<dl>
+<dt>Why</dt><dd>A meeting can correct a proposal in minutes. An open question becomes the next meeting.</dd>
+<dt>Source</dt><dd>Team choice</dd>
+<dt>They will say</dt><dd>"You have already decided everything."</dd>
+<dt>You answer</dt><dd>Nothing is final. These are defaults, so that we can discuss the ones you disagree with.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://www.fca.org.uk/publications/multi-firm-reviews/implementing-technology-change">FCA: Implementing Technology Change</a>, "Key findings". If your managers care about regulation, this is the page they will know.</p>
+<p>Anything unclear, or different in your team? Ask me in the chat. I'm your teacher for this course, so bring real examples, without employer names.</p>
+
+<p>Next: <a href="0017-anatomy-of-a-sanity-scenario.html">Lesson 17: Anatomy of a sanity scenario</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+</body></html>

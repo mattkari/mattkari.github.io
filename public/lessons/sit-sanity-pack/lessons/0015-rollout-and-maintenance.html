@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 15: Rollout and maintenance</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 15 of 17 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../reference/brief-corrections.html">Brief corrections</a></nav>
+
+<h1>Rollout and maintenance</h1>
+<p class="lede">A gate that nobody maintains is switched off within a few months. Four numbers tell you early.</p>
+<h2>What two weeks can show</h2>
+<p>The brief runs five tests without blocking for two weeks, then turns on the gate. Two weeks is a <strong>team choice</strong>, so check what it can tell you. Suppose a test fails one time in ten for no reason:</p>
+<table>
+<tr><th>Runs in the trial</th><th>Chance that you never see it fail</th></tr>
+<tr><td>10 (one per working day)</td><td>35%</td></tr>
+<tr><td>14</td><td>23%</td></tr>
+<tr><td>29</td><td>5%</td></tr>
+</table>
+<p>Ten green runs are weak evidence. You do not have to wait for deployments, though: run the pack several times a day against the same build. A test that changes its result on the same build is flaky by definition. Google uses the same one: "both a passing and a failing result with the same code" (<a href="https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html">Google Testing Blog</a>).</p>
+
+<h2>Measures need a reaction</h2>
+<table>
+<tr><th>Measure</th><th>Example reaction</th></tr>
+<tr><td>Run time</td><td>Over 10 minutes: remove or merge a test</td></tr>
+<tr><td>Pass-on-retry rate</td><td>The same test twice in a week: quarantine</td></tr>
+<tr><td>Real problems caught</td><td>None in a quarter: check that the gate can still fail</td></tr>
+<tr><td>Deployment problems missed</td><td>Any: ask which test should have caught it, then rescore</td></tr>
+</table>
+<p>The four measures are from the brief. The reactions are my examples. Agree your own, because a number that changes nothing is decoration.</p>
+
+<h2>Can it still fail?</h2>
+<p>A quiet quarter can mean good deployments, or tests that cannot fail. Find out: break something on purpose. The practice project has <code>-Dfault</code> for this. In SIT, start the pack with a wrong expected version. It takes a minute and makes a convincing demo.</p>
+
+<h2>The quarterly review</h2>
+<p>Four questions: Is each test still a go/no-go test? Did a missed incident change a score? What is in quarantine, and since when? What leaves the pack? Without that last question, it only grows.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+<fieldset class="q"><p>1. Ten green trial runs in a row. What have you shown?</p>
+<button data-why="A test that fails one time in ten would pass unnoticed a third of the time.">The tests are not flaky</button>
+<button data-right data-why="More runs on the same build give better evidence quickly.">Frequent flakiness is less likely</button>
+<button data-why="Only a failure can show that.">The gate can detect failures</button>
+</fieldset>
+<fieldset class="q"><p>2. The pack caught nothing for three months. What comes first?</p>
+<button data-right data-why="Then you know whether the silence is good news.">Break something and watch it</button>
+<button data-why="Passing is what they do on a healthy build.">Remove the tests that passed</button>
+<button data-why="More tests do not prove that the current ones work.">Double the number of tests</button>
+</fieldset>
+<fieldset class="q"><p>3. A deployment problem reached the testers although the pack was green. What do you do?</p>
+<button data-why="The budget still applies.">Add every related test now</button>
+<button data-why="Retries hide failures. They do not find more.">Raise the number of retries</button>
+<button data-right data-why="It is new evidence for a likelihood score.">Find the gap and rescore</button>
+</fieldset>
+<fieldset class="q"><p>4. From lesson 12: which check catches an empty run?</p>
+<button data-right data-why="&lt;code&gt;ci/check-ran.sh&lt;/code&gt; fails the job when too few ran.">Counting the scenarios that ran</button>
+<button data-why="That shows flakiness.">Counting the retries that passed</button>
+<button data-why="A short run is a hint, but not a check.">Counting the minutes it took</button>
+</fieldset>
+
+<h2>Exercise</h2>
+<p>Choose one of the four measures and turn it into a rule with a number and a reaction. Do not use my examples.</p><div class="rulecheck" data-id="KEEP-2"></div>
+<p>The checker looks at form only, and keeps a finished decision in this browser. Paste it into our chat and I will review the content.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<p><strong>Decision:</strong> If a missed deployment problem reaches the testers, the test lead rescores that journey within five working days. <strong>Why:</strong> otherwise the same gap lets the next one through. <strong>Source:</strong> Team choice. <strong>Objection:</strong> "We already discuss incidents." <strong>Answer:</strong> Yes, and this adds one output to that meeting: a new score, or a note that nothing changes.</p>
+</details>
+
+<h2>The decision for your team</h2>
+<div class="rule" id="KEEP-1">
+<p class="statement"><strong>KEEP-1.</strong> The gate goes live after a trial in which every failure was explained. Each measure has a limit and a named reaction.</p>
+<dl>
+<dt>Why</dt><dd>Trust is lost in one bad week and takes months to rebuild.</dd>
+<dt>Source</dt><dd>Definition of flaky: <a href="https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html">Google Testing Blog</a>. The length of the trial, the limits and the quarterly review: Team choice</dd>
+<dt>They will say</dt><dd>"Two weeks without blocking is two weeks wasted."</dd>
+<dt>You answer</dt><dd>We learn which tests lie before they can block anyone. And we can shorten it by running more often.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html">Google Testing Blog: Flaky Tests at Google and How We Mitigate Them</a>. A short read, with the numbers to show a manager.</p>
+<p>Anything unclear, or different in your team? Ask me in the chat. I'm your teacher for this course, so bring real examples, without employer names.</p>
+
+<p>Next: <a href="0016-presenting-the-decisions.html">Lesson 16: Presenting the decisions</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/decision-check.js"></script>
+</body></html>

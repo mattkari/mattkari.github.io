@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 14: Pass rule, triage and exceptions</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 14 of 17 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../reference/brief-corrections.html">Brief corrections</a></nav>
+
+<h1>Pass rule, triage and exceptions</h1>
+<p class="lede">The gate is red at 9:10 and twelve people are waiting. What happens next must already be written down.</p>
+<h2>Why 100%</h2>
+<p>A 90% rule sounds reasonable until you ask which 10% may fail. Every test is in the pack because its failure should stop testing (C1). If a test may fail, it does not belong. The rule is a <strong>team choice</strong>. The idea of an entry criterion comes from <a href="https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf">CTFL 5.1.3</a>, whose own example is "all smoke tests have passed".</p>
+<p>"Active" is the important word. A quarantined test does not count, so the result must name it: <em>"Passed, 10 of 10. Search is not covered (quarantined, checked by hand)."</em></p>
+
+<h2>Triage: which of four?</h2>
+<table>
+<tr><th>Class</th><th>Typical sign</th><th>Next step</th></tr>
+<tr><td>Application</td><td>Wrong value, 5xx, saved data missing</td><td>Defect, then fix or roll back</td></tr>
+<tr><td>Environment</td><td>Stage 1 fails, or many tests fail at once</td><td>Environment owner. Rerun the full pack</td></tr>
+<tr><td>Data</td><td>The record or account is locked, used or sold out</td><td>Repair the data, then the test (C9)</td></tr>
+<tr><td>Test script</td><td>The trace shows the right result, the test expected something else</td><td>Fix or quarantine</td></tr>
+</table>
+<p>Read the trace before you press rerun. A rerun that passes tells you nothing about what went wrong.</p>
+<p>In the practice project, one wrong price fails S08 with <code>Expected: "$12.01"</code> and <code>Received: "$112.01"</code>. That is an application failure. The sold-out product gave "Test data: no listed product is in stock". Write failure messages that name the class, and triage takes seconds.</p>
+
+<h2>Exceptions</h2>
+<p>CTFL warns that without its entry criteria an activity is likely to be "more difficult, time-consuming, costly, and riskier". Sometimes you accept that. The brief asks for a name, a reason and an expiry date. The expiry date does the real work: without it, one exception becomes the new normal.</p>
+<p>The approver should not be the person who raised the pressure. And if the same test gets a second exception, ask the C1 question again.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+<fieldset class="q"><p>1. Eleven tests ran, ten passed. May regression start?</p>
+<button data-why="Ask which one failed, and why it was in the pack.">Yes, because most tests passed</button>
+<button data-right data-why="Otherwise the rule is 100% of active tests.">Only with an approved exception</button>
+<button data-why="The single retry has already happened.">Only after another test retry</button>
+</fieldset>
+<fieldset class="q"><p>2. S07 fails. The trace shows a saved case, but the test looked for old text. Which class?</p>
+<button data-right data-why="The application is right and the expectation is out of date.">A failure in the script</button>
+<button data-why="The case was saved correctly.">A failure in the application</button>
+<button data-why="Everything was available.">A failure in the environment</button>
+</fieldset>
+<fieldset class="q"><p>3. Which part of an exception matters most in a month?</p>
+<button data-why="Useful for learning, but it does not end the exception.">The reason it was approved</button>
+<button data-why="The approver&#x27;s name matters more.">The name of the tester</button>
+<button data-right data-why="It forces a new decision instead of a quiet habit.">The date when it expires</button>
+</fieldset>
+
+<h2>Exercise</h2>
+<p>It is 9:10. S08 failed: the price is 1p too high for the standard case. The release manager says: "It's only a penny. We need regression today." Write the decision you would defend.</p><div class="rulecheck" data-id="PASS-2"></div>
+<p>The checker looks at form only, and keeps a finished decision in this browser. Paste it into our chat and I will review the content.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<p><strong>Decision:</strong> The gate stays red until the pricing owner has explained the difference today, or an approver signs an exception that ends tomorrow. <strong>Why:</strong> a wrong result for a fixed input means the calculation changed, and all other prices may be wrong too. <strong>Source:</strong> Team choice. <strong>Objection:</strong> "It is only a penny." <strong>Answer:</strong> For this input. We do not know the difference for the others.</p>
+</details>
+
+<h2>The decision for your team</h2>
+<div class="rule" id="PASS-1">
+<p class="statement"><strong>PASS-1.</strong> 100% of active tests must pass. Anything else needs a named approver, a reason and an expiry date.</p>
+<dl>
+<dt>Why</dt><dd>A percentage lets the most important failure hide among the passes.</dd>
+<dt>Source</dt><dd>Entry criteria: <a href="https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf">CTFL 5.1.3</a>. The 100% rule and the exception record: Team choice</dd>
+<dt>They will say</dt><dd>"One flaky test will hold everyone up."</dd>
+<dt>You answer</dt><dd>It gets one retry, then triage, then quarantine. That takes minutes if the owner is named.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf">ISTQB CTFL v4.0.1</a>, section 5.1.3, "Entry Criteria and Exit Criteria" (page 49).</p>
+<p>Anything unclear, or different in your team? Ask me in the chat. I'm your teacher for this course, so bring real examples, without employer names.</p>
+
+<p>Next: <a href="0015-rollout-and-maintenance.html">Lesson 15: Rollout and maintenance</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/decision-check.js"></script>
+</body></html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 5: Choosing and trimming the list</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 5 of 17 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../reference/brief-corrections.html">Brief corrections</a></nav>
+
+<h1>Choosing and trimming the list</h1>
+<p class="lede">Everyone wants their test added. Nobody asks for one to be removed. The limit has to do that work.</p>
+<p>The brief proposes 10 to 15 tests in under 10 minutes. No source sets those numbers. They are a <strong>team choice</strong>, and a budget is a fair reason: 15 tests in 10 minutes leaves 40 seconds each if they run one after another, including sign-in.</p>
+<h2>Trim by what is new</h2>
+<p>ISTQB describes "additional coverage" ordering: each next test is the one that adds the most coverage not yet reached (<a href="https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf">CTFL 5.1.5</a>). As an inference, use the same idea to choose. Walk down the list and ask: <em>what would we miss without this one?</em></p>
+<table>
+<tr><th>Test</th><th>Already covered by</th><th>What only this test shows</th></tr>
+<tr><td>S02 Application loads</td><td>S03 also opens the application</td><td>Server errors and console errors behind a page that looks fine</td></tr>
+<tr><td>S05 Main navigation</td><td>S06 to S09 visit several pages</td><td>Only the pages no journey touches</td></tr>
+<tr><td>S06 Open a record</td><td>S07 reads its own case back</td><td>Search itself</td></tr>
+<tr><td>S11 Logout</td><td>Nothing</td><td>That a session ends. But does its failure stop testing?</td></tr>
+</table>
+<p>S05 and S11 are the first to question: S05 on C4, S11 on C1. That is a proposal to discuss, not a verdict. In some systems a session that will not end is a security stop.</p>
+
+<h2>Why these five first</h2>
+<p>S01, S02 and S03 tell you whether any other result can be trusted. S07 and S08 write to the database and use the pricing service. Five tests cover the whole path from deployment to business result.</p>
+
+<h2>Data you do not own</h2>
+<p>While I built the practice project, S08 passed, then failed a few minutes later. The demo shop's stock is shared with everyone, and the product had sold out. The application was fine. The test broke C9, because it hoped for data instead of finding it. S08 now takes the first product in stock from a small table with fixed prices.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+<fieldset class="q"><p>1. Where does "10 to 15 tests" come from?</p>
+<button data-right data-why="So the team can defend it, and change it.">From our team</button>
+<button data-why="The FCA review gives no number.">From the FCA</button>
+<button data-why="The syllabuses give no number either.">From the ISTQB</button>
+</fieldset>
+<fieldset class="q"><p>2. The pack is full and a strong candidate arrives. What happens?</p>
+<button data-why="Then there is no limit.">The limit is raised by one</button>
+<button data-why="A higher risk should not wait behind a lower one.">The candidate waits for next quarter</button>
+<button data-right data-why="It moves to regression, so its coverage is not lost.">The weakest current test moves out</button>
+</fieldset>
+<fieldset class="q"><p>3. What does S02 add if S03 already opens the application?</p>
+<button data-why="Performance is out of scope for the pack.">Proof that the page is fast</button>
+<button data-right data-why="It listens for 5xx responses and unexpected console errors.">Errors hidden behind a normal page</button>
+<button data-why="That is closer to S05.">Proof that all the links work</button>
+</fieldset>
+
+<h2>Exercise</h2>
+<p>Your pack holds 15 tests. The product owner asks for "export to PDF", because a customer complained last week. Decide, and write it so that the product owner accepts it.</p><div class="rulecheck" data-id="LIST-2"></div>
+<p>The checker looks at form only, and keeps a finished decision in this browser. Paste it into our chat and I will review the content.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<p><strong>Decision:</strong> The PDF export goes into regression this week, and is scored for the pack with the evidence from the complaint. <strong>Why:</strong> a broken export does not stop SIT testing, so it fails C1 today. <strong>Source:</strong> Team choice. <strong>Objection:</strong> "A real customer was affected." <strong>Answer:</strong> That is why it is tested on every build. The pack answers a smaller question: can testing start?</p>
+</details>
+
+<h2>The decision for your team</h2>
+<div class="rule" id="LIST-1">
+<p class="statement"><strong>LIST-1.</strong> The pack has at most 15 tests and 10 minutes. When it is full, a new test replaces one.</p>
+<dl>
+<dt>Why</dt><dd>Without a fixed budget the pack turns into a second regression suite.</dd>
+<dt>Source</dt><dd>Team choice. The brief is right that no source sets a number</dd>
+<dt>They will say</dt><dd>"Why not 20?"</dd>
+<dt>You answer</dt><dd>Tell me which decision the extra five would change. If they would, we raise the limit for that reason.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf">ISTQB CTFL v4.0.1</a>, section 5.1.5, "Test Case Prioritization" (page 50). It is half a page.</p>
+<p>Anything unclear, or different in your team? Ask me in the chat. I'm your teacher for this course, so bring real examples, without employer names.</p>
+
+<p>Next: <a href="0006-finding-the-pack-in-an-existing-suite.html">Lesson 6: Finding the sanity pack in an existing suite</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/decision-check.js"></script>
+</body></html>

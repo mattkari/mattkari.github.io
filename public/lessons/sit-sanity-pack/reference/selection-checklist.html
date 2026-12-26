@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reference: Selection checklist</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · <a href="cheat-sheet.html">Cheat sheet</a> · <a href="decisions.html">All decisions</a> · <a href="glossary.html">Glossary</a> · <a href="brief-corrections.html">Brief corrections</a> · <a href="interview-questions.html">Interview questions</a></nav>
+<h1>Selection checklist</h1>
+<p class="lede">Find the sanity pack in an existing suite. From <a href="../lessons/0006-finding-the-pack-in-an-existing-suite.html">lesson 6</a>, for your own framework.</p>
+<h3>Before you start</h3>
+<ul class="todo">
+<li>Keep the inventory in your team's own repository. It names real features, so it does not belong in this course or in a public tool.</li>
+<li>Agree the scales, the threshold and the limits with the team. They are team choices.</li>
+</ul>
+<h3>Collect</h3>
+<ul class="todo">
+<li>List all scenarios with a dry-run. Fix or note undefined steps.</li>
+<li>Delete the dry-run report. Never import it into Xray.</li>
+<li>Add run time and the last 30 results per test from the CI reports.</li>
+<li>Add passes on a retry. If nobody counts them, start now.</li>
+<li>For each failure, write the cause: defect, environment, data, script or unknown.</li>
+</ul>
+<h3>Decide</h3>
+<ul class="todo">
+<li>List the critical journeys with the product owner, before you look at the tests.</li>
+<li>Map every scenario to one journey. A scenario that fits nowhere is a question for the team.</li>
+<li>Score each journey with its evidence. Discuss every impact 5.</li>
+<li>Drop low risk, unexplained failures and slow tests with a script.</li>
+<li>Open the step code of the rest. Drop weak checks, variations and tests that need another test.</li>
+<li>Keep one test per journey: the one with the strongest check, not the fastest one.</li>
+<li>Add up count and time. Over the limit: remove the lowest score.</li>
+</ul>
+<h3>Close the gaps</h3>
+<ul class="todo">
+<li>Is there a test for the deployed build version? If not, build S01.</li>
+<li>List each critical journey without a trusted test, with an owner and a date.</li>
+<li>Write one selection record per decision, also for the important "no".</li>
+<li>Get the approver's name. Put the review date in the calendar.</li>
+<li>Tag the chosen scenarios, run them as a trial, and check that the expected number ran.</li>
+</ul>
+<h2>Commands</h2>
+<p>The script is in <code>practice/inventory/</code>. It needs Python 3.9 or newer and no packages.</p>
+<pre><code>mvn test -Dcucumber.execution.dry-run=true "-Dcucumber.filter.tags=not @none" \
+    -Dcucumber.plugin=json:target/inventory.json
+python3 inventory/list_scenarios.py target/inventory.json &gt; my-inventory.csv</code></pre>
+<h2>Columns of the selection record</h2>
+<p>Test key, requirement, journey, likelihood, impact, score, decision, reason, history of 30 runs, run time, stage, approver, decided on, review on.</p>
+</main>
+</body></html>

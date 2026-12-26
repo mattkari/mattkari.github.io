@@ -9,6 +9,15 @@ import { SITE_URL } from '@/lib/site';
 // reference pages are copied here; learning records stay private.
 const courses = [
   {
+    href: '/lessons/sit-sanity-pack/index.html',
+    practice: 'https://github.com/mattkari/test-automation-courses/tree/main/sit-sanity-pack/practice',
+    title: 'Designing a SIT sanity pack',
+    summary:
+      'Seventeen short lessons on choosing and building the check that runs after every test-environment deployment. Risk scoring, selection criteria, finding the pack in an existing suite, business assertions, flaky tests, Cucumber tags and hooks, Playwright traces, and a two-stage gate in GitLab CI. Each claim is checked against its source.',
+    stack: ['Playwright for Java', 'Cucumber 7 on JUnit 5', 'PicoContainer', 'Maven', 'GitLab CI'],
+    lessons: 17,
+  },
+  {
     href: '/lessons/python-for-java-testers/index.html',
     practice: 'https://github.com/mattkari/test-automation-courses/tree/main/python-for-java-testers/practice',
     title: 'Python for Java testers',
