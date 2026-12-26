@@ -17,6 +17,16 @@ export type Article = {
 
 export const articles: Article[] = [
   {
+    slug: 'anatomy-of-a-sanity-scenario',
+    title: 'The Anatomy of a Sanity Scenario: What the Sources Settle and What Remains a Team Choice',
+    summary:
+      'What belongs inside one sanity scenario: steps, actions, checks, hooks and tags. Which numbers have an official source, what research on test size and oracles suggests, and what stays a team choice.',
+    date: '2026-12-26',
+    readingMinutes: 13,
+    topic: 'Testing',
+    tags: ['Sanity testing', 'Cucumber', 'Playwright', 'Test design', 'Research'],
+  },
+  {
     slug: 'uzbek-j-letter',
     title: 'One Letter, Two Sounds: Does Uzbek Need a Second J?',
     summary:
