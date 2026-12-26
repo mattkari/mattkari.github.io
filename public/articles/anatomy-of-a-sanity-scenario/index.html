@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Anatomy of a Sanity Scenario: What the Sources Settle and What Remains a Team Choice</title>
+<meta name="description" content="What belongs inside one sanity scenario: steps, actions, checks, hooks and tags. Which numbers have an official source, what research on test size and oracles suggests, and what stays a team choice.">
+<meta name="author" content="Matt Karimov">
+<link rel="canonical" href="https://mattkari.github.io/articles/anatomy-of-a-sanity-scenario/">
+<meta property="og:title" content="The Anatomy of a Sanity Scenario: What the Sources Settle and What Remains a Team Choice">
+<meta property="og:description" content="What belongs inside one sanity scenario: steps, actions, checks, hooks and tags. Which numbers have an official source, what research on test size and oracles suggests, and what stays a team choice.">
+<meta property="og:url" content="https://mattkari.github.io/articles/anatomy-of-a-sanity-scenario/">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://mattkari.github.io/og/anatomy-of-a-sanity-scenario.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Anatomy of a Sanity Scenario: What the Sources Settle and What Remains a Team Choice">
+<meta name="twitter:description" content="What belongs inside one sanity scenario: steps, actions, checks, hooks and tags. Which numbers have an official source, what research on test size and oracles suggests, and what stays a team choice.">
+<meta name="twitter:image" content="https://mattkari.github.io/og/anatomy-of-a-sanity-scenario.png">
+<meta property="article:published_time" content="2026-12-26">
+<link rel="alternate" type="application/rss+xml" title="Matt Karimov: Writing" href="https://mattkari.github.io/feed.xml">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BlogPosting",
+ "headline": "The Anatomy of a Sanity Scenario: What the Sources Settle and What Remains a Team Choice",
+ "description": "What belongs inside one sanity scenario: steps, actions, checks, hooks and tags. Which numbers have an official source, what research on test size and oracles suggests, and what stays a team choice.",
+ "datePublished": "2026-12-26",
+ "inLanguage": "en-GB",
+ "url": "https://mattkari.github.io/articles/anatomy-of-a-sanity-scenario/",
+ "mainEntityOfPage": "https://mattkari.github.io/articles/anatomy-of-a-sanity-scenario/",
+ "image": "https://mattkari.github.io/og/anatomy-of-a-sanity-scenario.png",
+ "author": {
+  "@type": "Person",
+  "name": "Matt Karimov",
+  "url": "https://mattkari.github.io"
+ }
+}
+</script>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbf8f3">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#020617">
+<script data-theme-init>
+// Runs in <head>, before the page paints, on every page of the site: the app
+// (inlined by src/app/layout.tsx) and the standalone articles (inlined by
+// scripts/apply-article-chrome.py). Plain ES5, no build step.
+//
+// It decides the theme once, so the page never flashes the wrong colours:
+// a choice made with the toggle wins; otherwise the system setting decides.
+(function () {
+  var KEY = 'theme';
+  var root = document.documentElement;
+  var system = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function chosen() {
+    try {
+      var value = localStorage.getItem(KEY);
+      return value === 'light' || value === 'dark' ? value : null;
+    } catch (error) {
+      return null; // storage blocked: follow the system setting
+    }
+  }
+
+  function apply() {
+    root.setAttribute('data-theme', chosen() || (system.matches ? 'dark' : 'light'));
+  }
+
+  apply();
+
+  // Follow the system if it changes, unless the reader has chosen for themselves.
+  system.addEventListener('change', function () {
+    if (!chosen()) apply();
+  });
+
+  // One listener serves every toggle on the page, however it was rendered.
+  document.addEventListener('click', function (event) {
+    var toggle = event.target.closest && event.target.closest('[data-theme-toggle]');
+    if (!toggle) return;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    try {
+      localStorage.setItem(KEY, next);
+    } catch (error) {
+      /* the choice still applies to this page */
+    }
+    root.setAttribute('data-theme', next);
+  });
+})();
+</script>
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/articles/_article.css">
+<script src="/articles/_article.js" defer></script>
+</head>
+<body id="top">
+<header class="site-header">
+<div class="inner">
+<a class="mark" href="/" aria-label="Home">MK</a>
+<a class="name" href="/">Matt Karimov</a>
+<a class="nav" href="/writing">All writing</a>
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme" title="Switch between light and dark theme">
+<svg class="to-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+<svg class="to-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+</button>
+</div>
+</header>
+<article>
+<h1>The Anatomy of a Sanity Scenario: What the Sources Settle and What Remains a Team Choice</h1>
+<p class="meta">Dusmamat (Matt) Karimov · 26 December 2026 · 13 min read</p>
+<nav class="toc" aria-label="On this page">
+<details open>
+<summary>On this page</summary>
+<ol>
+<li><a href="#introduction">Introduction</a></li>
+<li><a href="#1-what-a-sanity-scenario-is-for">1. What a sanity scenario is for</a></li>
+<li><a href="#2-how-many-steps">2. How many steps</a></li>
+<li><a href="#3-why-the-step-count-is-not-enough">3. Why the step count is not enough</a></li>
+<li><a href="#4-how-many-checks">4. How many checks</a></li>
+<li><a href="#5-what-a-sanity-scenario-must-contain">5. What a sanity scenario must contain</a></li>
+<li><a href="#6-what-stays-outside-the-scenario">6. What stays outside the scenario</a></li>
+<li><a href="#7-where-the-scenario-lives-tags-not-copies">7. Where the scenario lives: tags, not copies</a></li>
+<li><a href="#8-proving-that-the-scenario-ran">8. Proving that the scenario ran</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#summary-and-conclusion">Summary and conclusion</a></li>
+<li><a href="#references">References</a></li>
+</ol>
+</details>
+</nav>
+<h2 id="introduction">Introduction</h2>
+<p>A sanity pack is usually discussed as a list: which journeys belong in it, how many tests it may hold and how long it may run. Far less attention is given to the single scenario inside the pack, although it is the scenario that a test lead reads, that a pipeline runs and that eventually turns red at eight in the morning. This article will explore that smaller unit. To this end, it asks four questions: how many steps a sanity scenario should have, how many actions and checks it should contain, what must be written inside it and what should be kept outside it, and how a team can prove that the scenario actually ran.</p>
+<p>The material comes from a short course on designing a sanity pack for system integration testing (SIT), which was built with Claude Code and reviewed by its author, and from the course's practice project, a two-stage gate written in Playwright for Java, Cucumber 7 on JUnit 5, PicoContainer and Maven <sup><a href="#src-41">[41]</a></sup><sup><a href="#src-42">[42]</a></sup>. Every source that was used to prepare the course is listed at the end, and the claims that rest on each source were checked against the source itself rather than against a summary of it.</p>
+<p>It should be noted at the outset that this article does not argue that there is a correct number of steps or checks for a sanity scenario. Rather, it claims that only one of these numbers has an official recommendation behind it, that research on test size and test oracles gives good reasons for the rest, and that the remaining values are team choices which ought to be written down as such. The overall structure is organised as follows: the first section defines what a sanity scenario is for; the second and third sections deal with steps, size and run time; the fourth deals with checks; the fifth and sixth describe what belongs inside and outside the scenario; the seventh and eighth deal with where the scenario lives and how its run is verified; and the article closes with its limits and a summary and conclusion.</p>
+<h2 id="1-what-a-sanity-scenario-is-for">1. What a sanity scenario is for</h2>
+<p>The most useful definition for a team in a regulated firm comes from the Financial Conduct Authority. In the glossary of its review of technology change, sanity testing is "a quick, broad and shallow functional test used to determine whether it is possible to proceed with further testing" <sup><a href="#src-1">[1]</a></sup>. The ISTQB glossary, in its current version, defines smoke testing in similar terms, as "a test type to gain sufficient confidence that a test object is ready for planned testing" <sup><a href="#src-2">[2]</a></sup>. Interestingly, the live glossary lists no synonyms for this entry, so the common claim that "sanity" and "smoke" are official synonyms appears to rest on an older version of the glossary; practitioner articles still repeat it <sup><a href="#src-3">[3]</a></sup>. The Foundation syllabus, for its part, gives passed smoke tests as an example of an entry criterion <sup><a href="#src-4">[4]</a></sup>.</p>
+<p>From the above, it can be assumed that a sanity scenario answers one question only: is it worth starting the planned testing on this build? In other words, it is a gate, and a gate must be both quick and trustworthy. This purpose is supported by Cannavacciuolo and Mariani, who argue that smoke tests should run before the other suites so that the team avoids investigating spurious failures caused by a system that was never operational <sup><a href="#src-5">[5]</a></sup>. Similarly, McConnell describes the daily smoke test as one that exercises the system "end to end" without being exhaustive; however, he also accepts that such a test can grow to "30 minutes, an hour, or more", so his column cannot be used to justify a strict time limit <sup><a href="#src-6">[6]</a></sup>.</p>
+<h2 id="2-how-many-steps">2. How many steps</h2>
+<p>Only one number in this article has an official recommendation. According to the Gherkin reference, "you can have as many steps as you like, but we recommend 3-5 steps per example", because too many steps cause the example "to lose its expressive power as a specification and documentation" <sup><a href="#src-7">[7]</a></sup>. That is to say, the advice concerns readability; it is not a finding about defect detection.</p>
+<p>It is therefore reasonable to ask what teams actually write. A frozen public corpus of 1,113,616 Gherkin step occurrences, taken from 23,667 files in 347 GitHub repositories, gives a picture of common practice <sup><a href="#src-8">[8]</a></sup>. The course counted typical scenario and file sizes in that corpus while it was being prepared; however, the counting script was not kept, so those medians could not be measured again for this article and are not repeated here. In any case, a corpus of public repositories shows what is common, not what is good, and none of its files is a sanity pack.</p>
+<p>Fewer than three steps can be perfectly sound. The first deployment check in the practice project, which compares the deployed version with the expected one, has a single step, because there is nothing to do except read the version. The more frequent problem is the opposite one: a scenario of twelve steps that types, clicks and waits its way through a journey. The Cucumber guide on writing better Gherkin addresses this directly. Its example replaces several steps of visiting a page, typing a user name and a password and pressing a button with one declarative step, <code>When "Bob" logs in</code>, because a scenario should describe "what, not how" <sup><a href="#src-9">[9]</a></sup>. The clicks move into the step definition, where they belong. On the other hand, joining two actions with "and" inside one step only hides the length, and Cucumber lists such conjunction steps as an anti-pattern <sup><a href="#src-10">[10]</a></sup>.</p>
+<h2 id="3-why-the-step-count-is-not-enough">3. Why the step count is not enough</h2>
+<p>A single step can hide forty clicks, so a limit on steps alone is easy to satisfy and easy to defeat. The research on flaky tests looks at the size and duration of a test rather than at the length of its specification, and its findings point in one direction. According to the Google Testing Blog, over one week 0.5% of small tests, 1.6% of medium tests and 14% of large tests were flaky <sup><a href="#src-11">[11]</a></sup>. Across its whole corpus, Google reported a continual rate of about 1.5% of test runs with a flaky result <sup><a href="#src-12">[12]</a></sup>. In a study of SAP HANA, Berndt, Bach and Baltes found that average test execution time had the strongest positive correlation with the flakiness rate, with r = 0.79 <sup><a href="#src-13">[13]</a></sup>.</p>
+<p>It should be noted that these are correlations, and that none of the studies used Cucumber. Nevertheless, taken together they support a simple inference: a sanity scenario should be limited in run time as well as in steps. The practice project follows this inference with a budget of about 40 seconds per test, which is a team choice derived from a ten-minute pack of about fifteen tests, not a figure from any source.</p>
+<p>The same studies also explain what makes a long scenario flaky. Romano and colleagues analysed 235 flaky UI tests and attributed about 45% of them to asynchronous waits and 19% to test script logic <sup><a href="#src-14">[14]</a></sup>. To be more precise, 83 of those tests came from mobile projects, and some of the fixes in the study were longer delays, so the paper describes the problem better than it prescribes the cure. The cure for a Playwright suite comes from Playwright itself: its documentation discourages fixed waits such as <code>waitForTimeout</code> in production tests <sup><a href="#src-15">[15]</a></sup> and recommends web-first assertions that wait until the expected condition holds <sup><a href="#src-16">[16]</a></sup><sup><a href="#src-17">[17]</a></sup>. In addition, it recommends locating elements by role, label or test identifier rather than by CSS or XPath, which are easily broken by changes to the page <sup><a href="#src-30">[30]</a></sup>. For a scenario that still fails at random, Fowler's advice is to quarantine it, because quarantine reduces the damage to other tests, while accepting that it must still be fixed soon <sup><a href="#src-18">[18]</a></sup>; a retry, if one is allowed, can at least be counted, since Maven Surefire reports a test that passed only on a rerun as a flake <sup><a href="#src-19">[19]</a></sup>.</p>
+<h2 id="4-how-many-checks">4. How many checks</h2>
+<p>A common rule of thumb says "one assertion per test". The research on smoke tests does not support it in that form. Memon and Xie studied GUI smoke tests on several applications and concluded that "having comprehensive test oracles may make up for not having long smoke test cases" <sup><a href="#src-20">[20]</a></sup>. In a different setting, Zhang and Mesbah analysed 24,000 assertions in five real-world Java projects and found that the number of assertions in a suite "strongly correlates with its effectiveness" <sup><a href="#src-21">[21]</a></sup>. Both findings suggest that a short scenario with a strong check is better than a long scenario with a weak one.</p>
+<p>However, more checks carry a cost of their own. Uddin and colleagues found that 19.1% of the failed tests they studied had terminated early because an assertion failed, which harms both coverage and fault localisation <sup><a href="#src-22">[22]</a></sup>. In other words, the checks that follow a failed check never run, and they report nothing. It can therefore be assumed that the best rule is one outcome per scenario, with as many checks as that outcome needs, and with the most important check placed first.</p>
+<p>The word "oracle" deserves a gloss here. The ISTQB glossary defines a test oracle as "a source to determine an expected result" <sup><a href="#src-23">[23]</a></sup>, and the advanced test automation syllabus treats the limits of automated oracles as one of the main constraints on what automation can prove <sup><a href="#src-24">[24]</a></sup>. For a sanity scenario this has a practical meaning: a check that a price field is visible is a weak oracle, because it passes with any price; a check that three items give a fixed, expected total is a strong one. It should also be noted that the strong oracle in Memon and Xie compared a whole window state rather than a business result <sup><a href="#src-20">[20]</a></sup>, so the step from their finding to "assert a business value" is an inference, although a reasonable one.</p>
+<h2 id="5-what-a-sanity-scenario-must-contain">5. What a sanity scenario must contain</h2>
+<p>Taken together, the sources above suggest six parts. First, a title that names the result, such as "A sent message keeps its values", rather than the activity, such as "Test messaging". Second, tags on the scenario that identify the pack, the stage and the test identifier. Third, a known start (<code>Given</code>): the right user and data that the scenario creates or finds for itself, so that it can run alone or in parallel; Playwright supports this with a new, isolated browser context for each test <sup><a href="#src-25">[25]</a></sup>. Fourth, one business action (<code>When</code>) on the main path, without variations. Fifth, a business result (<code>Then</code>) with a fixed expected value. Sixth, if the action saves something, proof that it lasts: the value is read back after a reload, because a "thank you" message proves only that the page was drawn.</p>
+<p>The following scenario from the practice project, which tests a public demo shop <sup><a href="#src-42">[42]</a></sup>, shows these parts in five steps:</p>
+<pre><code class="language-gherkin">@sanity @sanity-stage2 @S08 @signed-in
+Scenario: Calculate a price
+  Given one of these products is in stock:
+    | product            | unit price | total for 3 |
+    | Pliers             | $12.01     | $36.03      |
+    | Claw Hammer        | $11.48     | $34.44      |
+    | Combination Pliers | $14.15     | $42.45      |
+  When I put 3 of that product in the cart
+  Then the unit price and the cart total match the table
+</code></pre>
+<p>Interestingly, these six parts agree with the quality principles that Binamungu, Embury and Konstantinou collected for BDD suites, among them "each scenario should test one thing" and clear scenario titles; their survey of 56 practitioners gives these principles a measure of practical support <sup><a href="#src-26">[26]</a></sup>. The example also shows how a sign-in can stay outside the scenario. Playwright can save an authenticated state and reuse it, so only the dedicated sign-in test needs to log in through the user interface <sup><a href="#src-27">[27]</a></sup>. However, that saved state can hold session cookies, so it must never be committed, and it does not include session storage or, by default, IndexedDB <sup><a href="#src-27">[27]</a></sup>.</p>
+<h2 id="6-what-stays-outside-the-scenario">6. What stays outside the scenario</h2>
+<p>Equally important is what a sanity scenario should not contain: screenshots, traces, waits and clean-up. These belong in hooks and step code, where they are written once for the whole pack. Cucumber runs <code>@Before</code> hooks from the lowest order value to the highest and <code>@After</code> hooks from the highest to the lowest <sup><a href="#src-28">[28]</a></sup><sup><a href="#src-29">[29]</a></sup>, and PicoContainer creates the shared objects, such as the browser context, afresh for each scenario <sup><a href="#src-31">[31]</a></sup>. Playwright's trace should start before the first page opens, so that the trace viewer can replay the whole test <sup><a href="#src-32">[32]</a></sup>; the tracing API adds that source code appears in the trace only when the source directory is configured <sup><a href="#src-33">[33]</a></sup>. In the course's practice project, an evidence hook that ran after the hook which closed the context failed with a closed-target error and saved no trace. That is to say, hook order is not a matter of taste; a wrong order silently removes the evidence that the gate exists to produce.</p>
+<h2 id="7-where-the-scenario-lives-tags-not-copies">7. Where the scenario lives: tags, not copies</h2>
+<p>A sanity pack can be built either by copying scenarios into a separate folder or by tagging existing scenarios. The Gherkin reference describes tags as a way of grouping and filtering scenarios across the folder structure <sup><a href="#src-7">[7]</a></sup>, and the Cucumber reference describes how tag expressions select them at run time <sup><a href="#src-34">[34]</a></sup>. Binamungu, Embury and Konstantinou's survey of 75 BDD practitioners found duplication among the main maintenance problems of BDD suites <sup><a href="#src-35">[35]</a></sup>; however, that survey reports opinions rather than measurements, and no study was found that compares tags with folders directly. Tags have one further advantage in a team that uses Xray, because Xray maps Jira labels and issue keys to scenario tags <sup><a href="#src-36">[36]</a></sup>. Where the list of the pack must be protected from casual change, GitLab can require an owner's approval for changes to chosen paths, although this feature needs a paid tier <sup><a href="#src-37">[37]</a></sup>.</p>
+<p>One caution follows from the Gherkin reference: a tag on a <code>Feature</code> applies to every scenario in it. In the practice project, <code>@sanity</code> placed on a feature with three scenarios selected all three. It can therefore be assumed that sanity tags belong on scenarios, and that one sanity scenario per feature file, rarely two, is the safer default. This last figure, once again, is a team choice derived from "broad and shallow", not a published number.</p>
+<h2 id="8-proving-that-the-scenario-ran">8. Proving that the scenario ran</h2>
+<p>The final part of the anatomy is easy to forget, because it lies outside the scenario. A mistyped tag selects nothing, and Maven reports success. When the practice pack was run for this article with the tag <code>@sanity-stag1</code> instead of <code>@sanity-stage1</code>, Maven reported six tests run, six skipped and a successful build. The project's own check, which counts the scenarios that actually ran, reported that 0 of 3 expected scenarios had run and failed the gate. In other words, a green job is not evidence that a sanity scenario passed; only a count of executed scenarios is. Cucumber's dry-run option, documented in the JUnit Platform engine README, offers a cheap way to list the scenarios a tag expression selects without opening a browser <sup><a href="#src-38">[38]</a></sup>.</p>
+<p>The same logic applies to the pipeline. According to the advanced test automation syllabus, tests run in a separate pipeline after deployment do not act as a quality gate by themselves <sup><a href="#src-24">[24]</a></sup>, and the ISTQB glossary defines a quality gate as "a milestone at which a decision about proceeding to the next phase is taken based on predefined quality criteria" <sup><a href="#src-39">[39]</a></sup>. In GitLab, a trigger job only waits for the downstream pipeline when it is told to do so; the older <code>strategy: depend</code> still works, but GitLab now recommends <code>strategy: mirror</code> <sup><a href="#src-40">[40]</a></sup>. These settings make the gate explicit; however, they do not roll back a bad build, so the team still has to name the person who does.</p>
+<h2 id="limits">Limits</h2>
+<p>Several limits should be stated plainly. First, the ISO/IEC/IEEE 29119 standards and ISO/IEC 25010 were cited by title only in the course brief; their texts are paid for and were not read. Second, the claim that no standard prescribes the size of a sanity pack rests on the sources listed here; it is weaker than proof that no such standard exists. Third, the research on flakiness and assertions comes from unit tests, mobile projects and large industrial suites, not from Cucumber sanity packs. Fourth, the practice project tests a public demo shop, and its GitLab files were checked against GitLab's schema but not run on a GitLab server. Finally, the course and this article were drafted with an AI assistant and reviewed by their author; the measured results in sections 6 to 8 come from runs of the practice project on a Raspberry Pi with Playwright 1.66.1.</p>
+<h2 id="summary-and-conclusion">Summary and conclusion</h2>
+<p>This article set out to describe the anatomy of a single sanity scenario. The main finding is that only one value has an official recommendation behind it: three to five steps, which Cucumber advises for readability. The research on test size, run time and flakiness supports a limit on duration as well as on steps, and the research on oracles supports one business outcome per scenario, checked strongly, with the most important check first. The remaining values, such as seven steps as an upper bound, sixty seconds per scenario or one sanity scenario per feature file, are team choices and should be recorded as such.</p>
+<p>Taken together, the sources suggest that a good sanity scenario has a result-naming title, scenario-level tags, a known start, one action, a fixed expected result and, where something is saved, proof that it lasts; everything else belongs in hooks and step code. It should be added that a scenario is only as useful as the evidence that it ran. In other words, the anatomy of a sanity scenario ends not at its last <code>Then</code> step but at the count of scenarios that the pipeline actually executed.</p>
+<h2 id="references">References</h2>
+<ol>
+<li id="src-1">Financial Conduct Authority (2021). Implementing Technology Change, Annex C. <a href="https://www.fca.org.uk/publications/multi-firm-reviews/implementing-technology-change">https://www.fca.org.uk/publications/multi-firm-reviews/implementing-technology-change</a>.</li>
+<li id="src-2">ISTQB Glossary, V4.8.2. Smoke testing. <a href="https://glossary.istqb.org/en_US/term/smoke-testing">https://glossary.istqb.org/en_US/term/smoke-testing</a>.</li>
+<li id="src-3">PractiTest. What is smoke testing? <a href="https://www.practitest.com/resource-center/article/what-is-smoke-testing/">https://www.practitest.com/resource-center/article/what-is-smoke-testing/</a>.</li>
+<li id="src-4">ISTQB (2024). Certified Tester Foundation Level Syllabus v4.0.1, sections 5.1.3, 5.1.5 and 5.2. <a href="https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf">https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf</a>.</li>
+<li id="src-5">Cannavacciuolo, C. and Mariani, L. (2022). Smoke Testing of Cloud Systems. ICST 2022. <a href="https://icst2022.vrain.upv.es/details/icst-2022-papers/6/Smoke-Testing-of-Cloud-Systems">https://icst2022.vrain.upv.es/details/icst-2022-papers/6/Smoke-Testing-of-Cloud-Systems</a>.</li>
+<li id="src-6">McConnell, S. (1996). Daily Build and Smoke Test. IEEE Software, 13(4), archived copy. <a href="https://web.archive.org/web/20231002233637/https://stevemcconnell.com/articles/daily-build-and-smoke-test/">https://web.archive.org/web/20231002233637/https://stevemcconnell.com/articles/daily-build-and-smoke-test/</a>.</li>
+<li id="src-7">Cucumber. Gherkin reference. <a href="https://cucumber.io/docs/gherkin/reference/">https://cucumber.io/docs/gherkin/reference/</a>.</li>
+<li id="src-8">Mughal, A. H., Fatima, N. and Bilal, M. (2026). A Corpus of Gherkin Step Text from 347 GitHub Repositories. arXiv:2604.20462. <a href="https://arxiv.org/abs/2604.20462">https://arxiv.org/abs/2604.20462</a>.</li>
+<li id="src-9">Cucumber. Writing better Gherkin. <a href="https://cucumber.io/docs/bdd/better-gherkin/">https://cucumber.io/docs/bdd/better-gherkin/</a>.</li>
+<li id="src-10">Cucumber. Anti-patterns: conjunction steps. <a href="https://cucumber.io/docs/guides/anti-patterns/">https://cucumber.io/docs/guides/anti-patterns/</a>.</li>
+<li id="src-11">Google Testing Blog (2017). Where do our flaky tests come from? <a href="https://testing.googleblog.com/2017/04/where-do-our-flaky-tests-come-from.html">https://testing.googleblog.com/2017/04/where-do-our-flaky-tests-come-from.html</a>.</li>
+<li id="src-12">Micco, J. (2016). Flaky Tests at Google and How We Mitigate Them. Google Testing Blog. <a href="https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html">https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html</a>.</li>
+<li id="src-13">Berndt, A., Bach, T. and Baltes, S. (2024). Do Test and Environmental Complexity Increase Flakiness? An Empirical Study of SAP HANA. arXiv:2409.10062. <a href="https://arxiv.org/abs/2409.10062">https://arxiv.org/abs/2409.10062</a>.</li>
+<li id="src-14">Romano, A., Song, Z., Grandhi, S., Yang, W. and Wang, W. (2021). An Empirical Analysis of UI-based Flaky Tests. ICSE 2021. <a href="https://arxiv.org/abs/2103.02669">https://arxiv.org/abs/2103.02669</a>.</li>
+<li id="src-15">Playwright for Java. Page.waitForTimeout. <a href="https://playwright.dev/java/docs/api/class-page#page-wait-for-timeout">https://playwright.dev/java/docs/api/class-page#page-wait-for-timeout</a>.</li>
+<li id="src-16">Playwright for Java. Assertions. <a href="https://playwright.dev/java/docs/test-assertions">https://playwright.dev/java/docs/test-assertions</a>.</li>
+<li id="src-17">Playwright for Java. Writing tests. <a href="https://playwright.dev/java/docs/writing-tests">https://playwright.dev/java/docs/writing-tests</a>.</li>
+<li id="src-18">Fowler, M. (2011). Eradicating Non-Determinism in Tests. <a href="https://martinfowler.com/articles/nonDeterminism.html">https://martinfowler.com/articles/nonDeterminism.html</a>.</li>
+<li id="src-19">Apache Maven. Surefire: rerun failing tests. <a href="https://maven.apache.org/surefire/maven-surefire-plugin/examples/rerun-failing-tests.html">https://maven.apache.org/surefire/maven-surefire-plugin/examples/rerun-failing-tests.html</a>.</li>
+<li id="src-20">Memon, A. M. and Xie, Q. (2005). Studying the Fault-Detection Effectiveness of GUI Test Cases for Rapidly Evolving Software. IEEE Transactions on Software Engineering, 31(10), pp. 884 to 896. <a href="https://www.cs.umd.edu/~atif/papers/MemonTSE2005.pdf">https://www.cs.umd.edu/~atif/papers/MemonTSE2005.pdf</a>.</li>
+<li id="src-21">Zhang, Y. and Mesbah, A. (2015). Assertions Are Strongly Correlated with Test Suite Effectiveness. ESEC/FSE 2015. <a href="https://people.ece.ubc.ca/amesbah/resources/papers/fse15.pdf">https://people.ece.ubc.ca/amesbah/resources/papers/fse15.pdf</a>.</li>
+<li id="src-22">Uddin, M. A., Wang, S., Chen, A. R., Chen, T.-H. and Asaduzzaman, M. (2025). Studying the Impact of Early Test Termination Due to Assertion Failure on Code Coverage and Spectrum-based Fault Localization. arXiv:2504.04557. <a href="https://arxiv.org/abs/2504.04557">https://arxiv.org/abs/2504.04557</a>.</li>
+<li id="src-23">ISTQB Glossary. Test oracle. <a href="https://glossary.istqb.org/en_US/term/test-oracle">https://glossary.istqb.org/en_US/term/test-oracle</a>.</li>
+<li id="src-24">ISTQB (2024). Certified Tester Advanced Level Test Automation Engineering Syllabus v2.0, sections 1.1.1, 5.1.1 and 5.1.2. <a href="https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTAL-TAE_Syllabus_v2.0.pdf">https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTAL-TAE_Syllabus_v2.0.pdf</a>.</li>
+<li id="src-25">Playwright for Java. Isolation. <a href="https://playwright.dev/java/docs/browser-contexts">https://playwright.dev/java/docs/browser-contexts</a>.</li>
+<li id="src-26">Binamungu, L. P., Embury, S. M. and Konstantinou, N. (2020). Characterising the Quality of Behaviour Driven Development Specifications. XP 2020. <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7251619/">https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7251619/</a>.</li>
+<li id="src-27">Playwright for Java. Authentication. <a href="https://playwright.dev/java/docs/auth">https://playwright.dev/java/docs/auth</a>.</li>
+<li id="src-28">Cucumber JVM 7.34.9. Before.java. <a href="https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-java/src/main/java/io/cucumber/java/Before.java">https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-java/src/main/java/io/cucumber/java/Before.java</a>.</li>
+<li id="src-29">Cucumber JVM 7.34.9. After.java. <a href="https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-java/src/main/java/io/cucumber/java/After.java">https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-java/src/main/java/io/cucumber/java/After.java</a>.</li>
+<li id="src-30">Playwright for Java. Locators. <a href="https://playwright.dev/java/docs/locators">https://playwright.dev/java/docs/locators</a>.</li>
+<li id="src-31">Cucumber JVM 7.34.9. cucumber-picocontainer README. <a href="https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-picocontainer/README.md">https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-picocontainer/README.md</a>.</li>
+<li id="src-32">Playwright for Java. Trace viewer. <a href="https://playwright.dev/java/docs/trace-viewer">https://playwright.dev/java/docs/trace-viewer</a>.</li>
+<li id="src-33">Playwright for Java. Tracing API. <a href="https://playwright.dev/java/docs/api/class-tracing">https://playwright.dev/java/docs/api/class-tracing</a>.</li>
+<li id="src-34">Cucumber. Cucumber reference: tags and hooks. <a href="https://cucumber.io/docs/cucumber/api/">https://cucumber.io/docs/cucumber/api/</a>.</li>
+<li id="src-35">Binamungu, L. P., Embury, S. M. and Konstantinou, N. (2018). Maintaining Behaviour Driven Development Specifications: Challenges and Opportunities. SANER 2018. <a href="https://lepebina.github.io/maintaining.pdf">https://lepebina.github.io/maintaining.pdf</a>.</li>
+<li id="src-36">Xray. Testing in BDD. <a href="https://docs.getxray.app/space/XRAYCLOUD/44565237">https://docs.getxray.app/space/XRAYCLOUD/44565237</a>.</li>
+<li id="src-37">GitLab. Code Owners. <a href="https://docs.gitlab.com/user/project/codeowners/">https://docs.gitlab.com/user/project/codeowners/</a>.</li>
+<li id="src-38">Cucumber JVM 7.34.9. JUnit Platform engine README. <a href="https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-junit-platform-engine/README.md">https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-junit-platform-engine/README.md</a>.</li>
+<li id="src-39">ISTQB Glossary. Quality gate. <a href="https://glossary.istqb.org/en_US/term/quality-gate">https://glossary.istqb.org/en_US/term/quality-gate</a>.</li>
+<li id="src-40">GitLab. CI/CD YAML syntax: trigger:strategy. <a href="https://docs.gitlab.com/ci/yaml/#triggerstrategy">https://docs.gitlab.com/ci/yaml/#triggerstrategy</a>.</li>
+<li id="src-41">Karimov, M. (2026). Designing a SIT sanity pack (course). <a href="https://mattkari.github.io/lessons/sit-sanity-pack/index.html">https://mattkari.github.io/lessons/sit-sanity-pack/index.html</a>.</li>
+<li id="src-42">Testsmith. Practice Software Testing (demo shop). <a href="https://github.com/testsmith-io/practice-software-testing">https://github.com/testsmith-io/practice-software-testing</a>.</li>
+</ol>
+<h3 id="further-sources-consulted-in-preparing-the-course">Further sources consulted in preparing the course</h3>
+<ol start="43">
+<li id="src-43">Elbaum, S., Rothermel, G. and Penix, J. (2014). Techniques for Improving Regression Testing in Continuous Integration Development Environments. FSE 2014. <a href="https://research.google/pubs/techniques-for-improving-regression-testing-in-continuous-integration-development-environments/">https://research.google/pubs/techniques-for-improving-regression-testing-in-continuous-integration-development-environments/</a>.</li>
+<li id="src-44">Prudential Regulation Authority. SS1/21 Operational resilience: Impact tolerances for important business services. <a href="https://www.bankofengland.co.uk/prudential-regulation/publication/2021/march/operational-resilience-impact-tolerances-for-important-business-services-ss">https://www.bankofengland.co.uk/prudential-regulation/publication/2021/march/operational-resilience-impact-tolerances-for-important-business-services-ss</a>.</li>
+<li id="src-45">ISTQB Glossary. Entry criteria. <a href="https://glossary.istqb.org/en_US/term/entry-criteria">https://glossary.istqb.org/en_US/term/entry-criteria</a>.</li>
+<li id="src-46">ISTQB Glossary. Regression testing. <a href="https://glossary.istqb.org/en_US/term/regression-testing">https://glossary.istqb.org/en_US/term/regression-testing</a>.</li>
+<li id="src-47">ISTQB Glossary. Risk level. <a href="https://glossary.istqb.org/en_US/term/risk-level">https://glossary.istqb.org/en_US/term/risk-level</a>.</li>
+<li id="src-48">GitLab. CI/CD pipelines. <a href="https://docs.gitlab.com/ci/pipelines/">https://docs.gitlab.com/ci/pipelines/</a>.</li>
+<li id="src-49">GitLab. Downstream pipelines. <a href="https://docs.gitlab.com/ci/pipelines/downstream_pipelines/">https://docs.gitlab.com/ci/pipelines/downstream_pipelines/</a>.</li>
+<li id="src-50">GitLab. Job artifacts: keep artifacts from most recent successful jobs. <a href="https://docs.gitlab.com/ci/jobs/job_artifacts/#keep-artifacts-from-most-recent-successful-jobs">https://docs.gitlab.com/ci/jobs/job_artifacts/#keep-artifacts-from-most-recent-successful-jobs</a>.</li>
+<li id="src-51">GitLab. CI/CD YAML syntax: artifacts:access. <a href="https://docs.gitlab.com/ci/yaml/#artifactsaccess">https://docs.gitlab.com/ci/yaml/#artifactsaccess</a>.</li>
+<li id="src-52">GitLab. CI/CD YAML syntax: allow_failure. <a href="https://docs.gitlab.com/ci/yaml/#allow_failure">https://docs.gitlab.com/ci/yaml/#allow_failure</a>.</li>
+<li id="src-53">GitLab. Resource groups. <a href="https://docs.gitlab.com/ci/resource_groups/">https://docs.gitlab.com/ci/resource_groups/</a>.</li>
+<li id="src-54">GitLab. CI/CD variables. <a href="https://docs.gitlab.com/ci/variables/">https://docs.gitlab.com/ci/variables/</a>.</li>
+<li id="src-55">ISO/IEC/IEEE 29119-1:2022. Software and systems engineering: Software testing, Part 1: General concepts (cited by title only, not read).</li>
+<li id="src-56">ISO/IEC/IEEE 29119-2:2021. Software and systems engineering: Software testing, Part 2: Test processes (cited by title only, not read).</li>
+<li id="src-57">ISO/IEC 25010:2023. Systems and software Quality Requirements and Evaluation (SQuaRE): Product quality model (cited by title only, not read). <a href="https://www.iso.org/standard/78176.html">https://www.iso.org/standard/78176.html</a>.</li>
+</ol>
+<nav class="more" aria-label="Keep reading">
+<p class="more-heading">Keep reading</p>
+<div class="more-cards">
+<a class="more-card" href="/articles/uzbek-j-letter/"><span class="more-label">Older</span><span class="more-title">One Letter, Two Sounds: Does Uzbek Need a Second J?</span></a>
+</div>
+<a class="more-all" href="/writing">All 17 essays</a>
+</nav>
+</article>
+<a class="to-top" href="#top">Back to top</a>
+<footer class="site-footer">
+<div class="inner">
+<a href="/">Home</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="/writing">All writing</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="https://www.linkedin.com/in/mattkari">LinkedIn</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="https://github.com/mattkari">GitHub</a>
+</div>
+</footer>
+</body>
+</html>
