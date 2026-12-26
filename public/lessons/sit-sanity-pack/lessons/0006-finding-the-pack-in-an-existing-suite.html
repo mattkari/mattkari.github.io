@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 6: Finding the sanity pack in an existing suite</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 6 of 17 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../reference/brief-corrections.html">Brief corrections</a></nav>
+
+<h1>Finding the sanity pack in an existing suite</h1>
+<p class="lede">You rarely start from nothing. Somewhere in your regression suite are most of the tests you need, next to many that only look right.</p>
+<p>Reading takes about ten minutes. The exercise needs an evening of its own. You work on a made-up suite of 60 scenarios in <code>practice/inventory/</code>. All of its data is synthetic.</p>
+<table>
+<tr><th>After step</th><th>Tests left</th><th>Run time</th><th>Who decides</th></tr>
+<tr><td>1. Inventory</td><td>60</td><td>45 min 28 s</td><td>Script</td></tr>
+<tr><td>2 and 3. Journeys and risk</td><td>49</td><td>38 min 19 s</td><td>You score, script sorts</td></tr>
+<tr><td>4. Run history and time</td><td>39</td><td>20 min 42 s</td><td>Script</td></tr>
+<tr><td>5. Reading the tests</td><td>18</td><td>10 min 36 s</td><td>You</td></tr>
+<tr><td>6. Duplicates</td><td>12</td><td>7 min 42 s</td><td>You</td></tr>
+</table>
+<p>Scripts remove a third of the suite. The rest is judgement, and that is what you will be asked about.</p>
+
+<h2>1. Inventory the suite</h2>
+<p>Let Cucumber read its own feature files. A dry-run (<a href="https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-junit-platform-engine/README.md">cucumber.execution.dry-run</a>) matches every step to its code but runs nothing. From <code>practice/</code>:</p>
+<pre><code>mvn test -Dcucumber.execution.dry-run=true "-Dcucumber.filter.tags=not @none" \
+    -Dcucumber.plugin=json:target/inventory.json
+python3 inventory/list_scenarios.py target/inventory.json &gt; my-inventory.csv</code></pre>
+<p>The tag filter replaces the default in <code>junit-platform.properties</code>, which would hide most of a suite. I tested this on the practice project: no browser, no hooks, seven seconds. A step without code fails the build, which is a useful finding.</p>
+<p><strong>One danger.</strong> The dry-run marks every scenario as <em>passed</em>. Never send that report to Xray.</p>
+<p>The dry-run gives you feature, scenario and tags. Run times, results and retries come from your CI reports, and requirements from Xray.</p>
+
+<h2>2. Map to journeys</h2>
+<p>Write the list of journeys first, with the product owner. If you start from the tests, you only find journeys that are already tested. In the practice data, four scenarios have no journey yet. Map them by title.</p>
+
+<h2>3. Score the journeys</h2>
+<p>Score journeys, not tests: all pricing tests share one risk. <code>journeys.csv</code> has the evidence from the last months. My model answer uses a simple rule: likelihood is 1, plus the number of incidents, plus 1 for three or more changes, at most 5. That rule is a team choice. Yours may differ by a point.</p>
+
+<h2>4. Filter by history</h2>
+<p>C8 says no <em>unexplained</em> failures. So a failure alone proves nothing. T13 failed twice in 30 runs, and the triage log shows a real defect both times. That test did its job. T22 also failed, and nobody knows why.</p>
+<p>A clean history has limits too. A test that fails one time in ten still has a 4% chance of 30 clean runs.</p>
+
+<h2>5. Read what is left</h2>
+<p>No script can tell you what a pass proves. T14 is green in all 30 runs, also in run 8, when saved values were being lost. It only checks the confirmation message. It even carries an old <code>@smoke</code> tag. Treat such tags as a hint, never as a decision.</p>
+
+<h2>6. Remove duplicates</h2>
+<p>For each journey, keep the test with the strongest check. T24 and T25 failed in the same run for the same reason, so the second one adds time but no information (C4). Then add up: 10 to 15 tests, under 10 minutes.</p>
+
+<h2>Record it in Xray</h2>
+<p>Write one record per decision, in a form your team agrees on, such as a table on the Test issue. For the tag, Xray uses labels: on export, tags are "based on the labels assigned to Test issues" (<a href="https://docs.getxray.app/space/XRAYCLOUD/44565237">Xray: Testing in BDD</a>). If your feature files are exported from Jira, set the label there. If Git is the master, set the tag in Git.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+<fieldset class="q"><p>1. A test failed twice in 30 runs. What do you check first?</p>
+<button data-right data-why="A test that found two real defects is exactly what you want.">Whether both failures were explained</button>
+<button data-why="The cause matters more than the date.">Whether both failures were recent</button>
+<button data-why="Run time has nothing to do with C8.">Whether both failures were short</button>
+</fieldset>
+<fieldset class="q"><p>2. Where does the list of critical journeys come from?</p>
+<button data-why="Then an untested journey stays invisible.">From the feature file names</button>
+<button data-why="They show what someone chose once, for reasons you do not know.">From the old smoke tags</button>
+<button data-right data-why="The gaps appear only if the list is independent of the tests.">From the product owner first</button>
+</fieldset>
+<fieldset class="q"><p>3. What does a green dry-run tell you?</p>
+<button data-why="Nothing was executed.">Every scenario would pass now</button>
+<button data-right data-why="It is an inventory tool, although the report says passed.">Every step has its code</button>
+<button data-why="No hook ran in my test.">Every hook has run once</button>
+</fieldset>
+<fieldset class="q"><p>4. Two stable tests cover the same journey. Which one stays?</p>
+<button data-why="A fast check that proves nothing is still no check.">The one that runs faster</button>
+<button data-right data-why="Look at what a pass proves, then at the time.">The one that checks more</button>
+<button data-why="Age is not a criterion.">The one with older history</button>
+</fieldset>
+
+<h2>Exercise</h2>
+<p>Produce two things: a shortlist of 10 to 15 tests, and a selection record.</p>
+<ol>
+<li>In <code>practice/inventory/</code>, open <code>scenarios.csv</code>, <code>journeys.csv</code> and <code>triage-log.csv</code>. In the history, <code>P</code> is a pass and <code>F</code> a failure, oldest first. A pass on a retry counts as <code>P</code>.</li>
+<li>Fill in the four missing journeys, and likelihood and impact in <code>journeys.csv</code>.</li>
+<li>Run <code>python3 shortlist.py</code>. It does steps 3 and 4 and prints what is left for you to judge.</li>
+<li>Do steps 5 and 6 yourself. Paste your IDs here as often as you like:</li>
+</ol>
+<div class="rulecheck shortlist" data-inventory="../practice/inventory/"></div>
+<ol start="5">
+<li>Copy <code>selection-record-template.csv</code> to <code>my-selection-record.csv</code> and fill in one row per chosen test. Add a row for each gap: something critical that no test in this suite covers well. There are two.</li>
+</ol>
+<details><summary>Show the model answer (after you have tried)</summary>
+<p>Twelve tests, 7 min 42 s. With S01 added there are 13.</p>
+<div class="wide"><table><tr><th>Test</th><th>Journey</th><th>L × I</th><th>Decision and reason</th><th>History</th><th>Time</th><th>Stage</th></tr>
+<tr><td>T01</td><td>Open the application</td><td>4 × 5 = 20</td><td><strong>Include.</strong> Finds errors behind a page that looks fine</td><td>30 passed</td><td>14 s</td><td>1</td></tr>
+<tr><td>T03</td><td>Sign in</td><td>3 × 5 = 15</td><td><strong>Include.</strong> A real sign-in, checked by the name of the user</td><td>30 passed</td><td>22 s</td><td>1</td></tr>
+<tr><td>T07</td><td>Role access</td><td>4 × 4 = 16</td><td><strong>Include.</strong> One main check for each key role</td><td>30 passed</td><td>48 s</td><td>2</td></tr>
+<tr><td>T10</td><td>Main navigation</td><td>4 × 4 = 16</td><td><strong>Include.</strong> Checks data, not only headings</td><td>30 passed</td><td>55 s</td><td>2</td></tr>
+<tr><td>T13</td><td>Create a case</td><td>4 × 5 = 20</td><td><strong>Include.</strong> Both failures were real defects, so they speak for the test</td><td>28 passed, 2 failed (explained)</td><td>41 s</td><td>2</td></tr>
+<tr><td>T19</td><td>Search and open a case</td><td>3 × 5 = 15</td><td><strong>Include.</strong> One main path, checked by the fields of a known record</td><td>30 passed</td><td>29 s</td><td>2</td></tr>
+<tr><td>T24</td><td>Calculate a price</td><td>5 × 5 = 25</td><td><strong>Include.</strong> Fixed input and fixed answer. The one failure was a real defect</td><td>29 passed, 1 failed (explained)</td><td>37 s</td><td>2</td></tr>
+<tr><td>T30</td><td>Submit a case</td><td>4 × 4 = 16</td><td><strong>Include.</strong> Creates its own case and checks the saved status</td><td>30 passed</td><td>52 s</td><td>2</td></tr>
+<tr><td>T35</td><td>Assign work</td><td>4 × 4 = 16</td><td><strong>Include.</strong> Checks the result on the side of the receiver</td><td>30 passed</td><td>36 s</td><td>2</td></tr>
+<tr><td>T38</td><td>Store documents</td><td>4 × 4 = 16</td><td><strong>Include.</strong> Reads the document back from the store</td><td>30 passed</td><td>44 s</td><td>2</td></tr>
+<tr><td>T44</td><td>Look up a customer</td><td>4 × 4 = 16</td><td><strong>Include.</strong> The one retry is explained: the customer service was being restarted</td><td>30 passed, 1 on a retry (explained)</td><td>26 s</td><td>2</td></tr>
+<tr><td>T47</td><td>Send to payments</td><td>2 × 5 = 10</td><td><strong>Include.</strong> Score 10, included after a discussion: impact 5, and nothing else covers this connection</td><td>30 passed</td><td>58 s</td><td>2</td></tr>
+<tr><td>To build</td><td>Correct build deployed</td><td>always in</td><td><strong>Include when built.</strong> Exception for S01 to S03. No test in this suite checks the build version</td><td>none yet</td><td></td><td>1</td></tr>
+<tr><td>T41</td><td>Generate documents</td><td>5 × 4 = 20</td><td><strong>Not yet.</strong> High risk without a stable test. Fix it first, and check a letter by hand until then</td><td>26 passed, 4 failed, 3 on a retry (unexplained)</td><td>66 s</td><td>2</td></tr></table></div>
+<p><strong>The two gaps.</strong> No test checks which build is deployed. Regression suites rarely do, because they assume the right build. And letters score 20, but the only test with the right check (T41) fails without explanation. T43 is stable, but never calls the letter service.</p>
+<p><strong>The hard case.</strong> T32 goes from creation to payment in one test. It is tempting, because it covers four journeys. It has an unexplained retry, takes 214 seconds, and one red result would not say which journey broke.</p>
+<p><strong>Worth arguing.</strong> Payments scores only 10. I included it because of its impact of 5. If you left it out and wrote down why, that is a good answer too.</p>
+<p>The reason for every one of the 60 decisions is in <code>practice/inventory/model/decisions.csv</code>, and the full record in <code>model/selection-record.csv</code>. Paste your record into our chat if you want me to challenge it. It is synthetic, so that is safe.</p>
+</details>
+
+<h2>The decision for your team</h2>
+<div class="rule" id="SELECT-1">
+<p class="statement"><strong>SELECT-1.</strong> We look for sanity tests in the existing suite first, and record every choice in Xray with score, reason, approver and review date.</p>
+<dl>
+<dt>Why</dt><dd>A reused test has a history and one version to maintain. A record stops the same discussion from starting again next quarter.</dd>
+<dt>Source</dt><dd>Order and risk: <a href="https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf">CTFL v4.0.1, sections 5.1.5 and 5.2.3</a>. The six steps and the record: Team choice</dd>
+<dt>They will say</dt><dd>"We already have tests tagged as smoke. Just use those."</dd>
+<dt>You answer</dt><dd>Some of them only check that a message appears. We read each one, and here is the reason for every yes and no.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-junit-platform-engine/README.md">The README of Cucumber's JUnit Platform engine</a>. Look through "Configuration Options" once, so that you know what a suite can do without new code.</p>
+<p>Anything unclear, or different in your team? Ask me in the chat. I'm your teacher for this course, so bring real examples, without employer names.</p>
+<h2>Checklist for your own framework</h2>
+<p>The same steps, for your suite at work. There is a <a href="../reference/selection-checklist.html">version to print</a>.</p>
+<h3>Before you start</h3>
+<ul class="todo">
+<li>Keep the inventory in your team's own repository. It names real features, so it does not belong in this course or in a public tool.</li>
+<li>Agree the scales, the threshold and the limits with the team. They are team choices.</li>
+</ul>
+<h3>Collect</h3>
+<ul class="todo">
+<li>List all scenarios with a dry-run. Fix or note undefined steps.</li>
+<li>Delete the dry-run report. Never import it into Xray.</li>
+<li>Add run time and the last 30 results per test from the CI reports.</li>
+<li>Add passes on a retry. If nobody counts them, start now.</li>
+<li>For each failure, write the cause: defect, environment, data, script or unknown.</li>
+</ul>
+<h3>Decide</h3>
+<ul class="todo">
+<li>List the critical journeys with the product owner, before you look at the tests.</li>
+<li>Map every scenario to one journey. A scenario that fits nowhere is a question for the team.</li>
+<li>Score each journey with its evidence. Discuss every impact 5.</li>
+<li>Drop low risk, unexplained failures and slow tests with a script.</li>
+<li>Open the step code of the rest. Drop weak checks, variations and tests that need another test.</li>
+<li>Keep one test per journey: the one with the strongest check, not the fastest one.</li>
+<li>Add up count and time. Over the limit: remove the lowest score.</li>
+</ul>
+<h3>Close the gaps</h3>
+<ul class="todo">
+<li>Is there a test for the deployed build version? If not, build S01.</li>
+<li>List each critical journey without a trusted test, with an owner and a date.</li>
+<li>Write one selection record per decision, also for the important "no".</li>
+<li>Get the approver's name. Put the review date in the calendar.</li>
+<li>Tag the chosen scenarios, run them as a trial, and check that the expected number ran.</li>
+</ul>
+<p>Next: <a href="0007-tags-or-a-folder.html">Lesson 7: Tags or a sanity folder?</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/shortlist-check.js"></script>
+</body></html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 3: Scoring risk</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 3 of 17 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../reference/brief-corrections.html">Brief corrections</a></nav>
+
+<h1>Scoring risk</h1>
+<p class="lede">Likelihood times impact is easy to calculate and easy to attack. You need to know where it is weak.</p>
+<p>The brief scores each journey from 1 to 5 twice, multiplies, and takes 15 or more as a candidate.</p>
+<h2>What ISTQB gives you</h2>
+<p>Risk level comes from two factors, likelihood and impact. "In the quantitative approach the risk level is calculated as the multiplication of risk likelihood and risk impact." In the qualitative approach you can use a risk matrix instead (<a href="https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf">CTFL 5.2.1 and 5.2.3</a>).</p>
+<p>One detail matters. The syllabus defines likelihood as a probability, between zero and one. Your 1 to 5 is a ranking. A 4 is not "twice as likely" as a 2, so the product is a way to sort journeys, not a measurement. <strong>The scales and the threshold of 15 are team choices.</strong></p>
+
+<h2>What the threshold leaves out</h2>
+<p>Only 6 of the 25 combinations reach 15. Look at the bottom row of the scale:</p>
+<table>
+<tr><th>Journey fails and blocks everything (impact 5)</th><th>Score</th><th>Brief's decision</th></tr>
+<tr><td>Possible (3)</td><td>15</td><td>Candidate</td></tr>
+<tr><td>Unlikely (2)</td><td>10</td><td>Regression, consider for sanity</td></tr>
+<tr><td>Rare (1)</td><td>5</td><td>Regression only</td></tr>
+</table>
+<p>A rare failure that stops all testing scores the same as a trivial one that happens all the time. The brief has two answers: the "consider if impact is 5" line, and the rule that S01 to S03 are always in. Name both before somebody finds the gap.</p>
+
+<h2>Where the numbers come from</h2>
+<p>Likelihood: past SIT incidents and how often the area changes. Impact: how much testing stops, plus the business service behind the journey. The brief cites <a href="https://www.bankofengland.co.uk/prudential-regulation/publication/2021/march/operational-resilience-impact-tolerances-for-important-business-services-ss">PRA SS1/21</a> for that last part. The statement sets expectations for firms' important business services and their impact tolerances. It says nothing about scoring tests, so "rate impact higher" is your inference. Link the current version, which has applied since 31 March 2022.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+<fieldset class="q"><p>1. Why is the score a ranking and not a measurement?</p>
+<button data-right data-why="So use it to sort and to discuss, not to calculate with.">The scales only put things in order</button>
+<button data-why="How often you measure does not matter here.">The two factors are measured too often</button>
+<button data-why="A rough measurement would still be a measurement.">The impact is always a rough guess</button>
+</fieldset>
+<fieldset class="q"><p>2. A journey has impact 5 and likelihood 2. What does the brief say?</p>
+<button data-why="Only S01 to S03 are always in.">It is always in the pack</button>
+<button data-right data-why="10 falls in the middle band, with the note about impact 5.">It can be considered for sanity</button>
+<button data-why="That is the band from 1 to 7.">It has to stay in regression</button>
+</fieldset>
+<fieldset class="q"><p>3. "ISTQB says 15 is the limit." What is wrong?</p>
+<button data-why="It sets no limit at all.">ISTQB sets it at twelve</button>
+<button data-why="It describes multiplication as the quantitative approach.">ISTQB forbids multiplying the two</button>
+<button data-right data-why="The multiplication is ISTQB. The scale and the threshold are yours.">ISTQB gives no threshold here</button>
+</fieldset>
+<fieldset class="q"><p>4. From lesson 1: what does a red pack stop?</p>
+<button data-right data-why="It is a go/no-go check on starting to test.">The planned SIT testing</button>
+<button data-why="The pack says nothing about writing code.">The next code change</button>
+<button data-why="That is a decision for people, not for the pack.">The whole release plan</button>
+</fieldset>
+
+<h2>Exercise</h2>
+<p>Score these journeys for a system you know. Do not write its name anywhere. For each likelihood, name one piece of evidence: an incident, or a recent change.</p>
+<div class="riskscore" data-journeys="Login|Create and save a case|Calculate a price|Search|Monthly report"></div>
+<p>Then change one likelihood by a single point. Does the decision flip? If it does, that journey needs a conversation, not a number. Tell me in the chat which one it was.</p>
+
+<h2>The decision for your team</h2>
+<div class="rule" id="RISK-1">
+<p class="statement"><strong>RISK-1.</strong> Journeys that score 15 or more (likelihood 1 to 5 times impact 1 to 5) are candidates, and impact 5 is always discussed.</p>
+<dl>
+<dt>Why</dt><dd>It gives a visible, repeatable order, and a rare total failure cannot slip out unseen.</dd>
+<dt>Source</dt><dd>The multiplication: <a href="https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf">CTFL v4.0.1, section 5.2.3</a>. Scales, threshold and the impact 5 rule: Team choice</dd>
+<dt>They will say</dt><dd>"You picked the numbers to get the list you wanted."</dd>
+<dt>You answer</dt><dd>Then change them. Here is the evidence for each score, and here is what would enter or leave.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf">ISTQB CTFL v4.0.1</a>, section 5.2, "Risk Management" (pages 51 to 53).</p>
+<p>Anything unclear, or different in your team? Ask me in the chat. I'm your teacher for this course, so bring real examples, without employer names.</p>
+
+<p>Next: <a href="0004-ten-criteria.html">Lesson 4: Ten criteria, and what each one stops</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/risk-score.js"></script>
+</body></html>

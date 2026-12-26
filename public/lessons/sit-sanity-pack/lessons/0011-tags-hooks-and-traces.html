@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 11: Tags, hooks and traces</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 11 of 17 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../reference/brief-corrections.html">Brief corrections</a></nav>
+
+<h1>Tags, hooks and traces</h1>
+<p class="lede">The brief's trace hook depends on three orders being right. If one is wrong, you lose the evidence on the day you need it.</p>
+<h2>Tags select, hooks follow</h2>
+<p>Tags on a Feature are inherited by its scenarios (<a href="https://cucumber.io/docs/cucumber/api/">Cucumber reference</a>). So write <code>@sanity @sanity-stage1</code> once at the top of the file, and only the ID on each scenario. A hook takes the same kind of expression: <code>@Before("@sanity and @signed-in")</code>.</p>
+
+<h2>Two directions</h2>
+<p><code>@Before</code>: "Lower numbers are run first". <code>@After</code>: "Higher numbers are run first". The default for both is 10000 (<a href="https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-java/src/main/java/io/cucumber/java/Before.java">Before.java</a>, <a href="https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-java/src/main/java/io/cucumber/java/After.java">After.java</a>). This gives you a sandwich:</p>
+<table>
+<tr><th>Order</th><th>Hook in the practice project</th></tr>
+<tr><td>Before 10</td><td>Open the <code>BrowserContext</code></td></tr>
+<tr><td>Before 20</td><td>Start the trace. No page is open yet</td></tr>
+<tr><td></td><td><em>The scenario runs</em></td></tr>
+<tr><td>After 20000</td><td>Save the trace and a screenshot if it failed</td></tr>
+<tr><td>After 10</td><td>Close the context</td></tr>
+</table>
+<p>I changed 20000 to 5 and ran a failing test. The context was closed first, the hook failed with <code>TargetClosedError</code>, and there was no trace file.</p>
+
+<h2>Why the hook sees the same browser</h2>
+<p>PicoContainer builds the hook class, the step classes and their dependencies again "for each scenario" (<a href="https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-picocontainer/README.md">README</a>). Every constructor that asks for <code>TestContext</code> in that scenario gets the same object. The next scenario gets a new one. No static fields, so parallel scenarios do not mix.</p>
+
+<h2>Two gaps in the brief's hook</h2>
+<ul>
+<li><strong><code>setSources(true)</code> does nothing alone.</strong> The source folders "must be provided via PLAYWRIGHT_JAVA_SRC environment variable" (<a href="https://playwright.dev/java/docs/api/class-tracing">Tracing API</a>). Without it I got no error and no source code in the trace. Set the variable, or drop the option.</li>
+<li><strong>It fails if the context was never created.</strong> When the browser cannot start, <code>browserContext()</code> is null and the hook adds a second error on top of the real one. Check for null first.</li>
+</ul>
+<p>The same API page says that a trace "doesn't record test assertions". With Playwright for Java 1.66.1 I did see each <code>assertThat</code> in the trace, passed and failed. JUnit's <code>assertEquals</code> never talks to the browser, so do not expect it there.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+<fieldset class="q"><p>1. Which <code>@After</code> hook runs first?</p>
+<button data-why="For After hooks, lower numbers run later.">The one with order 10</button>
+<button data-right data-why="Higher numbers run first, so evidence is saved before anything is closed.">The one with order 20000</button>
+<button data-why="The order value decides, not the position.">The one that comes first</button>
+</fieldset>
+<fieldset class="q"><p>2. The trace shows no Java source code. What is missing?</p>
+<button data-right data-why="&lt;code&gt;PLAYWRIGHT_JAVA_SRC&lt;/code&gt; must list the source folders.">An environment variable for sources</button>
+<button data-why="One start is enough.">A second start of tracing</button>
+<button data-why="Cucumber plays no part in this.">A newer version of Cucumber</button>
+</fieldset>
+<fieldset class="q"><p>3. How do a hook and a step class share one browser context?</p>
+<button data-why="That would mix parallel scenarios.">Through a static field somewhere</button>
+<button data-why="It carries status, name and attachments, not your objects.">Through the Cucumber scenario object</button>
+<button data-right data-why="PicoContainer passes the same scenario-scoped object to both.">Through a shared constructor argument</button>
+</fieldset>
+
+<h2>Exercise</h2>
+<p>In <code>SanityHooks.java</code>, change <code>order = 20000</code> to <code>order = 5</code>. Predict the result, then run:</p>
+<pre><code>mvn test -Dcucumber.filter.tags=@S08 -Dfault=price</code></pre>
+<p>Look in <code>target/traces</code>. Restore the value, run it again, and open the new zip file with the <a href="https://playwright.dev/java/docs/trace-viewer">trace viewer</a>. Can you see the wrong price without running the test yourself? That is what the person on triage will have.</p>
+
+<h2>The decision for your team</h2>
+<div class="rule" id="TRACE-1">
+<p class="statement"><strong>TRACE-1.</strong> A failed sanity test leaves a trace and a screenshot. The hook that saves them runs before the hook that closes the context.</p>
+<dl>
+<dt>Why</dt><dd>The person on triage was not there when it failed. Without evidence they can only rerun and hope.</dd>
+<dt>Source</dt><dd><a href="https://playwright.dev/java/docs/trace-viewer">Trace viewer</a>, <a href="https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-java/src/main/java/io/cucumber/java/After.java">Cucumber After.java</a></dd>
+<dt>They will say</dt><dd>"Tracing every run slows the pack down."</dd>
+<dt>You answer</dt><dd>Measure it on your runner. We keep the file only for failures, and one saved rerun pays for it.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://playwright.dev/java/docs/trace-viewer">Playwright Java: Trace viewer</a>. Then read the hooks part of the <a href="https://cucumber.io/docs/cucumber/api/">Cucumber reference</a>.</p>
+<p>Anything unclear, or different in your team? Ask me in the chat. I'm your teacher for this course, so bring real examples, without employer names.</p>
+
+<p>Next: <a href="0012-the-two-stage-gate.html">Lesson 12: The two-stage gate</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+</body></html>

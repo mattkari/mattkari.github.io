@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reference: All decisions</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · <a href="cheat-sheet.html">Cheat sheet</a> · <a href="decisions.html">All decisions</a> · <a href="glossary.html">Glossary</a> · <a href="brief-corrections.html">Brief corrections</a> · <a href="interview-questions.html">Interview questions</a></nav>
+<h1>All decisions</h1>
+<p class="lede">One decision from each lesson, ready to present. The number links to the lesson.</p>
+<table><tr><th>ID</th><th>Decision</th><th>Lesson</th></tr>
+<tr><td><a href="#PURPOSE-1">PURPOSE-1</a></td><td>The sanity pack decides one thing: whether SIT testing may start on this build.</td><td><a href="../lessons/0001-what-the-pack-decides.html">1</a></td></tr>
+<tr><td><a href="#EVID-1">EVID-1</a></td><td>Every claim in the sanity document is marked as a source, an inference or a team choice.</td><td><a href="../lessons/0002-what-the-sources-prove.html">2</a></td></tr>
+<tr><td><a href="#RISK-1">RISK-1</a></td><td>Journeys that score 15 or more (likelihood 1 to 5 times impact 1 to 5) are candidates, and impact 5 is always discussed.</td><td><a href="../lessons/0003-risk-scoring.html">3</a></td></tr>
+<tr><td><a href="#CRIT-1">CRIT-1</a></td><td>A test enters the pack only if it meets C1 to C10. New tests run as candidates until they have met C8.</td><td><a href="../lessons/0004-ten-criteria.html">4</a></td></tr>
+<tr><td><a href="#LIST-1">LIST-1</a></td><td>The pack has at most 15 tests and 10 minutes. When it is full, a new test replaces one.</td><td><a href="../lessons/0005-choosing-and-trimming.html">5</a></td></tr>
+<tr><td><a href="#SELECT-1">SELECT-1</a></td><td>We look for sanity tests in the existing suite first, and record every choice in Xray with score, reason, approver and review date.</td><td><a href="../lessons/0006-finding-the-pack-in-an-existing-suite.html">6</a></td></tr>
+<tr><td><a href="#TAG-1">TAG-1</a></td><td>Sanity scenarios stay in their feature file and are selected by tag. Only checks that exist just for the pack get their own file.</td><td><a href="../lessons/0007-tags-or-a-folder.html">7</a></td></tr>
+<tr><td><a href="#ASSERT-1">ASSERT-1</a></td><td>Each journey test checks a business result that would be wrong if the function were broken.</td><td><a href="../lessons/0008-business-assertions.html">8</a></td></tr>
+<tr><td><a href="#FLAKY-1">FLAKY-1</a></td><td>No fixed sleeps. One retry at most, and every pass on a retry is logged. A flaky test is quarantined with an owner, a ticket and an end date.</td><td><a href="../lessons/0009-flaky-tests.html">9</a></td></tr>
+<tr><td><a href="#AUTH-1">AUTH-1</a></td><td>Each test gets its own BrowserContext. S03 signs in through the UI. Stage 2 signs in once per run and keeps the state in memory.</td><td><a href="../lessons/0010-isolation-and-sign-in.html">10</a></td></tr>
+<tr><td><a href="#TRACE-1">TRACE-1</a></td><td>A failed sanity test leaves a trace and a screenshot. The hook that saves them runs before the hook that closes the context.</td><td><a href="../lessons/0011-tags-hooks-and-traces.html">11</a></td></tr>
+<tr><td><a href="#GATE-1">GATE-1</a></td><td>Stage 2 starts only if Stage 1 passes, and each stage fails when fewer scenarios ran than expected.</td><td><a href="../lessons/0012-the-two-stage-gate.html">12</a></td></tr>
+<tr><td><a href="#MIRROR-1">MIRROR-1</a></td><td>The deployment pipeline triggers the pack with <code>strategy: mirror</code>, and regression is in a later stage.</td><td><a href="../lessons/0013-connecting-the-gate.html">13</a></td></tr>
+<tr><td><a href="#PASS-1">PASS-1</a></td><td>100% of active tests must pass. Anything else needs a named approver, a reason and an expiry date.</td><td><a href="../lessons/0014-pass-rule-and-exceptions.html">14</a></td></tr>
+<tr><td><a href="#KEEP-1">KEEP-1</a></td><td>The gate goes live after a trial in which every failure was explained. Each measure has a limit and a named reaction.</td><td><a href="../lessons/0015-rollout-and-maintenance.html">15</a></td></tr>
+<tr><td><a href="#PRESENT-1">PRESENT-1</a></td><td>Every open question goes to the meeting as a proposal with a reason and one person who decides.</td><td><a href="../lessons/0016-presenting-the-decisions.html">16</a></td></tr>
+<tr><td><a href="#STEPS-1">STEPS-1</a></td><td>A sanity scenario has 3 to 5 steps, one action and one business outcome. More than 7 steps, or more than 60 seconds, needs a reason in the review.</td><td><a href="../lessons/0017-anatomy-of-a-sanity-scenario.html">17</a></td></tr>
+</table>
+<h2>Decisions you wrote</h2>
+<p>These come from the exercises and are stored only in this browser. Copy them somewhere safe before you clear its data.</p>
+<div class="mydecisions"></div>
+<h2>In full</h2>
+<div class="rule" id="PURPOSE-1">
+<p class="statement"><strong>PURPOSE-1.</strong> The sanity pack decides one thing: whether SIT testing may start on this build.</p>
+<dl>
+<dt>Why</dt><dd>A suite with two purposes grows until it does neither well.</dd>
+<dt>Source</dt><dd><a href="https://www.fca.org.uk/publications/multi-firm-reviews/implementing-technology-change">FCA review, Annex C</a>; <a href="https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf">CTFL v4.0.1, section 5.1.3</a>, which names "all smoke tests have passed" as an example of an entry criterion</dd>
+<dt>They will say</dt><dd>"It found no defects this month, so it is useless."</dd>
+<dt>You answer</dt><dd>It is an entry check, not a defect hunt. Count the testing hours it saved after bad deployments.</dd>
+</dl>
+</div>
+<div class="rule" id="EVID-1">
+<p class="statement"><strong>EVID-1.</strong> Every claim in the sanity document is marked as a source, an inference or a team choice.</p>
+<dl>
+<dt>Why</dt><dd>A reader who finds one overstated source stops trusting the others.</dd>
+<dt>Source</dt><dd>Team choice. The corrections are listed in <a href="../reference/brief-corrections.html">Brief corrections</a></dd>
+<dt>They will say</dt><dd>"If it is only a team choice, why should we follow it?"</dd>
+<dt>You answer</dt><dd>Because we agreed on it, we know why, and we will review it every quarter.</dd>
+</dl>
+</div>
+<div class="rule" id="RISK-1">
+<p class="statement"><strong>RISK-1.</strong> Journeys that score 15 or more (likelihood 1 to 5 times impact 1 to 5) are candidates, and impact 5 is always discussed.</p>
+<dl>
+<dt>Why</dt><dd>It gives a visible, repeatable order, and a rare total failure cannot slip out unseen.</dd>
+<dt>Source</dt><dd>The multiplication: <a href="https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf">CTFL v4.0.1, section 5.2.3</a>. Scales, threshold and the impact 5 rule: Team choice</dd>
+<dt>They will say</dt><dd>"You picked the numbers to get the list you wanted."</dd>
+<dt>You answer</dt><dd>Then change them. Here is the evidence for each score, and here is what would enter or leave.</dd>
+</dl>
+</div>
+<div class="rule" id="CRIT-1">
+<p class="statement"><strong>CRIT-1.</strong> A test enters the pack only if it meets C1 to C10. New tests run as candidates until they have met C8.</p>
+<dl>
+<dt>Why</dt><dd>One exception for a favourite test makes every later "no" personal.</dd>
+<dt>Source</dt><dd>C1, C5: <a href="https://www.fca.org.uk/publications/multi-firm-reviews/implementing-technology-change">FCA</a>. C6: <a href="https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTAL-TAE_Syllabus_v2.0.pdf">CTAL-TAE 1.1.1</a>. C9: <a href="https://playwright.dev/java/docs/browser-contexts">Playwright isolation</a>. Requiring all ten: Team choice</dd>
+<dt>They will say</dt><dd>"Ten criteria is bureaucracy."</dd>
+<dt>You answer</dt><dd>C1 settles most cases. The others stop the three things that kill gates: duplicates, flakiness and slowness.</dd>
+</dl>
+</div>
+<div class="rule" id="LIST-1">
+<p class="statement"><strong>LIST-1.</strong> The pack has at most 15 tests and 10 minutes. When it is full, a new test replaces one.</p>
+<dl>
+<dt>Why</dt><dd>Without a fixed budget the pack turns into a second regression suite.</dd>
+<dt>Source</dt><dd>Team choice. The brief is right that no source sets a number</dd>
+<dt>They will say</dt><dd>"Why not 20?"</dd>
+<dt>You answer</dt><dd>Tell me which decision the extra five would change. If they would, we raise the limit for that reason.</dd>
+</dl>
+</div>
+<div class="rule" id="SELECT-1">
+<p class="statement"><strong>SELECT-1.</strong> We look for sanity tests in the existing suite first, and record every choice in Xray with score, reason, approver and review date.</p>
+<dl>
+<dt>Why</dt><dd>A reused test has a history and one version to maintain. A record stops the same discussion from starting again next quarter.</dd>
+<dt>Source</dt><dd>Order and risk: <a href="https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf">CTFL v4.0.1, sections 5.1.5 and 5.2.3</a>. The six steps and the record: Team choice</dd>
+<dt>They will say</dt><dd>"We already have tests tagged as smoke. Just use those."</dd>
+<dt>You answer</dt><dd>Some of them only check that a message appears. We read each one, and here is the reason for every yes and no.</dd>
+</dl>
+</div>
+<div class="rule" id="TAG-1">
+<p class="statement"><strong>TAG-1.</strong> Sanity scenarios stay in their feature file and are selected by tag. Only checks that exist just for the pack get their own file.</p>
+<dl>
+<dt>Why</dt><dd>There is one version of each test, its history survives, and a change to the pack is one line.</dd>
+<dt>Source</dt><dd><a href="https://cucumber.io/docs/gherkin/reference/">Gherkin reference</a>. Duplication as a risk: <a href="https://lepebina.github.io/maintaining.pdf">Binamungu et al. (2018)</a>. Choosing tags for the pack: an inference, and a rule in the brief (section 6)</dd>
+<dt>They will say</dt><dd>"A folder is simpler."</dd>
+<dt>You answer</dt><dd>It is, on the first day. After that, every change to a shared test must be made twice or moved.</dd>
+</dl>
+</div>
+<div class="rule" id="ASSERT-1">
+<p class="statement"><strong>ASSERT-1.</strong> Each journey test checks a business result that would be wrong if the function were broken.</p>
+<dl>
+<dt>Why</dt><dd>A confirmation message is written by the page. It can appear when nothing was saved.</dd>
+<dt>Source</dt><dd>Oracles: <a href="https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTAL-TAE_Syllabus_v2.0.pdf">CTAL-TAE 1.1.1</a>. Support: <a href="https://www.cs.umd.edu/~atif/papers/MemonTSE2005.pdf">Memon and Xie (2005)</a>. Requiring a business result: an inference</dd>
+<dt>They will say</dt><dd>"That makes the tests slower and harder to maintain."</dd>
+<dt>You answer</dt><dd>A few seconds each. A quick check that cannot fail costs us a day of testing on a broken build.</dd>
+</dl>
+</div>
+<div class="rule" id="FLAKY-1">
+<p class="statement"><strong>FLAKY-1.</strong> No fixed sleeps. One retry at most, and every pass on a retry is logged. A flaky test is quarantined with an owner, a ticket and an end date.</p>
+<dl>
+<dt>Why</dt><dd>People stop reading failures when some of them mean nothing.</dd>
+<dt>Source</dt><dd>Sleeps: <a href="https://playwright.dev/java/docs/api/class-page#page-wait-for-timeout">Playwright API</a>. Quarantine: <a href="https://martinfowler.com/articles/nonDeterminism.html">Fowler</a>, an expert article. One retry and the end date: Team choice</dd>
+<dt>They will say</dt><dd>"A retry hides real defects."</dd>
+<dt>You answer</dt><dd>It can. So we allow one, we count it, and a test that needs it twice in a week goes to quarantine.</dd>
+</dl>
+</div>
+<div class="rule" id="AUTH-1">
+<p class="statement"><strong>AUTH-1.</strong> Each test gets its own BrowserContext. S03 signs in through the UI. Stage 2 signs in once per run and keeps the state in memory.</p>
+<dl>
+<dt>Why</dt><dd>Failures and session data stay inside one test, and no session ends up in the artifacts.</dd>
+<dt>Source</dt><dd><a href="https://playwright.dev/java/docs/browser-contexts">Isolation</a> and <a href="https://playwright.dev/java/docs/auth">Authentication</a>. Keeping it in memory: Team choice</dd>
+<dt>They will say</dt><dd>"S03 already logs in. Why do it twice?"</dd>
+<dt>You answer</dt><dd>S03 tests the login. Stage 2 only needs to be signed in, and it runs in another job.</dd>
+</dl>
+</div>
+<div class="rule" id="TRACE-1">
+<p class="statement"><strong>TRACE-1.</strong> A failed sanity test leaves a trace and a screenshot. The hook that saves them runs before the hook that closes the context.</p>
+<dl>
+<dt>Why</dt><dd>The person on triage was not there when it failed. Without evidence they can only rerun and hope.</dd>
+<dt>Source</dt><dd><a href="https://playwright.dev/java/docs/trace-viewer">Trace viewer</a>, <a href="https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-java/src/main/java/io/cucumber/java/After.java">Cucumber After.java</a></dd>
+<dt>They will say</dt><dd>"Tracing every run slows the pack down."</dd>
+<dt>You answer</dt><dd>Measure it on your runner. We keep the file only for failures, and one saved rerun pays for it.</dd>
+</dl>
+</div>
+<div class="rule" id="GATE-1">
+<p class="statement"><strong>GATE-1.</strong> Stage 2 starts only if Stage 1 passes, and each stage fails when fewer scenarios ran than expected.</p>
+<dl>
+<dt>Why</dt><dd>One cause should give one red result, and an empty run must never look like a pass.</dd>
+<dt>Source</dt><dd>Stages: <a href="https://docs.gitlab.com/ci/pipelines/">GitLab</a>. Deployment checks: <a href="https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTAL-TAE_Syllabus_v2.0.pdf">CTAL-TAE 5.1.1</a>. The scenario count: Team choice, based on a test in this course</dd>
+<dt>They will say</dt><dd>"The count is one more thing to update."</dd>
+<dt>You answer</dt><dd>Yes, on purpose. Removing a test from a gate should need a visible change in the merge request.</dd>
+</dl>
+</div>
+<div class="rule" id="MIRROR-1">
+<p class="statement"><strong>MIRROR-1.</strong> The deployment pipeline triggers the pack with <code>strategy: mirror</code>, and regression is in a later stage.</p>
+<dl>
+<dt>Why</dt><dd>Without it the trigger job is green before the first test starts.</dd>
+<dt>Source</dt><dd><a href="https://docs.gitlab.com/ci/yaml/#triggerstrategy">GitLab: trigger:strategy</a>. The trap: <a href="https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTAL-TAE_Syllabus_v2.0.pdf">CTAL-TAE 5.1.1</a></dd>
+<dt>They will say</dt><dd>"Why should a UI test block the deployment pipeline?"</dd>
+<dt>You answer</dt><dd>It blocks what comes after the deployment. Nobody should spend a day testing a build that cannot save a case.</dd>
+</dl>
+</div>
+<div class="rule" id="PASS-1">
+<p class="statement"><strong>PASS-1.</strong> 100% of active tests must pass. Anything else needs a named approver, a reason and an expiry date.</p>
+<dl>
+<dt>Why</dt><dd>A percentage lets the most important failure hide among the passes.</dd>
+<dt>Source</dt><dd>Entry criteria: <a href="https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf">CTFL 5.1.3</a>. The 100% rule and the exception record: Team choice</dd>
+<dt>They will say</dt><dd>"One flaky test will hold everyone up."</dd>
+<dt>You answer</dt><dd>It gets one retry, then triage, then quarantine. That takes minutes if the owner is named.</dd>
+</dl>
+</div>
+<div class="rule" id="KEEP-1">
+<p class="statement"><strong>KEEP-1.</strong> The gate goes live after a trial in which every failure was explained. Each measure has a limit and a named reaction.</p>
+<dl>
+<dt>Why</dt><dd>Trust is lost in one bad week and takes months to rebuild.</dd>
+<dt>Source</dt><dd>Definition of flaky: <a href="https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html">Google Testing Blog</a>. The length of the trial, the limits and the quarterly review: Team choice</dd>
+<dt>They will say</dt><dd>"Two weeks without blocking is two weeks wasted."</dd>
+<dt>You answer</dt><dd>We learn which tests lie before they can block anyone. And we can shorten it by running more often.</dd>
+</dl>
+</div>
+<div class="rule" id="PRESENT-1">
+<p class="statement"><strong>PRESENT-1.</strong> Every open question goes to the meeting as a proposal with a reason and one person who decides.</p>
+<dl>
+<dt>Why</dt><dd>A meeting can correct a proposal in minutes. An open question becomes the next meeting.</dd>
+<dt>Source</dt><dd>Team choice</dd>
+<dt>They will say</dt><dd>"You have already decided everything."</dd>
+<dt>You answer</dt><dd>Nothing is final. These are defaults, so that we can discuss the ones you disagree with.</dd>
+</dl>
+</div>
+<div class="rule" id="STEPS-1">
+<p class="statement"><strong>STEPS-1.</strong> A sanity scenario has 3 to 5 steps, one action and one business outcome. More than 7 steps, or more than 60 seconds, needs a reason in the review.</p>
+<dl>
+<dt>Why</dt><dd>A long scenario is harder to read, and one red result does not say what broke.</dd>
+<dt>Source</dt><dd>3 to 5: <a href="https://cucumber.io/docs/gherkin/reference/">Gherkin reference</a>. Test size and flakiness: <a href="https://testing.googleblog.com/2017/04/where-do-our-flaky-tests-come-from.html">Google (2017)</a>, <a href="https://arxiv.org/abs/2409.10062">Berndt et al. (2024)</a>. The limits of 7 steps and 60 seconds: Team choice</dd>
+<dt>They will say</dt><dd>"Our journey needs fifteen steps."</dd>
+<dt>You answer</dt><dd>Then most of them are clicks, or it is more than one journey. Move the clicks into step code, and let the start state be a <code>Given</code>.</dd>
+</dl>
+</div>
+</main>
+<script src="../assets/my-decisions.js"></script>
+</body></html>

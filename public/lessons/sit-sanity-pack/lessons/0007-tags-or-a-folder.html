@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 7: Tags or a sanity folder?</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 7 of 17 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../reference/brief-corrections.html">Brief corrections</a></nav>
+
+<h1>Tags or a sanity folder?</h1>
+<p class="lede">Someone will ask why the pack is not simply a folder. It is a fair question, and the folder has real advantages. Know them before you argue against it.</p>
+<p>First, the honest summary. I found <strong>no study that compares tags with folders</strong> for a sanity pack. What exists is tool documentation, one survey about duplicated scenarios, and what I could test here. Together they support tags, but the decision is yours.</p>
+
+<h2>The evidence</h2>
+<table>
+<tr><th>Evidence</th><th>Label</th></tr>
+<tr><td>Tags group features "independent of your file and directory structure" (<a href="https://cucumber.io/docs/gherkin/reference/">Gherkin reference</a>). Their first listed purpose is "running a subset of scenarios" (<a href="https://cucumber.io/docs/cucumber/api/">Cucumber reference</a>).</td><td>Source says</td></tr>
+<tr><td>A feature exists "to group related scenarios" of one software feature (<a href="https://cucumber.io/docs/gherkin/reference/">Gherkin reference</a>). "Sanity" is not a feature. It is a reason to run.</td><td>First half: source. Second: we infer</td></tr>
+<tr><td>Suites "based on their purpose, such as smoke testing or regression testing" are common practice (<a href="https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTAL-TAE_Syllabus_v2.0.pdf">CTAL-TAE 5.1.2</a>). The syllabus does not say how to mark them.</td><td>Source says, but it supports both options</td></tr>
+<tr><td>In a survey of 75 BDD practitioners, 61% said that duplication can make specifications hard to extend and change, and 49% that it can slow down execution (<a href="https://lepebina.github.io/maintaining.pdf">Binamungu et al., 2018</a>).</td><td>Source says. These are opinions, not measurements</td></tr>
+<tr><td>So copying scenarios into a folder is a risk.</td><td>We infer</td></tr>
+<tr><td>I moved S08 into a <code>sanity/</code> feature. Its name in the report changed from "Stage 2, do the critical journeys work? - Calculate a price" to "Sanity pack - Calculate a price".</td><td>Tested</td></tr>
+</table>
+<p>The last row matters for lesson 6. Any tool that follows a test by its name sees a new test with no history, so your 30 runs for C8 start again.</p>
+
+<h2>What a folder forces you to do</h2>
+<p>Most of the pack already exists in regression. In lesson 6 it was 12 of 13 tests. To fill a folder you must do one of two things:</p>
+<ul>
+<li><strong>Copy.</strong> Two versions. One day the expected price changes, someone updates one of them, and the gate disagrees with regression.</li>
+<li><strong>Move.</strong> One version, but the pricing feature no longer contains its main scenario. When the test leaves the pack, you move it back.</li>
+</ul>
+<p>A tag does neither. Joining or leaving the pack is one changed line.</p>
+
+<h2>The risks of tags</h2>
+<table>
+<tr><th>Risk</th><th>What I saw</th><th>Protection</th></tr>
+<tr><td>A mistyped tag</td><td>Nothing ran, and the build was green. A mistyped <em>folder</em> failed at once</td><td>Count what ran (<code>ci/check-ran.sh</code>)</td></tr>
+<tr><td>A tag on a shared Feature</td><td>I wanted one scenario and got all three, because tags are inherited</td><td>Tag the scenario, not the Feature</td></tr>
+<tr><td>Anyone can add <code>@sanity</code></td><td><code>check-ran.sh</code> does not notice, because it only looks for too few</td><td>Exact count, or a reviewed list</td></tr>
+<tr><td>Nobody sees the whole pack</td><td>It is spread over many files</td><td>The same list, made by a dry-run</td></tr>
+</table>
+<p>The third row is the folder's best argument. GitLab can require an owner's approval for changes to "specific files and directories" (<a href="https://docs.gitlab.com/user/project/codeowners/">Code Owners</a>, Premium and Ultimate). With a folder, that is one line of setup. Tags spread over many files have no such path.</p>
+
+<h2>Get the folder's advantage back</h2>
+<p>Keep a list of the pack in one file, and let the pipeline compare it with the tags:</p>
+<pre class="good"><code>mvn -q test -Dcucumber.execution.dry-run=true \
+    "-Dcucumber.filter.tags=@sanity and not @quarantine" \
+    -Dcucumber.plugin=json:target/pack.json
+python3 inventory/list_scenarios.py target/pack.json &gt; target/pack.csv
+diff ci/sanity-pack.csv target/pack.csv     # fails if the pack changed</code></pre>
+<p>Create <code>ci/sanity-pack.csv</code> once, with the same two commands. I tested the comparison: one extra <code>@sanity</code> made <code>diff</code> fail and name the new scenario. Now a change to the pack needs a change to one file. That file can have a code owner, and everyone can read the whole pack in it.</p>
+
+<h2>When a separate file is right</h2>
+<ul>
+<li><strong>Tests that exist only for the pack.</strong> S01 and S02 check the deployment, not a business feature. Give them <code>features/deployment/</code>, and tag them too.</li>
+<li><strong>A pack in its own project</strong>, run by another team. Then there is nothing to share.</li>
+</ul>
+<p>The practice project keeps its scenarios in one file per stage. That works only because it has no regression suite. Do not copy that layout.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+<fieldset class="q"><p>1. What does Cucumber itself say about tags?</p>
+<button data-why="The opposite: they are independent of it.">They must follow the folder structure</button>
+<button data-right data-why="So a pack can cut across features without moving a file.">They are independent of the folders</button>
+<button data-why="Nothing in the documentation says that.">They should replace all the folders</button>
+</fieldset>
+<fieldset class="q"><p>2. What is the strongest argument for a folder?</p>
+<button data-right data-why="With tags you need a reviewed list to get the same control.">An owner can approve its changes</button>
+<button data-why="The location has no effect on the speed.">Its scenarios run faster than others</button>
+<button data-why="It can filter by tag as well.">Cucumber can only filter by folder</button>
+</fieldset>
+<fieldset class="q"><p>3. You put <code>@sanity</code> on a Feature with twelve scenarios. What runs?</p>
+<button data-why="Order plays no part.">Only the first scenario in it</button>
+<button data-why="Their own tags do not protect them.">Only those that have no tag</button>
+<button data-right data-why="Tags are inherited, so eleven variations enter the gate.">All of the scenarios in it</button>
+</fieldset>
+<fieldset class="q"><p>4. The survey found that 61% see a problem with duplication. What may you claim?</p>
+<button data-why="The figure counts opinions, not time.">Duplication makes a suite 61% slower</button>
+<button data-right data-why="And you add that applying it to a sanity folder is your inference.">Many practitioners report it as harmful</button>
+<button data-why="The survey never asked about folders.">Folders are proven to be worse</button>
+</fieldset>
+
+<h2>Exercise</h2>
+<p>A colleague says: "Put the pack in <code>features/sanity/</code>. Then everybody can see it, and nobody can change it without us." Both points are true. Write your decision and an answer that takes them seriously.</p><div class="rulecheck" data-id="TAG-2"></div>
+<p>The checker looks at form only, and keeps a finished decision in this browser. Paste it into our chat and I will review the content.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<p><strong>Decision:</strong> Sanity scenarios stay in their feature and get a tag, and <code>ci/sanity-pack.csv</code> lists the whole pack. <strong>Why:</strong> a folder would need copies or moves of scenarios that regression also uses. <strong>Source:</strong> the Gherkin reference link. <strong>Objection:</strong> "A folder is visible and protected." <strong>Answer:</strong> You are right about both, so the list gives us the same: one file to read, with one owner, and the pipeline fails if the tags disagree with it.</p>
+</details>
+
+<h2>The decision for your team</h2>
+<div class="rule" id="TAG-1">
+<p class="statement"><strong>TAG-1.</strong> Sanity scenarios stay in their feature file and are selected by tag. Only checks that exist just for the pack get their own file.</p>
+<dl>
+<dt>Why</dt><dd>There is one version of each test, its history survives, and a change to the pack is one line.</dd>
+<dt>Source</dt><dd><a href="https://cucumber.io/docs/gherkin/reference/">Gherkin reference</a>. Duplication as a risk: <a href="https://lepebina.github.io/maintaining.pdf">Binamungu et al. (2018)</a>. Choosing tags for the pack: an inference, and a rule in the brief (section 6)</dd>
+<dt>They will say</dt><dd>"A folder is simpler."</dd>
+<dt>You answer</dt><dd>It is, on the first day. After that, every change to a shared test must be made twice or moved.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://cucumber.io/docs/gherkin/reference/">Cucumber: Gherkin reference</a>, the section "Feature". Then "Problems of Duplication" in <a href="https://lepebina.github.io/maintaining.pdf">Binamungu, Embury and Konstantinou (2018)</a>, half a page.</p>
+<p>Anything unclear, or different in your team? Ask me in the chat. I'm your teacher for this course, so bring real examples, without employer names.</p>
+
+<p>Next: <a href="0008-business-assertions.html">Lesson 8: Business assertions</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/decision-check.js"></script>
+</body></html>

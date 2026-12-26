@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIT sanity pack course</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body><main>
+<h1>Designing and building a SIT sanity pack</h1>
+<p class="lede">Sixteen short lessons and one extra. Each one takes a decision from the brief, checks its source, and prepares you for the first objection.</p>
+<p>Stack: Playwright for Java, Cucumber 7 on JUnit 5, PicoContainer, Maven and GitLab CI. The application stays [TBC].</p>
+<h2>Lessons</h2>
+<ol class="lessons">
+<li data-ex="PURPOSE-2"><a href="lessons/0001-what-the-pack-decides.html">What the pack decides</a><br><span class="soft">A go/no-go check on the deployment, and what "sanity" means here.</span></li>
+<li data-ex="EVID-2"><a href="lessons/0002-what-the-sources-prove.html">What your sources really prove</a><br><span class="soft">Evidence, inference and team choice: three labels for every claim.</span></li>
+<li><a href="lessons/0003-risk-scoring.html">Scoring risk</a><br><span class="soft">Likelihood × impact, what ISTQB says about it, and what the threshold leaves out.</span></li>
+<li data-ex="CRIT-2"><a href="lessons/0004-ten-criteria.html">Ten criteria, and what each one stops</a><br><span class="soft">C1 to C10 as a filter, two tensions between them, and the order to ask them in.</span></li>
+<li data-ex="LIST-2"><a href="lessons/0005-choosing-and-trimming.html">Choosing and trimming the list</a><br><span class="soft">S01 to S11 under a budget, and what to cut when the pack is full.</span></li>
+<li><a href="lessons/0006-finding-the-pack-in-an-existing-suite.html">Finding the sanity pack in an existing suite</a><br><span class="soft">Six steps from 60 scenarios to a shortlist, with a record you can defend in Xray.</span></li>
+<li data-ex="TAG-2"><a href="lessons/0007-tags-or-a-folder.html">Tags or a sanity folder?</a><br><span class="soft">The evidence for tags, the risks they bring, and when a separate file is right.</span></li>
+<li><a href="lessons/0008-business-assertions.html">Business assertions</a><br><span class="soft">What a test must check, shown on a save that never happened.</span></li>
+<li><a href="lessons/0009-flaky-tests.html">Flaky tests: wait, retry, quarantine</a><br><span class="soft">No sleeps, one logged retry, and a quarantine with a time limit.</span></li>
+<li data-ex="AUTH-2"><a href="lessons/0010-isolation-and-sign-in.html">Isolation, locators and saved sign-in</a><br><span class="soft">One context per test, and why Stage 2 cannot reuse the login from S03.</span></li>
+<li><a href="lessons/0011-tags-hooks-and-traces.html">Tags, hooks and traces</a><br><span class="soft">Tag expressions, hook order, PicoContainer scope and two gaps in the trace hook.</span></li>
+<li><a href="lessons/0012-the-two-stage-gate.html">The two-stage gate</a><br><span class="soft">Stage 1 before Stage 2, and the mistyped tag that turns the gate green.</span></li>
+<li data-ex="MIRROR-2"><a href="lessons/0013-connecting-the-gate.html">Connecting the gate to the deployment</a><br><span class="soft"><code>strategy: mirror</code>, the trial period, and what still needs a human.</span></li>
+<li data-ex="PASS-2"><a href="lessons/0014-pass-rule-and-exceptions.html">Pass rule, triage and exceptions</a><br><span class="soft">100% of active tests, four kinds of failure, and exceptions that expire.</span></li>
+<li data-ex="KEEP-2"><a href="lessons/0015-rollout-and-maintenance.html">Rollout and maintenance</a><br><span class="soft">What a two-week trial can show, and four measures with a reaction each.</span></li>
+<li><a href="lessons/0016-presenting-the-decisions.html">Presenting the decisions</a><br><span class="soft">Turn six open questions into six proposals, and rehearse the hard answers.</span></li>
+<li><a href="lessons/0017-anatomy-of-a-sanity-scenario.html">Anatomy of a sanity scenario</a><br><span class="soft">Extra lesson. Read it after lesson 8. What a scenario must contain, and how long it should be.</span></li>
+</ol>
+<h2>Practice and reference</h2>
+<ul>
+<li><a href="review.html">Mixed review</a>: eight random questions from all lessons. Try it a few days after a lesson.</li>
+<li><a href="reference/brief-corrections.html">Brief corrections</a>: what to fix in the brief before you present it.</li>
+<li><a href="reference/decisions.html">All decisions</a>: every decision in full, plus the ones you wrote.</li>
+<li><a href="reference/cheat-sheet.html">Cheat sheet</a>: the pack on one page.</li>
+<li><a href="reference/selection-checklist.html">Selection checklist</a>: find the pack in your own suite, step by step. One page to print.</li>
+<li><a href="reference/interview-questions.html">Interview questions</a>: questions to answer aloud.</li>
+<li><a href="reference/glossary.html">Glossary</a>: the words of this course.</li>
+<li>Practice inventory: 60 synthetic scenarios for lesson 6, in the <code>practice/inventory/</code> folder.</li>
+<li>Practice project: S01, S02, S03, S07 and S08 as a working two-stage gate, in the <code>practice/</code> folder. Start with its <code>README.md</code>.</li>
+</ul>
+</main>
+<script src="assets/my-decisions.js"></script>
+</body></html>

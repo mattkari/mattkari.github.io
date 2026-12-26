@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 8: Business assertions</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 8 of 17 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../reference/brief-corrections.html">Brief corrections</a></nav>
+
+<h1>Business assertions</h1>
+<p class="lede">"The page loaded" and "the case was saved" are different claims. Only one of them is worth a gate.</p>
+<p>In the practice project you can break the demo shop on purpose. With <code>-Dfault=lost-save</code> the shop still says thank you, but the message never reaches the server.</p>
+<p class="tag bad">Checks the page</p>
+<pre class="bad"><code>messages.send(subject, text);
+assertThat(messages.confirmation()).isVisible();   // passes: "Thanks for your message!"</code></pre>
+<p class="tag good">Checks the business result</p>
+<pre class="good"><code>messages.openList();
+assertThat(messages.row(reference)).isVisible();   // fails: nothing was saved
+messages.openDetails(reference);
+assertThat(test.page()).hasURL(Pattern.compile("/account/messages/[0-9a-z]{20,}$"));
+
+test.page().reload();   // now the values must come from the server
+assertThat(messages.text(text)).isVisible();</code></pre>
+<p>I ran it. The confirmation check passed and the second check failed. A pack with only the first check would have let testing start on a build that loses data.</p>
+
+<h2>Three questions for each test</h2>
+<ol>
+<li><strong>What did the user want?</strong> A saved case, not a green message.</li>
+<li><strong>Where does the expected value come from?</strong> S08 has $36.03 written in the feature file. If the test calculated it from prices on the page, a wrong price would give a wrong total and a green test.</li>
+<li><strong>Would it notice if the data were gone?</strong> Reload, or open the record again.</li>
+</ol>
+
+<h2>What the research does and does not say</h2>
+<p>In <a href="https://www.cs.umd.edu/~atif/papers/MemonTSE2005.pdf">Memon and Xie</a>, the weakest oracle looked only at the widget being used. The next level looked at the whole active window. 100 tests with that second oracle found more than 2,000 with the first. So it is evidence for <em>looking at more than one element</em>. The brief's "check business results" goes a step further. I think it is right, but it is an inference, and the study excludes applications with complex business logic.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+<fieldset class="q"><p>1. Why does S07 reload the page before checking the values?</p>
+<button data-why="Playwright&#x27;s assertions already wait for that.">So that the page is stable first</button>
+<button data-right data-why="Before the reload, the page may only be showing what you typed.">So that they come from the server</button>
+<button data-why="A reload does not clear cookies.">So that the browser clears its cookies</button>
+</fieldset>
+<fieldset class="q"><p>2. Which expected value makes S08 a real check?</p>
+<button data-why="A wrong price then gives a wrong total that still matches.">Price on page times three</button>
+<button data-why="Almost every wrong price passes.">Any total greater than zero</button>
+<button data-right data-why="The oracle is independent of the system under test.">A total from the feature</button>
+</fieldset>
+<fieldset class="q"><p>3. S05 opens each main page and checks its heading. Is that enough?</p>
+<button data-right data-why="A page with a heading and an empty table is a typical broken service.">No, it should also show data</button>
+<button data-why="Uniqueness is not the problem. An empty page has a heading too.">Yes, because headings are always unique</button>
+<button data-why="The brief itself asks for &quot;opens and shows data&quot;.">Yes, because navigation is not business</button>
+</fieldset>
+
+<h2>Exercise</h2>
+<p>In <code>practice/</code>, run the save test against the simulated fault:</p>
+<pre><code>mvn test -Dcucumber.filter.tags=@S07 -Dfault=lost-save</code></pre>
+<p>Which step fails, and which passed before it? Then comment out everything in <code>checkSavedMessage()</code> after <code>openList()</code> and run it again. You now have a green test and lost data. Undo the change, and try <code>-Dfault=price</code> with <code>@S08</code>.</p>
+
+<h2>The decision for your team</h2>
+<div class="rule" id="ASSERT-1">
+<p class="statement"><strong>ASSERT-1.</strong> Each journey test checks a business result that would be wrong if the function were broken.</p>
+<dl>
+<dt>Why</dt><dd>A confirmation message is written by the page. It can appear when nothing was saved.</dd>
+<dt>Source</dt><dd>Oracles: <a href="https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTAL-TAE_Syllabus_v2.0.pdf">CTAL-TAE 1.1.1</a>. Support: <a href="https://www.cs.umd.edu/~atif/papers/MemonTSE2005.pdf">Memon and Xie (2005)</a>. Requiring a business result: an inference</dd>
+<dt>They will say</dt><dd>"That makes the tests slower and harder to maintain."</dd>
+<dt>You answer</dt><dd>A few seconds each. A quick check that cannot fail costs us a day of testing on a broken build.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://www.cs.umd.edu/~atif/papers/MemonTSE2005.pdf">Memon and Xie (2005)</a>, Figure 10 and the paragraph above "Result 4". It is the clearest picture of weak checks against more tests.</p>
+<p>Anything unclear, or different in your team? Ask me in the chat. I'm your teacher for this course, so bring real examples, without employer names.</p>
+
+<p>Next: <a href="0009-flaky-tests.html">Lesson 9: Flaky tests: wait, retry, quarantine</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+</body></html>

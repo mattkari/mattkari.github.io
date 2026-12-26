@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 9: Flaky tests: wait, retry, quarantine</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 9 of 17 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../reference/brief-corrections.html">Brief corrections</a></nav>
+
+<h1>Flaky tests: wait, retry, quarantine</h1>
+<p class="lede">One flaky test out of eleven teaches people to press "retry" without looking. After that, the gate is decoration.</p>
+<p>Small rates add up. If each test fails 2% of the time for no reason, a pack of 5 fails 10% of its runs, 11 tests 20%, and 15 tests 26%. (That assumes independent failures.)</p>
+<h2>First, wait for the right thing</h2>
+<p>Romano and colleagues studied 235 flaky UI tests, 152 from web and 83 from mobile projects. About 45% were async wait problems, and 52% among the web tests (<a href="https://arxiv.org/abs/2103.02669">Table I</a>). The brief's numbers are right. The ban on sleeps is not from this paper, though: some of the fixes it found <em>were</em> longer delays. For the ban, cite Playwright: "Tests that wait for time are inherently flaky" (<a href="https://playwright.dev/java/docs/api/class-page#page-wait-for-timeout">waitForTimeout</a>).</p>
+<p>No sleep is needed for a race. Test S06 in the practice project searches and then counts:</p>
+<p class="tag bad">Reads once</p>
+<pre class="bad"><code>assertEquals(1, shop.products().count());   // sometimes still the 9 old products</code></pre>
+<p class="tag good">Retries</p>
+<pre class="good"><code>assertThat(shop.products()).hasCount(1);</code></pre>
+<p>The old list stays for about 150 ms. I ran the bad version 12 times on a quiet machine: 8 failures. Then 12 times while other tests kept the machine busy: none. "It passes for me" proves nothing. The fixed version passed 12 of 12.</p>
+
+<h2>Then, one retry that leaves a mark</h2>
+<p>With <code>-Dsurefire.rerunFailingTestsCount=1</code>, a test that passes the second time is "counted as a flaky test" and the build succeeds, with <code>Flakes: 1</code> in the summary (<a href="https://maven.apache.org/surefire/maven-surefire-plugin/examples/rerun-failing-tests.html">Surefire</a>). I checked that this works with Cucumber scenarios. A retry on the whole GitLab job would hide that line.</p>
+
+<h2>Last, quarantine</h2>
+<p>Fowler's advice is to place such tests in quarantine, "but fix quarantined tests quickly", with a limit on number or time (<a href="https://martinfowler.com/articles/nonDeterminism.html">Eradicating Non-Determinism in Tests</a>). While S06 is out, nobody checks search. The brief's rule to test it by hand is what makes quarantine honest.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+<fieldset class="q"><p>1. What is wrong with <code>assertEquals(1, products.count())</code>?</p>
+<button data-right data-why="The count is read one time, and the old list may still be there.">It compares only once</button>
+<button data-why="It does not wait at all.">It waits too long</button>
+<button data-why="That is not what makes it flaky.">It ignores hidden products</button>
+</fieldset>
+<fieldset class="q"><p>2. A test fails, then passes on its retry. What do you do?</p>
+<button data-why="Then the retry has hidden a problem.">Nothing, because the pack is green</button>
+<button data-why="That is stricter than the brief, and one retry would be pointless.">Block, because one attempt has failed</button>
+<button data-right data-why="Count these. They are the pass-on-retry rate from section 9.">Continue, and log it as flaky</button>
+</fieldset>
+<fieldset class="q"><p>3. Which source supports the ban on fixed sleeps?</p>
+<button data-why="It describes fixes. Some of them were longer delays.">The flaky test study</button>
+<button data-right data-why="It marks &lt;code&gt;waitForTimeout&lt;/code&gt; as discouraged.">The Playwright API reference</button>
+<button data-why="It does not discuss sleeps.">The Foundation Level syllabus</button>
+</fieldset>
+<fieldset class="q"><p>4. From lesson 5: S08 failed because a product sold out. Which kind of failure is that?</p>
+<button data-right data-why="Not every random failure is a timing problem.">A problem with test data</button>
+<button data-why="The shop correctly refused to sell it.">A problem with the application</button>
+<button data-why="No amount of waiting brings the stock back.">A problem with the waiting</button>
+</fieldset>
+
+<h2>Exercise</h2>
+<p>S06 is in quarantine in the practice project. Run it a few times:</p>
+<pre><code>mvn test -Dcucumber.filter.tags=@S06</code></pre>
+<p>Then fix the step in <code>JourneySteps.java</code>, remove <code>@quarantine</code> from the scenario, and change the 2 in <code>ci/run-gate.sh</code> and <code>.gitlab-ci.yml</code> to 3. Run <code>sh ci/run-gate.sh</code>. How many green runs would you want to see before it may block again?</p>
+
+<h2>The decision for your team</h2>
+<div class="rule" id="FLAKY-1">
+<p class="statement"><strong>FLAKY-1.</strong> No fixed sleeps. One retry at most, and every pass on a retry is logged. A flaky test is quarantined with an owner, a ticket and an end date.</p>
+<dl>
+<dt>Why</dt><dd>People stop reading failures when some of them mean nothing.</dd>
+<dt>Source</dt><dd>Sleeps: <a href="https://playwright.dev/java/docs/api/class-page#page-wait-for-timeout">Playwright API</a>. Quarantine: <a href="https://martinfowler.com/articles/nonDeterminism.html">Fowler</a>, an expert article. One retry and the end date: Team choice</dd>
+<dt>They will say</dt><dd>"A retry hides real defects."</dd>
+<dt>You answer</dt><dd>It can. So we allow one, we count it, and a test that needs it twice in a week goes to quarantine.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://martinfowler.com/articles/nonDeterminism.html">Martin Fowler: Eradicating Non-Determinism in Tests</a>. Read "Quarantine" and "Asynchronous Behavior". Google's <a href="https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html">post on its own flaky tests</a> has numbers you can quote.</p>
+<p>Anything unclear, or different in your team? Ask me in the chat. I'm your teacher for this course, so bring real examples, without employer names.</p>
+
+<p>Next: <a href="0010-isolation-and-sign-in.html">Lesson 10: Isolation, locators and saved sign-in</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+</body></html>

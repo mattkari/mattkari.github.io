@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 12: The two-stage gate</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 12 of 17 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../reference/brief-corrections.html">Brief corrections</a></nav>
+
+<h1>The two-stage gate</h1>
+<p class="lede">A gate has two ways to be wrong: red for no reason, and green for no reason. The second one is worse, because nobody looks.</p>
+<h2>Why two stages</h2>
+<p>Stage 1 asks: is this the right build, is it up, can we sign in? If not, every journey fails for the same reason, and you get eleven red tests for one cause. GitLab does the stopping: "If any job in a stage fails, the next stage is not (usually) executed" (<a href="https://docs.gitlab.com/ci/pipelines/">Pipelines</a>).</p>
+<p>ISTQB describes the first kind of test too: "a few simple automated test scripts, as deployment checks", which "do not verify functional suitability in a broad manner" (<a href="https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTAL-TAE_Syllabus_v2.0.pdf">CTAL-TAE 5.1.1</a>). That is Stage 1. Stage 2 is what you add.</p>
+
+<h2>Green for no reason</h2>
+<p>I mistyped the tag as <code>@sanity-stagel</code>, with a letter l instead of the 1:</p>
+<pre class="bad"><code>Tests run: 6, Failures: 0, Errors: 0, Skipped: 6
+BUILD SUCCESS</code></pre>
+<p>Nothing ran, and the gate opened. Renaming a tag, moving a feature file or quarantining too much has the same effect. So count what ran. The practice project does it after each stage:</p>
+<pre class="good"><code>script:
+  - mvn -B test "-Dcucumber.filter.tags=@sanity-stage1 and not @quarantine"
+  - sh ci/check-ran.sh 3     # fails if fewer than 3 scenarios ran</code></pre>
+<p>The script reads the Surefire report. It also prints how many tests passed on a retry, and which are in quarantine, as the pass rule in section 8 asks.</p>
+
+<h2>What the brief's artifacts do</h2>
+<ul>
+<li><strong>Too much is uploaded.</strong> <code>target/</code> includes everything the run writes. List the report and the traces instead.</li>
+<li><strong>Seven days is not a maximum.</strong> GitLab keeps the artifacts of the latest pipeline on each branch, "even if it failed", and "any expire_in configuration does not apply" to them (<a href="https://docs.gitlab.com/ci/jobs/job_artifacts/#keep-artifacts-from-most-recent-successful-jobs">Job artifacts</a>). A project setting switches this off. You need to know that for the retention question in section 11.</li>
+<li><strong>Who can open them?</strong> In a project with public pipelines the default is everyone. Set <a href="https://docs.gitlab.com/ci/yaml/#artifactsaccess"><code>artifacts:access</code></a> to <code>developer</code>.</li>
+</ul>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+<fieldset class="q"><p>1. S01 finds the wrong build. What happens in Stage 2?</p>
+<button data-right data-why="Its results would say nothing about the build you wanted.">It does not start at all</button>
+<button data-why="It is never started.">It starts, but it cannot block</button>
+<button data-why="There is no such selection.">It runs only the quick tests</button>
+</fieldset>
+<fieldset class="q"><p>2. The stage is green and the log says 6 run, 6 skipped. What does that mean?</p>
+<button data-why="Skipped is not passed.">All six scenarios passed quickly</button>
+<button data-right data-why="Maven only fails on failures. It does not mind an empty run.">The tag matched no scenarios</button>
+<button data-why="Possible in theory, but quarantine should be rare.">Six scenarios are in quarantine</button>
+</fieldset>
+<fieldset class="q"><p>3. <code>expire_in: 7 days</code> is set. When is the latest trace deleted?</p>
+<button data-why="Not for the latest pipeline on the branch.">Always after exactly seven days</button>
+<button data-why="A deployment does not delete artifacts.">Always after the next deployment</button>
+<button data-right data-why="By default the latest one is kept, so the seven days are not a promise.">Only after a newer pipeline</button>
+</fieldset>
+<fieldset class="q"><p>4. From lesson 10: why should a sign-in state file not be under <code>target/</code>?</p>
+<button data-why="That would be annoying, not dangerous.">Maven deletes it too early</button>
+<button data-right data-why="With the brief&#x27;s YAML, everything in that folder is uploaded.">It would become an artifact</button>
+<button data-why="Cucumber writes its own report there.">Cucumber cannot read files there</button>
+</fieldset>
+
+<h2>Exercise</h2>
+<p>Make the gate lie, then catch it. In <code>practice/</code>:</p>
+<pre><code>mvn test -Dcucumber.filter.tags=@sanity-stagel
+sh ci/check-ran.sh 3</code></pre>
+<p>Then run the whole gate, healthy and broken. Before each run, say which stage will stop it:</p>
+<pre><code>sh ci/run-gate.sh
+sh ci/run-gate.sh -Dexpected.version=4.0
+sh ci/run-gate.sh -Dfault=price</code></pre>
+
+<h2>The decision for your team</h2>
+<div class="rule" id="GATE-1">
+<p class="statement"><strong>GATE-1.</strong> Stage 2 starts only if Stage 1 passes, and each stage fails when fewer scenarios ran than expected.</p>
+<dl>
+<dt>Why</dt><dd>One cause should give one red result, and an empty run must never look like a pass.</dd>
+<dt>Source</dt><dd>Stages: <a href="https://docs.gitlab.com/ci/pipelines/">GitLab</a>. Deployment checks: <a href="https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTAL-TAE_Syllabus_v2.0.pdf">CTAL-TAE 5.1.1</a>. The scenario count: Team choice, based on a test in this course</dd>
+<dt>They will say</dt><dd>"The count is one more thing to update."</dd>
+<dt>You answer</dt><dd>Yes, on purpose. Removing a test from a gate should need a visible change in the merge request.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTAL-TAE_Syllabus_v2.0.pdf">ISTQB CTAL-TAE v2.0</a>, section 5.1.1 (page 34). One page, and the best support for this design.</p>
+<p>Anything unclear, or different in your team? Ask me in the chat. I'm your teacher for this course, so bring real examples, without employer names.</p>
+
+<p>Next: <a href="0013-connecting-the-gate.html">Lesson 13: Connecting the gate to the deployment</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+</body></html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 1: What the pack decides</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 1 of 17 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../reference/brief-corrections.html">Brief corrections</a></nav>
+
+<h1>What the pack decides</h1>
+<p class="lede">About 7 minutes. At the end you can say in one sentence what the pack is for, and what it does not promise.</p>
+<p>Your team will ask one thing first: "We already have regression. Why another suite?" The answer is that the two suites answer different questions.</p>
+<table>
+<tr><th></th><th>Sanity pack</th><th>Regression</th></tr>
+<tr><td>Question</td><td>Is it worth testing this build?</td><td>Did the change break something?</td></tr>
+<tr><td>Runs</td><td>After every SIT deployment</td><td>Only after the pack passes</td></tr>
+<tr><td>A pass means</td><td>Testing can start</td><td>The covered behaviour still works</td></tr>
+<tr><td>A failure means</td><td>Testing stops</td><td>Someone investigates a defect</td></tr>
+</table>
+<p>So a green pack never means "the release is fine". Say that sentence early, or people will hear a promise you did not make.</p>
+
+<h2>Sanity or smoke?</h2>
+<p>The FCA's 2021 review defines <em>sanity testing</em> in its glossary: "A quick, broad and shallow functional test used to determine whether it is possible to proceed with further testing" (<a href="https://www.fca.org.uk/publications/multi-firm-reviews/implementing-technology-change">FCA, Annex C</a>). That is the brief's meaning exactly.</p>
+<p>ISTQB uses another word. Its glossary has <em>smoke testing</em>: "A test type to gain sufficient confidence that a test object is ready for planned testing" (<a href="https://glossary.istqb.org/en_US/term/smoke-testing">ISTQB Glossary</a>). Both describe the same decision.</p>
+
+<h2>Correction to the brief</h2>
+<p>Section 2 says the ISTQB glossary treats "sanity test" and "smoke test" as synonyms, for a suite covering the main functionality. On 26 December 2026 the live glossary has no entry for either term. The entry "smoke testing" was added in April 2026, has a different definition and lists no synonyms. The brief's wording matches an older version, which other sites <a href="https://www.practitest.com/resource-center/article/what-is-smoke-testing/">still quote</a>.</p>
+<p>Your definition does not need ISTQB for the word "sanity". Use the FCA for that, and ISTQB for the idea.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+<fieldset class="q"><p>1. The pack is green. What may you tell the test manager?</p>
+<button data-why="The pack is broad and shallow. It proves far less than that.">The new release works correctly</button>
+<button data-right data-why="That is the only decision the pack supports.">Planned testing can start now</button>
+<button data-why="The pack comes before regression. It does not replace it.">Regression can be skipped today</button>
+</fieldset>
+<fieldset class="q"><p>2. Which source uses the word "sanity" the way the brief does?</p>
+<button data-right data-why="It is in Annex C, the glossary of the review.">The FCA technology change review</button>
+<button data-why="It has &quot;smoke testing&quot;, with no synonyms listed.">The current ISTQB online glossary</button>
+<button data-why="It mentions smoke tests, in section 5.1.3, but not sanity tests.">The Foundation Level testing syllabus</button>
+</fieldset>
+<fieldset class="q"><p>3. A colleague calls it the "smoke suite". What do you do?</p>
+<button data-why="For a post-deployment check, the sources describe the same thing.">Correct them, since the terms differ</button>
+<button data-why="The FCA wording supports the current name.">Accept it, but rename our document</button>
+<button data-right data-why="What matters is that the document defines the term once.">Agree, and point to our definition</button>
+</fieldset>
+
+<h2>Exercise</h2>
+<p>Section 2 of the brief needs a new opening sentence that survives a reader who opens the ISTQB glossary. Write the decision: what the word means in your document, and which source you name for it.</p><div class="rulecheck" data-id="PURPOSE-2"></div>
+<p>The checker looks at form only, and keeps a finished decision in this browser. Paste it into our chat and I will review the content.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<p><strong>Decision:</strong> In this document "sanity pack" means the post-deployment check that decides whether SIT testing can start. <strong>Why:</strong> some teams use the word for a narrow check after a small fix, so readers would misunderstand the scope. <strong>Source:</strong> the FCA link above. <strong>Objection:</strong> "ISTQB calls this smoke testing." <strong>Answer:</strong> Yes, and it describes the same decision. We use the FCA's word and define it once.</p>
+</details>
+
+<h2>The decision for your team</h2>
+<div class="rule" id="PURPOSE-1">
+<p class="statement"><strong>PURPOSE-1.</strong> The sanity pack decides one thing: whether SIT testing may start on this build.</p>
+<dl>
+<dt>Why</dt><dd>A suite with two purposes grows until it does neither well.</dd>
+<dt>Source</dt><dd><a href="https://www.fca.org.uk/publications/multi-firm-reviews/implementing-technology-change">FCA review, Annex C</a>; <a href="https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf">CTFL v4.0.1, section 5.1.3</a>, which names "all smoke tests have passed" as an example of an entry criterion</dd>
+<dt>They will say</dt><dd>"It found no defects this month, so it is useless."</dd>
+<dt>You answer</dt><dd>It is an entry check, not a defect hunt. Count the testing hours it saved after bad deployments.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://www.fca.org.uk/publications/multi-firm-reviews/implementing-technology-change">FCA: Implementing Technology Change</a>. Read "Testing approaches" and the entry "Sanity Testing" in Annex C.</p>
+<p>Anything unclear, or different in your team? Ask me in the chat. I'm your teacher for this course, so bring real examples, without employer names.</p>
+
+<p>Next: <a href="0002-what-the-sources-prove.html">Lesson 2: What your sources really prove</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/decision-check.js"></script>
+</body></html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 17: Anatomy of a sanity scenario</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 17 of 17 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../reference/brief-corrections.html">Brief corrections</a></nav>
+
+<h1>Anatomy of a sanity scenario</h1>
+<p class="lede">How many steps, how many scenarios per file, and what must be inside? One of these has an official answer. For the others you get data and a team choice.</p>
+<h2>The short answer</h2>
+<table>
+<tr><th>Question</th><th>Aim for</th><th>Basis</th></tr>
+<tr><td>Steps in one scenario</td><td>3 to 5</td><td>Cucumber recommends it</td></tr>
+<tr><td>Actions (<code>When</code>) in one scenario</td><td>1</td><td>Inference from "one thing" per scenario</td></tr>
+<tr><td>Checks (<code>Then</code>) in one scenario</td><td>1 to 3, all on one outcome</td><td>Research supports strong checks. The number is a team choice</td></tr>
+<tr><td>Sanity scenarios in one feature file</td><td>1, rarely 2</td><td>Team choice, from "broad and shallow"</td></tr>
+<tr><td>Steps in one feature file</td><td>No limit</td><td>It follows from the feature, not from the pack</td></tr>
+</table>
+
+<h2>What a sanity scenario must contain</h2>
+<ol>
+<li><strong>A title that names the result.</strong> "A created case keeps its values", not "Test case creation".</li>
+<li><strong>Tags on the scenario:</strong> the pack, the stage and the ID.</li>
+<li><strong>A known start</strong> (<code>Given</code>): the right user, and its own data (C9).</li>
+<li><strong>One business action</strong> (<code>When</code>): the main path, no variation (C5).</li>
+<li><strong>A business result</strong> (<code>Then</code>) with a fixed expected value (C6, lesson 8).</li>
+<li><strong>Proof that it lasts,</strong> if the action saves something: read it back after a reload.</li>
+</ol>
+<p>Leave out screenshots, traces, waiting and clean-up. They belong in hooks and step code.</p>
+<pre class="good"><code>@sanity @sanity-stage2 @S07
+Scenario: A created case keeps its values
+  Given I am signed in as a case worker
+  When I create a case with the standard sanity data
+  Then the case has an ID
+  And its values are unchanged after a reload</code></pre>
+
+<h2>Steps: 3 to 5</h2>
+<p>The Gherkin reference says: "You can have as many steps as you like, but we recommend 3-5 steps per example." The reason it gives is that too many steps make a scenario lose "its expressive power" (<a href="https://cucumber.io/docs/gherkin/reference/">Gherkin reference</a>). That is advice about reading, not about finding defects.</p>
+<p>What do people really do? I counted a <a href="https://arxiv.org/abs/2604.20462">public dataset</a> of Gherkin files from 347 GitHub repositories, with each repository weighted equally:</p>
+<table>
+<tr><th>In the middle repository</th><th>Value</th></tr>
+<tr><td>Steps in a scenario, without Background</td><td>4</td></tr>
+<tr><td>Scenarios in a file</td><td>3</td></tr>
+<tr><td>Steps in a file</td><td>16.5</td></tr>
+</table>
+<p>On average, about half of a repository's scenarios have 3 to 5 steps, and one in ten has more than 10. This is my own count, not a result of the paper. It shows what is common, not what is good, and these are not sanity packs.</p>
+<p>Fewer than 3 can be fine. S01 in the practice project has a single step, because there is nothing to do except look at the version.</p>
+
+<h2>Why the step count is not enough</h2>
+<p>One step can hide forty clicks. The research on flaky tests looks at the size of the <em>test</em>, not at the lines of Gherkin:</p>
+<ul>
+<li>At Google, 0.5% of small, 1.6% of medium and 14% of large tests were flaky in one week (<a href="https://testing.googleblog.com/2017/04/where-do-our-flaky-tests-come-from.html">Google Testing Blog, 2017</a>).</li>
+<li>In a study of SAP HANA, average run time had the strongest link with flakiness, r = 0.79 (<a href="https://arxiv.org/abs/2409.10062">Berndt et al., 2024</a>).</li>
+</ul>
+<p>Both are correlations, and neither used Cucumber. My inference: limit the run time as well as the steps. The budget in lesson 5 leaves 40 seconds per test.</p>
+
+<h2>Short scenario, strong check</h2>
+<p>Memon and Xie studied this for smoke tests. One of their results: "having comprehensive test oracles may make up for not having long smoke test cases" (<a href="https://www.cs.umd.edu/~atif/papers/MemonTSE2005.pdf">2005, abstract</a>). Zhang and Mesbah found that the number of assertions in a suite "strongly correlates with its effectiveness", in five Java projects with unit tests (<a href="https://people.ece.ubc.ca/amesbah/resources/papers/fse15.pdf">2015</a>).</p>
+<p>So "one assertion per test" is not a law. Better: <strong>one outcome, with as many checks as it needs</strong>. Put the most important check first. When a check fails, the rest never run. In one study, 19.1% of failed tests stopped early like this (<a href="https://arxiv.org/abs/2504.04557">Uddin et al., 2025</a>).</p>
+
+<h2>How to get from 12 steps to 4</h2>
+<p>Describe "what, not how". The Cucumber guide replaces five steps of typing and clicking with <code>When "Bob" logs in</code> (<a href="https://cucumber.io/docs/bdd/better-gherkin/">Writing better Gherkin</a>). The clicks move into the step code. Do not cheat by joining two actions with "and" in one step: Cucumber lists that as an anti-pattern (<a href="https://cucumber.io/docs/guides/anti-patterns/">Conjunction steps</a>).</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+<fieldset class="q"><p>1. Who recommends three to five steps per scenario?</p>
+<button data-why="It gives no number.">The current ISTQB test automation syllabus</button>
+<button data-right data-why="It is a recommendation about readability, so call it that.">The official Cucumber Gherkin reference page</button>
+<button data-why="They studied events and oracles, not Gherkin steps.">The study by Memon and Xie</button>
+</fieldset>
+<fieldset class="q"><p>2. A scenario has four steps and runs for three minutes. What is wrong?</p>
+<button data-why="The step count says nothing about the work behind it.">Nothing, because four steps is fine</button>
+<button data-why="More lines would not make it shorter.">It needs more steps to explain</button>
+<button data-right data-why="Size and run time are what the flakiness studies measured.">Its steps hide too much work</button>
+</fieldset>
+<fieldset class="q"><p>3. May one scenario contain three <code>Then</code> checks?</p>
+<button data-right data-why="An ID, the status and the saved values all describe one saved case.">Yes, if they share one outcome</button>
+<button data-why="That is a rule of thumb, not a finding.">No, only one check is allowed</button>
+<button data-why="Then you have several scenarios in one.">Yes, if each has another action</button>
+</fieldset>
+<fieldset class="q"><p>4. How many sanity scenarios belong in one feature file?</p>
+<button data-why="The dataset shows all scenarios, not sanity ones.">Exactly three, as in the dataset</button>
+<button data-right data-why="The main path of that feature. The others stay in regression.">Usually one, as a team choice</button>
+<button data-why="Then variations have entered the pack.">At least five, for good coverage</button>
+</fieldset>
+
+<h2>Exercise</h2>
+<p>This scenario is synthetic. Rewrite it as a sanity scenario with tags, 3 to 5 steps, one action and a business result:</p>
+<pre class="bad"><code>Scenario: Test pricing
+  Given I open the browser
+  And I go to the login page
+  And I enter "user1" in the username field
+  And I enter "secret" in the password field
+  And I click the login button
+  When I click the "New case" button
+  And I enter "Standard" in the type field
+  And I click the save button
+  And I wait 5 seconds
+  And I click the "Calculate" button
+  Then I see the price field
+  And I take a screenshot</code></pre>
+<div class="rulecheck gherkin"></div>
+<p>The checker looks at form only. It cannot tell whether your expected value is right.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<pre class="good"><code>@sanity @sanity-stage2 @S08
+Scenario: A standard case gets the expected price
+  Given I am signed in as a pricing user
+  And a case with the standard sanity data exists
+  When I calculate the price
+  Then the price is "£120.00"
+  And the case status is "Priced"</code></pre>
+<p>Five steps instead of twelve. The old version passes with any price, even a wrong one, because it only checks that a field is there. The case is now part of the start, so there is one action left: calculating.</p>
+</details>
+
+<h2>The decision for your team</h2>
+<div class="rule" id="STEPS-1">
+<p class="statement"><strong>STEPS-1.</strong> A sanity scenario has 3 to 5 steps, one action and one business outcome. More than 7 steps, or more than 60 seconds, needs a reason in the review.</p>
+<dl>
+<dt>Why</dt><dd>A long scenario is harder to read, and one red result does not say what broke.</dd>
+<dt>Source</dt><dd>3 to 5: <a href="https://cucumber.io/docs/gherkin/reference/">Gherkin reference</a>. Test size and flakiness: <a href="https://testing.googleblog.com/2017/04/where-do-our-flaky-tests-come-from.html">Google (2017)</a>, <a href="https://arxiv.org/abs/2409.10062">Berndt et al. (2024)</a>. The limits of 7 steps and 60 seconds: Team choice</dd>
+<dt>They will say</dt><dd>"Our journey needs fifteen steps."</dd>
+<dt>You answer</dt><dd>Then most of them are clicks, or it is more than one journey. Move the clicks into step code, and let the start state be a <code>Given</code>.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://cucumber.io/docs/bdd/better-gherkin/">Cucumber: Writing better Gherkin</a>. It is short, with a before and after example. For the research side, read <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7251619/">Binamungu et al. (2020)</a>, which collects quality criteria such as "Each scenario should test one thing".</p>
+<p>Anything unclear, or different in your team? Ask me in the chat. I'm your teacher for this course, so bring real examples, without employer names.</p>
+
+<p>That was the last lesson. In a few days, try the <a href="../review.html">mixed review</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/gherkin-check.js"></script>
+</body></html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 13: Connecting the gate to the deployment</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 13 of 17 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../reference/brief-corrections.html">Brief corrections</a></nav>
+
+<h1>Connecting the gate to the deployment</h1>
+<p class="lede">A pack in its own project can be bright red while the deployment pipeline stays green. One line changes that, and it is not the line in the brief.</p>
+<h2>Without a strategy, there is no gate</h2>
+<p>By default a trigger job is "marked as success as soon as the downstream pipeline is created" (<a href="https://docs.gitlab.com/ci/yaml/#triggerstrategy">trigger:strategy</a>). It does not wait for a single test. ISTQB describes the same trap: tests in a separate pipeline after deployment "do not act as a quality gate" (<a href="https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTAL-TAE_Syllabus_v2.0.pdf">CTAL-TAE 5.1.1</a>).</p>
+
+<h2>Correction to the brief</h2>
+<p>The brief uses <code>strategy: depend</code>. It works, but GitLab now says: "Not recommended, use mirror instead" (<a href="https://docs.gitlab.com/ci/yaml/#triggerstrategy">trigger:strategy</a>). <code>mirror</code> arrived in GitLab 18.2.</p>
+<table>
+<tr><th></th><th><code>depend</code></th><th><code>mirror</code></th></tr>
+<tr><td>Waits for the pack</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>A failed test fails the trigger job</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Status shown</td><td>Only running, success or failed. A pipeline that waits for a manual job shows as running</td><td>Exactly the status of the pack's pipeline</td></tr>
+</table>
+<p>For this pack both would stop regression. Use <code>mirror</code> if your version has it, and ask which version you run before the meeting.</p>
+<pre class="good"><code>run-sit-sanity:
+  stage: verify            # a stage after the SIT deployment
+  trigger:
+    project: my-group/ui-automation
+    branch: main
+    strategy: mirror       # GitLab 18.2 or newer, otherwise depend
+  allow_failure: true      # trial period only</code></pre>
+
+<h2>The trial period is one line</h2>
+<p>With <code>allow_failure: true</code> a red pack gives an orange warning, and later stages still run (<a href="https://docs.gitlab.com/ci/yaml/#allow_failure">allow_failure</a>). That is step 3 of the rollout: visible, not blocking. To switch the gate on, delete the line. It makes a nice moment to show the team.</p>
+
+<h2>What it does not do</h2>
+<p>A red gate stops the <em>pipeline</em>. It does not undo the deployment. The bad build is still on SIT, and the syllabus says such a design "requires other, usually manual, actions to roll back". So section 8 must name who does that. And if someone deploys again while the pack runs, you test two builds at once. A <a href="https://docs.gitlab.com/ci/resource_groups/"><code>resource_group</code></a> can prevent overlapping jobs within one project.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+<fieldset class="q"><p>1. The trigger job has no strategy. When does it turn green?</p>
+<button data-why="That needs mirror or depend.">When the last test has passed</button>
+<button data-right data-why="So regression would start while the first browser is still opening.">When the new pipeline is created</button>
+<button data-why="It does not look at the stages.">When the first stage has passed</button>
+</fieldset>
+<fieldset class="q"><p>2. What do you say about <code>strategy: depend</code> in the brief?</p>
+<button data-right data-why="Correct it before someone with the GitLab page open does.">It works, but mirror is recommended</button>
+<button data-why="It still works.">It fails on every new version</button>
+<button data-why="It is the other way round.">It works, and mirror is outdated</button>
+</fieldset>
+<fieldset class="q"><p>3. The gate is red. Which build is on SIT now?</p>
+<button data-why="Nothing has rolled back.">The last one that passed</button>
+<button data-why="The environment still runs what was deployed.">No build until a rerun</button>
+<button data-right data-why="A person must decide: fix forward or roll back.">The one that just failed</button>
+</fieldset>
+
+<h2>Exercise</h2>
+<p>Open <code>practice/ci/deploy-project.gitlab-ci.yml</code>. Your team's two-week trial is over and the pack was stable. Which line do you change, and what will the team notice the next time a test fails? Then write the decision to switch the gate on, including the condition.</p><div class="rulecheck" data-id="MIRROR-2"></div>
+<p>The checker looks at form only, and keeps a finished decision in this browser. Paste it into our chat and I will review the content.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<p><strong>Decision:</strong> We delete <code>allow_failure: true</code> after two weeks in which every failure was explained. <strong>Why:</strong> before that, a flaky test would block the whole team. <strong>Source:</strong> Team choice. <strong>Objection:</strong> "What if it blocks us on a busy day?" <strong>Answer:</strong> Then the exception process applies, with a name and an expiry date. We do not put the line back.</p>
+</details>
+
+<h2>The decision for your team</h2>
+<div class="rule" id="MIRROR-1">
+<p class="statement"><strong>MIRROR-1.</strong> The deployment pipeline triggers the pack with <code>strategy: mirror</code>, and regression is in a later stage.</p>
+<dl>
+<dt>Why</dt><dd>Without it the trigger job is green before the first test starts.</dd>
+<dt>Source</dt><dd><a href="https://docs.gitlab.com/ci/yaml/#triggerstrategy">GitLab: trigger:strategy</a>. The trap: <a href="https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTAL-TAE_Syllabus_v2.0.pdf">CTAL-TAE 5.1.1</a></dd>
+<dt>They will say</dt><dd>"Why should a UI test block the deployment pipeline?"</dd>
+<dt>You answer</dt><dd>It blocks what comes after the deployment. Nobody should spend a day testing a build that cannot save a case.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://docs.gitlab.com/ci/pipelines/downstream_pipelines/">GitLab: Downstream pipelines</a>. Read "Mirror the status of a downstream pipeline in the trigger job".</p>
+<p>Anything unclear, or different in your team? Ask me in the chat. I'm your teacher for this course, so bring real examples, without employer names.</p>
+
+<p>Next: <a href="0014-pass-rule-and-exceptions.html">Lesson 14: Pass rule, triage and exceptions</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/decision-check.js"></script>
+</body></html>

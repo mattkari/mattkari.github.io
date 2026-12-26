@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reference: Interview questions</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · <a href="cheat-sheet.html">Cheat sheet</a> · <a href="decisions.html">All decisions</a> · <a href="glossary.html">Glossary</a> · <a href="brief-corrections.html">Brief corrections</a> · <a href="interview-questions.html">Interview questions</a></nav>
+<h1>Interview questions</h1>
+<p class="lede">Eighteen questions, for an interview or a critical colleague. Answer aloud in under a minute, then open the points.</p>
+<p>The answers speak as "I". Change them until they are true for you, and only claim what you have done.</p>
+<h2>Selection and design</h2>
+<h3>1. How would you design a sanity pack for a system you do not know yet?</h3>
+<details><summary>Points for a strong answer</summary><p>Start with the decision it supports: can testing start? List critical journeys with the product owner, score likelihood and impact, ask for each whether its failure would stop testing, put deployment checks first, and trim to a budget the team agreed on.</p><p class="soft">Lesson <a href="../lessons/0001-what-the-pack-decides.html">1</a>, <a href="../lessons/0003-risk-scoring.html">3</a>, <a href="../lessons/0005-choosing-and-trimming.html">5</a></p></details>
+<h3>2. You inherit a suite of several hundred tests. How do you find the sanity pack in it?</h3>
+<details><summary>Points for a strong answer</summary><p>List the scenarios with a dry-run, map them to critical journeys, score the journeys, and let a script drop what is low risk or unstable. Then read the rest: weak checks, variations, dependencies, duplicates. Expect gaps, such as no check of the build version.</p><p class="soft">Lesson <a href="../lessons/0006-finding-the-pack-in-an-existing-suite.html">6</a></p></details>
+<h3>3. What is the difference between smoke, sanity and regression testing?</h3>
+<details><summary>Points for a strong answer</summary><p>For a post-deployment check, smoke and sanity describe the same thing. The FCA says sanity testing, ISTQB says smoke testing. Some teams use "sanity" for a narrow check after a fix, so define it. Regression looks for side effects of a change.</p><p class="soft">Lesson <a href="../lessons/0001-what-the-pack-decides.html">1</a></p></details>
+<h3>4. How many tests should it have?</h3>
+<details><summary>Points for a strong answer</summary><p>No source I know gives a number. We chose 10 to 15 in under 10 minutes, because more would delay the decision. The right number is the smallest set whose failure would stop testing.</p><p class="soft">Lesson <a href="../lessons/0002-what-the-sources-prove.html">2</a>, <a href="../lessons/0005-choosing-and-trimming.html">5</a></p></details>
+<h3>5. Is likelihood times impact not just guesswork?</h3>
+<details><summary>Points for a strong answer</summary><p>It ranks, it does not measure. Its value is that the evidence for each score is visible and can be challenged. I would always discuss impact 5 separately, because a rare total failure gets a low product.</p><p class="soft">Lesson <a href="../lessons/0003-risk-scoring.html">3</a></p></details>
+<h3>6. Give an example of a weak check and a better one.</h3>
+<details><summary>Points for a strong answer</summary><p>Weak: the confirmation message is visible. Better: reopen the record, reload, and compare its values. In my practice project the message appeared although nothing was saved.</p><p class="soft">Lesson <a href="../lessons/0008-business-assertions.html">8</a></p></details>
+<h3>7. How long should a sanity scenario be?</h3>
+<details><summary>Points for a strong answer</summary><p>Three to five steps, which is what the Gherkin reference recommends, with one action and one business outcome. The step count is not enough, because a step can hide a lot of work, so I also limit the run time. Studies at Google and on SAP HANA link larger or slower tests with more flakiness.</p><p class="soft">Lesson <a href="../lessons/0017-anatomy-of-a-sanity-scenario.html">17</a></p></details>
+<h3>8. Why do you tag sanity scenarios instead of keeping them in one folder?</h3>
+<details><summary>Points for a strong answer</summary><p>Most of them are already in the regression suite. A folder means copying or moving them. Cucumber says tags group features independently of the file structure, and one scenario can carry several tags. The price is that a mistyped tag passes silently and that the pack is spread out, so I count what ran and keep a reviewed list. Checks that exist only for the pack get their own file.</p><p class="soft">Lesson <a href="../lessons/0007-tags-or-a-folder.html">7</a></p></details>
+<h2>Stability and framework</h2>
+<h3>9. How do you deal with flaky tests in a blocking pipeline?</h3>
+<details><summary>Points for a strong answer</summary><p>Remove races first with retrying assertions. Allow one retry and log each pass on a retry. Quarantine repeat offenders with an owner and an end date, and test that journey by hand meanwhile.</p><p class="soft">Lesson <a href="../lessons/0009-flaky-tests.html">9</a></p></details>
+<h3>10. Why not simply retry three times?</h3>
+<details><summary>Points for a strong answer</summary><p>A test that fails one time in ten then almost never shows it, and a real intermittent defect stays hidden too. One retry is a compromise, and only if you count it.</p><p class="soft">Lesson <a href="../lessons/0009-flaky-tests.html">9</a>, <a href="../lessons/0015-rollout-and-maintenance.html">15</a></p></details>
+<h3>11. How do you share a browser between hooks and step classes?</h3>
+<details><summary>Points for a strong answer</summary><p>A TestContext that PicoContainer creates once per scenario and passes to every constructor. No static fields, so scenarios can run in parallel.</p><p class="soft">Lesson <a href="../lessons/0011-tags-hooks-and-traces.html">11</a></p></details>
+<h3>12. How do you reuse a login safely?</h3>
+<details><summary>Points for a strong answer</summary><p>Sign in once per run and keep the storage state in memory. A file could be committed or uploaded, and lets others use the account. Check first where the application keeps its token.</p><p class="soft">Lesson <a href="../lessons/0010-isolation-and-sign-in.html">10</a></p></details>
+<h3>13. What evidence do you keep for a failure?</h3>
+<details><summary>Points for a strong answer</summary><p>A trace and a screenshot, saved in an After hook that runs before the context is closed. Access limited to developers, synthetic data only.</p><p class="soft">Lesson <a href="../lessons/0011-tags-hooks-and-traces.html">11</a>, <a href="../lessons/0012-the-two-stage-gate.html">12</a></p></details>
+<h2>Pipeline and process</h2>
+<h3>14. How do you make a separate test pipeline a real gate?</h3>
+<details><summary>Points for a strong answer</summary><p>A trigger job with <code>strategy: mirror</code>, and regression in a later stage. Without it the trigger job is green as soon as the pipeline is created. ISTQB makes the same point about separate pipelines.</p><p class="soft">Lesson <a href="../lessons/0013-connecting-the-gate.html">13</a></p></details>
+<h3>15. How can a gate be green although nothing was tested?</h3>
+<details><summary>Points for a strong answer</summary><p>A wrong tag, a renamed folder, or everything in quarantine. Maven does not fail on skipped scenarios. I count the scenarios that ran and fail below the expected number.</p><p class="soft">Lesson <a href="../lessons/0012-the-two-stage-gate.html">12</a></p></details>
+<h3>16. The release manager wants to go on although one test failed. What do you do?</h3>
+<details><summary>Points for a strong answer</summary><p>Classify the failure from the trace. If they still want to continue, that is an exception with their name, a reason and an expiry date. If it happens twice for one test, I ask whether it belongs in the pack.</p><p class="soft">Lesson <a href="../lessons/0014-pass-rule-and-exceptions.html">14</a></p></details>
+<h3>17. How do you know that the pack is worth its cost?</h3>
+<details><summary>Points for a strong answer</summary><p>Four measures: run time, pass-on-retry rate, real problems caught, deployment problems missed. Each has a reaction. In a quiet quarter I break something on purpose to see the gate fail.</p><p class="soft">Lesson <a href="../lessons/0015-rollout-and-maintenance.html">15</a></p></details>
+<h3>18. Which decisions did you leave to others?</h3>
+<details><summary>Points for a strong answer</summary><p>Critical journeys to the product owner, exceptions and rollback to a named role, trace retention to security. I brought a proposal for each.</p><p class="soft">Lesson <a href="../lessons/0016-presenting-the-decisions.html">16</a></p></details>
+</main>
+</body></html>

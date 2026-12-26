@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reference: Brief corrections</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · <a href="cheat-sheet.html">Cheat sheet</a> · <a href="decisions.html">All decisions</a> · <a href="glossary.html">Glossary</a> · <a href="brief-corrections.html">Brief corrections</a> · <a href="interview-questions.html">Interview questions</a></nav>
+<h1>Brief corrections</h1>
+<p class="lede">What to change in <code>source/sit-sanity-pack.md</code> before you present it. Checked on 26 December 2026.</p>
+<h2>Must fix</h2>
+<div class="wide"><table><tr><th>Section</th><th>The brief says</th><th>What I found</th><th>Lesson</th></tr>
+<tr><td>2, [6]</td><td>"Sanity test" and "smoke test" are synonyms in the ISTQB glossary, meaning a suite that covers the main functionality.</td><td>The live glossary has neither term. It has <a href="https://glossary.istqb.org/en_US/term/smoke-testing">smoke testing</a>, added in April 2026: "A test type to gain sufficient confidence that a test object is ready for planned testing." No synonyms are listed. The brief quotes an older version.</td><td><a href="../lessons/0001-what-the-pack-decides.html">1</a></td></tr>
+<tr><td>7, [12]</td><td><code>strategy: depend</code> in the trigger job.</td><td>It still works, but GitLab says "Not recommended, use mirror instead" (<a href="https://docs.gitlab.com/ci/yaml/#triggerstrategy">trigger:strategy</a>). Use <code>strategy: mirror</code> on GitLab 18.2 or newer.</td><td><a href="../lessons/0013-connecting-the-gate.html">13</a></td></tr>
+<tr><td>7, [13]</td><td><code>expire_in</code> controls the retention period.</td><td>Not for the latest pipeline on each branch, "even if it failed". Those artifacts are kept until a newer pipeline has run, unless a setting is switched off (<a href="https://docs.gitlab.com/ci/jobs/job_artifacts/#keep-artifacts-from-most-recent-successful-jobs">Job artifacts</a>).</td><td><a href="../lessons/0012-the-two-stage-gate.html">12</a></td></tr>
+<tr><td>7</td><td>The job passes when the tests pass.</td><td>A mistyped tag runs nothing and the job is still green. Tested: 6 run, 6 skipped, BUILD SUCCESS. Count the scenarios that ran.</td><td><a href="../lessons/0012-the-two-stage-gate.html">12</a></td></tr>
+<tr><td>6 and 7</td><td>Log in through S03 and reuse the saved state elsewhere.</td><td>Not possible across the two jobs without publishing the state file as an artifact. Stage 2 needs its own sign-in. The YAML also uploads all of <code>target/</code>.</td><td><a href="../lessons/0010-isolation-and-sign-in.html">10</a></td></tr></table></div>
+<h2>Source is stretched</h2>
+<div class="wide"><table><tr><th>Section</th><th>The brief says</th><th>What I found</th><th>Lesson</th></tr>
+<tr><td>3, [2]</td><td>The Memon and Xie study supports keeping the pack small and checking business results.</td><td>Its smallest suites had 100 generated tests, larger suites found more faults, and the authors prefer "large test suites" with a good, cheap oracle. The stronger oracle compared a whole window, not a business result (<a href="https://www.cs.umd.edu/~atif/papers/MemonTSE2005.pdf">section 6.3</a>).</td><td><a href="../lessons/0002-what-the-sources-prove.html">2</a></td></tr>
+<tr><td>3, [4]</td><td>Elbaum et al. support running deployment checks first and stopping early.</td><td>The paper reorders large suites at Google by past failures (<a href="https://research.google/pubs/techniques-for-improving-regression-testing-in-continuous-integration-development-environments/">abstract</a>). The order of the stages rests on dependency, not on this study.</td><td><a href="../lessons/0002-what-the-sources-prove.html">2</a></td></tr>
+<tr><td>3, [5]</td><td>McConnell supports a short pack with one main journey per critical area.</td><td>He supports "end to end" and not "exhaustive". The journeys are your choice, and he says the test can grow to "30 minutes, an hour, or more" (<a href="https://web.archive.org/web/20231002233637/https://stevemcconnell.com/articles/daily-build-and-smoke-test/">archived copy</a>).</td><td><a href="../lessons/0002-what-the-sources-prove.html">2</a></td></tr>
+<tr><td>3, [3]</td><td>Romano et al. lead to a ban on fixed sleeps.</td><td>The figures are right: 45.1% async wait, 19% test script logic, 235 tests. But 83 of them are from mobile projects, and some fixes were longer delays. Cite <a href="https://playwright.dev/java/docs/api/class-page#page-wait-for-timeout">Playwright</a> for the ban.</td><td><a href="../lessons/0009-flaky-tests.html">9</a></td></tr>
+<tr><td>4, [16]</td><td>C3, C4 and C7 are based on the prioritisation strategies in CTFL 5.1.5.</td><td>That section is about the order of execution, not about selection (<a href="https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf">page 50</a>). Using it for selection is an inference.</td><td><a href="../lessons/0002-what-the-sources-prove.html">2</a></td></tr>
+<tr><td>4, [20]</td><td>SS1/21 helps to rate impact.</td><td>It sets expectations for important business services and impact tolerances, not for scoring tests. An inference. The first version was replaced on 31 March 2022 (<a href="https://www.bankofengland.co.uk/prudential-regulation/publication/2021/march/operational-resilience-impact-tolerances-for-important-business-services-ss">PRA</a>).</td><td><a href="../lessons/0003-risk-scoring.html">3</a></td></tr></table></div>
+<h2>Add a detail</h2>
+<div class="wide"><table><tr><th>Section</th><th>The brief says</th><th>What I found</th><th>Lesson</th></tr>
+<tr><td>4, [16]</td><td>ISTQB: multiply likelihood and impact.</td><td>Correct for the "quantitative approach". The syllabus defines likelihood as a probability between 0 and 1, so a 1 to 5 scale only ranks (<a href="https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf">CTFL 5.2</a>).</td><td><a href="../lessons/0003-risk-scoring.html">3</a></td></tr>
+<tr><td>4</td><td>The bands: 15 to 25, 8 to 14, 1 to 7.</td><td>A total failure that is rare scores 5 and lands in "regression only". The impact 5 note starts at 8. Extend it to every journey with impact 5.</td><td><a href="../lessons/0003-risk-scoring.html">3</a></td></tr>
+<tr><td>4</td><td>C7 allows dependencies between tests, C9 forbids them.</td><td>Say that stages may depend on each other and scenarios may not.</td><td><a href="../lessons/0004-ten-criteria.html">4</a></td></tr>
+<tr><td>4</td><td>C8 requires a clean trial before a test enters.</td><td>A new test has no history. Give it the status "candidate".</td><td><a href="../lessons/0004-ten-criteria.html">4</a></td></tr>
+<tr><td>6</td><td><code>setSources(true)</code> in the trace hook.</td><td>It needs <code>PLAYWRIGHT_JAVA_SRC</code> (<a href="https://playwright.dev/java/docs/api/class-tracing">Tracing API</a>). Tested with 1.66.1: without it there is no error and no source code.</td><td><a href="../lessons/0011-tags-hooks-and-traces.html">11</a></td></tr>
+<tr><td>6</td><td>The hook assumes that the context exists.</td><td>If the browser did not start, it adds a second error. Check for null.</td><td><a href="../lessons/0011-tags-hooks-and-traces.html">11</a></td></tr>
+<tr><td>6, [10]</td><td>Only session storage is missing from the saved state.</td><td>IndexedDB is also left out by default (<a href="https://playwright.dev/java/docs/auth">Authentication</a>).</td><td><a href="../lessons/0010-isolation-and-sign-in.html">10</a></td></tr>
+<tr><td>7, [17]</td><td>The trigger job makes the gate explicit.</td><td>True for the pipeline. The bad build is still on SIT, and the syllabus expects "other, usually manual, actions" to roll it back (<a href="https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTAL-TAE_Syllabus_v2.0.pdf">CTAL-TAE 5.1.1</a>). Name who does it.</td><td><a href="../lessons/0013-connecting-the-gate.html">13</a></td></tr></table></div>
+<h2>Checked and correct</h2>
+<ul>
+<li>The FCA wording "quick, broad and shallow". It is in the glossary of the review, Annex C (<a href="https://www.fca.org.uk/publications/multi-firm-reviews/implementing-technology-change">FCA</a>).</li>
+<li>Smoke tests as an example of an entry criterion (<a href="https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf">CTFL 5.1.3</a>).</li>
+<li>Separate pipelines "do not act as a quality gate", and separate suites by purpose (<a href="https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTAL-TAE_Syllabus_v2.0.pdf">CTAL-TAE 5.1.1 and 5.1.2</a>).</li>
+<li>Smoke tests before other suites avoid spurious failures (<a href="https://icst2022.vrain.upv.es/details/icst-2022-papers/6/Smoke-Testing-of-Cloud-Systems">Cannavacciuolo and Mariani, abstract</a>).</li>
+<li>The limits of study [2]: student-built applications, seeded faults, and different results for complex business logic.</li>
+<li>The hook order, and tracing before the first page (<a href="https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-java/src/main/java/io/cucumber/java/After.java">After.java</a>, <a href="https://playwright.dev/java/docs/trace-viewer">Trace viewer</a>).</li>
+</ul>
+<h2>Not checked</h2>
+<ul>
+<li>The ISO standards [14], [15] and [19]. The texts are paid for, and iso.org refused my requests. Read them in a library, or say that you cite them by title only.</li>
+<li>The full text of study [1]. I read the abstract on the conference page.</li>
+<li>Whether "no standard prescribes a test count" holds everywhere. I found none in the sources above, which is weaker than proving there is none.</li>
+</ul>
+</main>
+</body></html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 4: Ten criteria, and what each one stops</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body><main>
+<nav><a href="../index.html">All lessons</a> · Lesson 4 of 17 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../reference/brief-corrections.html">Brief corrections</a></nav>
+
+<h1>Ten criteria, and what each one stops</h1>
+<p class="lede">A high risk score makes a test a candidate. The criteria decide whether it gets in.</p>
+<p>Ten criteria are too many to defend one by one. Group them by the question they answer.</p>
+<table>
+<tr><th>Question</th><th>Criteria</th><th>What they keep out</th></tr>
+<tr><td>Does it matter?</td><td>C1 go/no-go, C2 risk, C3 priority</td><td>Useful tests that would not stop testing</td></tr>
+<tr><td>Is it the right shape?</td><td>C4 new coverage, C5 broad and shallow</td><td>Duplicates and variations</td></tr>
+<tr><td>Can we trust it?</td><td>C6 clear result, C7 dependencies, C8 stable, C9 own data</td><td>Failures nobody believes</td></tr>
+<tr><td>Can we afford it?</td><td>C10 fast</td><td>A gate people want to skip</td></tr>
+</table>
+<p>Ask C1 first. "If this fails, do we stop testing?" removes most candidates in a minute, and no other criterion can save a test that fails it.</p>
+
+<h2>Two tensions to know about</h2>
+<p><strong>C7 against C9.</strong> C7 allows a test to rely on another one that runs first. C9 wants every test to stand alone. The syllabus does say that a test must wait for one it depends on (<a href="https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf">CTFL 5.1.5</a>). Playwright's reason for isolation points the other way: "If one test fails it doesn't affect the other test" (<a href="https://playwright.dev/java/docs/browser-contexts">Isolation</a>). A clean reading: stages may depend on each other, scenarios may not.</p>
+<p><strong>C8 and new tests.</strong> "No unexplained failures in the trial period" cannot be true for a test that has never run. So a new test enters as a <em>candidate</em>: it runs and reports, but does not block. After the trial it becomes active.</p>
+
+<h2>C6 needs care</h2>
+<p>The syllabus lists as a limitation that automation "can only check test results that can be verified by an automated test oracle" (<a href="https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTAL-TAE_Syllabus_v2.0.pdf">CTAL-TAE 1.1.1</a>). An oracle is simply where the expected result comes from. If nobody can say what the right price is for a fixed input, S08 is not ready, however high its risk.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+<fieldset class="q"><p>1. Which question do you ask first about a candidate?</p>
+<button data-right data-why="That is C1. A &quot;no&quot; ends the discussion.">Would its failure stop our testing</button>
+<button data-why="Cheap tests that decide nothing still do not belong.">Would it finish within a minute</button>
+<button data-why="Easy is not a criterion at all.">Would it be easy to automate</button>
+</fieldset>
+<fieldset class="q"><p>2. S09 needs a saved case. How do you respect both C7 and C9?</p>
+<button data-why="Then a failure in S07 also fails S09.">Run S09 right after S07 finishes</button>
+<button data-why="Parallel runs would change the same record.">Share one saved case between all</button>
+<button data-right data-why="Setup through an API is quicker, if the system has one.">Let S09 create a case itself</button>
+</fieldset>
+<fieldset class="q"><p>3. A new test has never run in SIT. What is its status?</p>
+<button data-why="C8 has no evidence yet.">Active, because the risk is high</button>
+<button data-right data-why="The trial period is how it earns C8.">Candidate, so it cannot block yet</button>
+<button data-why="Nobody knows that yet either.">Rejected, because it is not stable</button>
+</fieldset>
+
+<h2>Exercise</h2>
+<p>Pick one test from your own regression suite that people like, but that should <em>not</em> be in the pack. Write the decision to reject it, and name the criterion.</p><div class="rulecheck" data-id="CRIT-2"></div>
+<p>The checker looks at form only, and keeps a finished decision in this browser. Paste it into our chat and I will review the content.</p>
+<details><summary>Show one possible answer (after you have tried)</summary>
+<p><strong>Decision:</strong> The monthly report test stays in regression. <strong>Why:</strong> it fails C1, because all other SIT testing can continue without the report. <strong>Source:</strong> Team choice. <strong>Objection:</strong> "It broke twice this year." <strong>Answer:</strong> That raises its likelihood, not its power to stop testing. Regression will still catch it the same day.</p>
+</details>
+
+<h2>The decision for your team</h2>
+<div class="rule" id="CRIT-1">
+<p class="statement"><strong>CRIT-1.</strong> A test enters the pack only if it meets C1 to C10. New tests run as candidates until they have met C8.</p>
+<dl>
+<dt>Why</dt><dd>One exception for a favourite test makes every later "no" personal.</dd>
+<dt>Source</dt><dd>C1, C5: <a href="https://www.fca.org.uk/publications/multi-firm-reviews/implementing-technology-change">FCA</a>. C6: <a href="https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTAL-TAE_Syllabus_v2.0.pdf">CTAL-TAE 1.1.1</a>. C9: <a href="https://playwright.dev/java/docs/browser-contexts">Playwright isolation</a>. Requiring all ten: Team choice</dd>
+<dt>They will say</dt><dd>"Ten criteria is bureaucracy."</dd>
+<dt>You answer</dt><dd>C1 settles most cases. The others stop the three things that kill gates: duplicates, flakiness and slowness.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTAL-TAE_Syllabus_v2.0.pdf">ISTQB CTAL-TAE v2.0</a>, section 1.1.1: the lists of disadvantages and limitations of test automation (page 15).</p>
+<p>Anything unclear, or different in your team? Ask me in the chat. I'm your teacher for this course, so bring real examples, without employer names.</p>
+
+<p>Next: <a href="0005-choosing-and-trimming.html">Lesson 5: Choosing and trimming the list</a>.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/decision-check.js"></script>
+</body></html>
