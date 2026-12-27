@@ -11,7 +11,8 @@
 
 <h1>Tags or a sanity folder?</h1>
 <p class="lede">Someone will ask why the pack is not simply a folder. It is a fair question, and the folder has real advantages. Know them before you argue against it.</p>
-<p>First, the honest summary. I found <strong>no study that compares tags with folders</strong> for a sanity pack. What exists is tool documentation, one survey about duplicated scenarios, and what I could test here. Together they support tags, but the decision is yours.</p>
+<p><strong>The recommendation: leave your scenarios in the feature files where they are, and tag them.</strong> Do not build a sanity folder. Only checks that exist just for the pack get a file of their own.</p>
+<p>How strong is the evidence? I found <strong>no study that compares tags with folders</strong> for a sanity pack. What exists is tool documentation, one survey about duplicated scenarios, and what I could test here. Together they support tags, but the decision is yours.</p>
 
 <h2>The evidence</h2>
 <table>
@@ -21,7 +22,7 @@
 <tr><td>Suites "based on their purpose, such as smoke testing or regression testing" are common practice (<a href="https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTAL-TAE_Syllabus_v2.0.pdf">CTAL-TAE 5.1.2</a>). The syllabus does not say how to mark them.</td><td>Source says, but it supports both options</td></tr>
 <tr><td>In a survey of 75 BDD practitioners, 61% said that duplication can make specifications hard to extend and change, and 49% that it can slow down execution (<a href="https://lepebina.github.io/maintaining.pdf">Binamungu et al., 2018</a>).</td><td>Source says. These are opinions, not measurements</td></tr>
 <tr><td>So copying scenarios into a folder is a risk.</td><td>We infer</td></tr>
-<tr><td>I moved S08 into a <code>sanity/</code> feature. Its name in the report changed from "Stage 2, do the critical journeys work? - Calculate a price" to "Sanity pack - Calculate a price".</td><td>Tested</td></tr>
+<tr><td>I moved S08 into a <code>sanity/</code> feature. Its name in the report changed from "Pricing - Calculate a price" to "Sanity pack - Calculate a price".</td><td>Tested</td></tr>
 </table>
 <p>The last row matters for lesson 6. Any tool that follows a test by its name sees a new test with no history, so your 30 runs for C8 start again.</p>
 
@@ -57,7 +58,25 @@ diff ci/sanity-pack.csv target/pack.csv     # fails if the pack changed</code></
 <li><strong>Tests that exist only for the pack.</strong> S01 and S02 check the deployment, not a business feature. Give them <code>features/deployment/</code>, and tag them too.</li>
 <li><strong>A pack in its own project</strong>, run by another team. Then there is nothing to share.</li>
 </ul>
-<p>The practice project keeps its scenarios in one file per stage. That works only because it has no regression suite. Do not copy that layout.</p>
+
+<h2>What it looks like</h2>
+<p>The practice project uses this layout:</p>
+<pre class="good"><code>features/
+  deployment/deployment-checks.feature   S01, S02   exist only for the pack
+  login/login.feature                    S03
+  cases/create-case.feature              S07
+  pricing/pricing.feature                S08
+  search/search.feature                  S06, in quarantine</code></pre>
+<p>In a real suite, each of these files also holds the regression scenarios of that feature. Only the main one carries the sanity tags:</p>
+<pre class="good"><code>Feature: Pricing
+
+  @regression @sanity @sanity-stage2 @S08
+  Scenario: Calculate a price
+
+  @regression
+  Scenario: Discounts apply for every customer group</code></pre>
+<p>The pipeline does not care about the folders. It selects <code>@sanity-stage2 and not @quarantine</code> from all of them.</p>
+<p><strong>If you move files, run <code>mvn clean</code> once.</strong> Maven keeps the old copy in <code>target/</code>. When I moved these files, 12 tests ran instead of 6, because every scenario existed twice.</p>
 
 <h2>Check yourself</h2>
 <p>Answer from memory, without scrolling up.</p>

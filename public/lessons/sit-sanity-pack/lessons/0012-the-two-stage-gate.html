@@ -19,7 +19,7 @@
 <p>I mistyped the tag as <code>@sanity-stagel</code>, with a letter l instead of the 1:</p>
 <pre class="bad"><code>Tests run: 6, Failures: 0, Errors: 0, Skipped: 6
 BUILD SUCCESS</code></pre>
-<p>Nothing ran, and the gate opened. Renaming a tag, moving a feature file or quarantining too much has the same effect. So count what ran. The practice project does it after each stage:</p>
+<p>Nothing ran, and the gate opened. Renaming a tag, or quarantining too much, has the same effect. So count what ran. The practice project does it after each stage:</p>
 <pre class="good"><code>script:
   - mvn -B test "-Dcucumber.filter.tags=@sanity-stage1 and not @quarantine"
   - sh ci/check-ran.sh 3     # fails if fewer than 3 scenarios ran</code></pre>

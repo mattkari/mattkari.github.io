@@ -12,7 +12,7 @@
 <h1>Tags, hooks and traces</h1>
 <p class="lede">The brief's trace hook depends on three orders being right. If one is wrong, you lose the evidence on the day you need it.</p>
 <h2>Tags select, hooks follow</h2>
-<p>Tags on a Feature are inherited by its scenarios (<a href="https://cucumber.io/docs/cucumber/api/">Cucumber reference</a>). So write <code>@sanity @sanity-stage1</code> once at the top of the file, and only the ID on each scenario. A hook takes the same kind of expression: <code>@Before("@sanity and @signed-in")</code>.</p>
+<p>Tags on a Feature are inherited by its scenarios (<a href="https://cucumber.io/docs/cucumber/api/">Cucumber reference</a>). That is a trap for a sanity pack: one <code>@sanity</code> on a Feature pulls in every variation in the file. So put the pack, the stage and the ID on the scenario itself (<a href="0007-tags-or-a-folder.html">lesson 7</a>). A hook takes the same kind of expression: <code>@Before("@sanity and @signed-in")</code>.</p>
 
 <h2>Two directions</h2>
 <p><code>@Before</code>: "Lower numbers are run first". <code>@After</code>: "Higher numbers are run first". The default for both is 10000 (<a href="https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-java/src/main/java/io/cucumber/java/Before.java">Before.java</a>, <a href="https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-java/src/main/java/io/cucumber/java/After.java">After.java</a>). This gives you a sandwich:</p>
