@@ -17,6 +17,16 @@ export type Article = {
 
 export const articles: Article[] = [
   {
+    slug: 'kindle-jailbreak-from-phone',
+    title: 'How to Jailbreak an Old Kindle from a Phone: A Raspberry Pi, a Chat and an Agent',
+    summary:
+      'A Kindle Paperwhite 3 jailbroken and turned into a kitchen dashboard with no laptop: plugged into a Raspberry Pi, directed from a phone through an agent.',
+    date: '2026-12-27',
+    readingMinutes: 7,
+    topic: 'Self-hosting',
+    tags: ['Kindle', 'KOReader', 'Raspberry Pi', 'E-ink', 'AI agents'],
+  },
+  {
     slug: 'real-phone-ui-testing',
     title: 'Testing a Web Page on the Real Phone: What Emulation Missed and How an Agent Reached the Device',
     summary:

@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Jailbreak an Old Kindle from a Phone: A Raspberry Pi, a Chat and an Agent</title>
+<meta name="description" content="A Kindle Paperwhite 3 jailbroken and turned into a kitchen dashboard with no laptop: plugged into a Raspberry Pi, directed from a phone through an agent.">
+<meta name="author" content="Matt Karimov">
+<link rel="canonical" href="https://mattkari.github.io/articles/kindle-jailbreak-from-phone/">
+<meta property="og:title" content="How to Jailbreak an Old Kindle from a Phone: A Raspberry Pi, a Chat and an Agent">
+<meta property="og:description" content="A Kindle Paperwhite 3 jailbroken and turned into a kitchen dashboard with no laptop: plugged into a Raspberry Pi, directed from a phone through an agent.">
+<meta property="og:url" content="https://mattkari.github.io/articles/kindle-jailbreak-from-phone/">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://mattkari.github.io/og/kindle-jailbreak-from-phone.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How to Jailbreak an Old Kindle from a Phone: A Raspberry Pi, a Chat and an Agent">
+<meta name="twitter:description" content="A Kindle Paperwhite 3 jailbroken and turned into a kitchen dashboard with no laptop: plugged into a Raspberry Pi, directed from a phone through an agent.">
+<meta name="twitter:image" content="https://mattkari.github.io/og/kindle-jailbreak-from-phone.png">
+<meta property="article:published_time" content="2026-12-27">
+<link rel="alternate" type="application/rss+xml" title="Matt Karimov: Writing" href="https://mattkari.github.io/feed.xml">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BlogPosting",
+ "headline": "How to Jailbreak an Old Kindle from a Phone: A Raspberry Pi, a Chat and an Agent",
+ "description": "A Kindle Paperwhite 3 jailbroken and turned into a kitchen dashboard with no laptop: plugged into a Raspberry Pi, directed from a phone through an agent.",
+ "datePublished": "2026-12-27",
+ "inLanguage": "en-GB",
+ "url": "https://mattkari.github.io/articles/kindle-jailbreak-from-phone/",
+ "mainEntityOfPage": "https://mattkari.github.io/articles/kindle-jailbreak-from-phone/",
+ "image": "https://mattkari.github.io/og/kindle-jailbreak-from-phone.png",
+ "author": {
+  "@type": "Person",
+  "name": "Matt Karimov",
+  "url": "https://mattkari.github.io"
+ }
+}
+</script>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbf8f3">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#020617">
+<script data-theme-init>
+// Runs in <head>, before the page paints, on every page of the site: the app
+// (inlined by src/app/layout.tsx) and the standalone articles (inlined by
+// scripts/apply-article-chrome.py). Plain ES5, no build step.
+//
+// It decides the theme once, so the page never flashes the wrong colours:
+// a choice made with the toggle wins; otherwise the system setting decides.
+(function () {
+  var KEY = 'theme';
+  var root = document.documentElement;
+  var system = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function chosen() {
+    try {
+      var value = localStorage.getItem(KEY);
+      return value === 'light' || value === 'dark' ? value : null;
+    } catch (error) {
+      return null; // storage blocked: follow the system setting
+    }
+  }
+
+  function apply() {
+    root.setAttribute('data-theme', chosen() || (system.matches ? 'dark' : 'light'));
+  }
+
+  apply();
+
+  // Follow the system if it changes, unless the reader has chosen for themselves.
+  system.addEventListener('change', function () {
+    if (!chosen()) apply();
+  });
+
+  // One listener serves every toggle on the page, however it was rendered.
+  document.addEventListener('click', function (event) {
+    var toggle = event.target.closest && event.target.closest('[data-theme-toggle]');
+    if (!toggle) return;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    try {
+      localStorage.setItem(KEY, next);
+    } catch (error) {
+      /* the choice still applies to this page */
+    }
+    root.setAttribute('data-theme', next);
+  });
+})();
+</script>
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/articles/_article.css">
+<script src="/articles/_article.js" defer></script>
+</head>
+<body id="top">
+<header class="site-header">
+<div class="inner">
+<a class="mark" href="/" aria-label="Home">MK</a>
+<a class="name" href="/">Matt Karimov</a>
+<a class="nav" href="/writing">All writing</a>
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme" title="Switch between light and dark theme">
+<svg class="to-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+<svg class="to-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+</button>
+</div>
+</header>
+<article>
+<h1>How to Jailbreak an Old Kindle from a Phone: A Raspberry Pi, a Chat and an Agent</h1>
+<p class="meta">Dusmamat (Matt) Karimov · 27 December 2026 · 7 min read</p>
+<nav class="toc" aria-label="On this page">
+<details open>
+<summary>On this page</summary>
+<ol>
+<li><a href="#introduction">Introduction</a></li>
+<li><a href="#1-what-you-need">1. What you need</a></li>
+<li><a href="#2-the-jailbreak-step-by-step">2. The jailbreak, step by step</a></li>
+<li><a href="#3-installing-koreader">3. Installing KOReader</a></li>
+<li><a href="#4-using-it-a-kitchen-dashboard">4. Using it: a kitchen dashboard</a></li>
+<li><a href="#5-rules-that-were-kept">5. Rules that were kept</a></li>
+<li><a href="#6-limits">6. Limits</a></li>
+<li><a href="#summary-and-conclusion">Summary and conclusion</a></li>
+<li><a href="#sources">Sources</a></li>
+</ol>
+</details>
+</nav>
+<h2 id="introduction">Introduction</h2>
+<p>An old e-reader in a drawer is, in most households, a device that has lost its purpose. However, a Kindle Paperwhite 3 still has a sharp greyscale screen, a battery that lasts for weeks and a Wi-Fi radio, and these are exactly the qualities that a wall display needs. This guide describes how such a Kindle was jailbroken, given the KOReader reader, and turned into a kitchen dashboard. The unusual part is the method: the Kindle was plugged into a Raspberry Pi by USB, and the whole process was directed from a phone over Telegram through the Hermes agent <sup><a href="#src-6">[6]</a></sup>, which ran every step on the Pi. No laptop was used.</p>
+<p>This guide does not argue that every Kindle should be jailbroken, nor that an agent should be trusted with root access to a device. Rather, it claims that a careful division of labour makes the work safe and repeatable: the owner taps the Kindle and photographs each screen, while the agent performs the host steps, reads every script before it runs and stops on any unexpected result.</p>
+<p>The guide is organised as follows. Section 1 lists what is needed and the roles of each part. Section 2 gives the jailbreak steps, each with the pitfall it met. Section 3 installs KOReader, and section 4 turns the Kindle into a dashboard. Section 5 sets out the rules that were kept, and section 6 states the limits.</p>
+<h2 id="1-what-you-need">1. What you need</h2>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Role in this build</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kindle Paperwhite 3 (7th generation), firmware 5.16.2.1.1</td>
+<td>the device; it only taps and displays</td>
+</tr>
+<tr>
+<td>Raspberry Pi with a USB cable to the Kindle</td>
+<td>the host; it mounts the Kindle, copies files and reads logs</td>
+</tr>
+<tr>
+<td>Phone with Telegram</td>
+<td>the owner's console; every instruction and photo passes through it</td>
+</tr>
+<tr>
+<td>Hermes agent on the Pi</td>
+<td>runs the host steps and checks each result before the next step</td>
+</tr>
+</tbody>
+</table>
+<p>According to the KindleModding project, the firmware version decides which jailbreak method applies <sup><a href="#src-1">[1]</a></sup><sup><a href="#src-2">[2]</a></sup>. Therefore the first task is to read it, not to choose a method from a forum post.</p>
+<h2 id="2-the-jailbreak-step-by-step">2. The jailbreak, step by step</h2>
+<ol>
+<li><strong>Read the firmware and serial prefix.</strong> On the Kindle, open Settings → Device options → Device info. Photograph the screen, but crop out the serial number and Wi-Fi address before sending the photo anywhere.</li>
+</ol>
+<p><img src="/articles/kindle-jailbreak-from-phone/img/02-device-info.jpg" alt="Kindle Device Info screen: Kindle Paperwhite 7th generation, firmware Kindle 5.16.2.1.1, 1.93 GB free; the Wi-Fi address and serial number are blurred" width="360" height="490" loading="lazy" style="display:block;margin:0 auto"></p>
+<p><em>Figure 1: The Device Info screen, photographed on the phone and sent over Telegram. The firmware line decides the method; the Wi-Fi address and serial number are blurred.</em>
+2. <strong>Run the official wizard.</strong> Enter the firmware and the first eight serial digits at the KindleModding jailbreak wizard <sup><a href="#src-1">[1]</a></sup>. In this case it named <strong>WinterBreak2</strong>, whose README sets its limit at firmware below 5.16.4.
+3. <strong>Turn on Airplane Mode.</strong> An automatic Amazon update can close the jailbreak route, so Wi-Fi stays off until the guide asks for it.
+4. <strong>Plug the Kindle into the Pi and check it from the chat.</strong> The agent runs <code>lsusb | grep 1949</code> (Amazon's Lab126 vendor) and lists the drive read-only. A drive of 0 bytes means the Kindle is in charge-only mode; the fix is on the device: unlock it and choose the USB storage option, or replug the cable at the Kindle end after the screen wakes.
+5. <strong>Write filler to block updates.</strong> The guide asks for 50 to 90 MB of free space, so that an update cannot download. The agent writes the filler with <code>dd</code> as a background job, because about 700 MB over USB took roughly five minutes, which is longer than a single foreground command may run.
+6. <strong>Read the remote script before anything runs it.</strong> The WinterBreak2 page makes the Kindle fetch and run a script as root. The agent decoded that script on the Pi and found a compressed archive of 49 files, including native binaries and a patched update keyset. It reported the list and did not run the script itself, since the binaries could not be audited; the owner then decided to continue.
+7. <strong>Copy the verified package and unmount cleanly.</strong> The agent unzips the official package on the Pi, copies it to the Kindle, compares each file with <code>cmp</code>, runs <code>sync</code>, and unmounts with <code>udisksctl</code>. One "target is busy" message is normal; a second <code>sync</code> cleared it.
+8. <strong>Open the WinterBreak2 page in the Kindle's browser.</strong> This is an on-device step, so the owner taps it and photographs the result. On one attempt the page offered a file download with an encoded name ending in <code>.mobi</code>. It was not opened, because only the guide's described result counts.
+9. <strong>Re-check the filler.</strong> After the browser step, free space rose from 81 MB to 2.0 GB; in other words, the device had removed the filler. The agent therefore re-checks free space and the absence of <code>update*.bin</code> before every later step.
+10. <strong>Verify the jailbreak.</strong> Tap the home search box and type <code>;kpm</code> (with the semicolon), then Enter. A plain <code>kpm</code> returns store results and proves nothing. The Kindle Package Manager screen means the jailbreak is active.</p>
+<h2 id="3-installing-koreader">3. Installing KOReader</h2>
+<p>KOReader is an open-source reader for e-ink devices <sup><a href="#src-3">[3]</a></sup>, and it is also the platform on which the dashboard runs. With Wi-Fi now on, type these three commands one at a time in the search box and wait until each has finished:</p>
+<pre><code>;kpm update
+;kpm upgrade
+;kpm install koreader
+</code></pre>
+<p>The install prints download percentages, then "Running install hooks for koreader".</p>
+<p><img src="/articles/kindle-jailbreak-from-phone/img/03-kpm-install.jpg" alt="Kindle Package Manager v0.2.4 output: preparing to install koreader 2026.7.2, downloading 10% to 50% of 41 MB" width="340" height="280" loading="lazy" style="display:block;margin:0 auto"></p>
+<p><em>Figure 2: The Kindle Package Manager installing KOReader 2026.7.2, at half of its 41 MB download.</em> The KOReader launcher appears under Library → Uncollected, with a <code>JAILBROKEN</code> document beside it. It should be noted that the install keeps running if the screen is left, so check the Library before running anything a second time.</p>
+<p><img src="/articles/kindle-jailbreak-from-phone/img/04-home-jailbroken.jpg" alt="Kindle home screen, From Your Library row showing the KOReader launcher and the JAILBROKEN document; other book covers are blurred" width="312" height="382" loading="lazy" style="display:block;margin:0 auto"></p>
+<p><em>Figure 3: The Kindle home screen after the install: the KOReader launcher on the left and the JAILBROKEN document on the right. Other book covers are blurred.</em></p>
+<p>According to the guide's "What's Next" page, modern jailbreaks such as WinterBreak2 already block updates and install the package manager themselves <sup><a href="#src-2">[2]</a></sup>. Consequently, KUAL, MRPI and the universal hotfix are not needed, and the Jobman manager requires firmware 5.16.3 or later, so it does not apply to this device. The jailbreak is finished when the filler and update files are gone, <code>;kpm</code> answers, and the package database lists KOReader.</p>
+<h2 id="4-using-it-a-kitchen-dashboard">4. Using it: a kitchen dashboard</h2>
+<p>The design rule is simple: the server draws, and the Kindle only displays. The Pi renders one greyscale PNG of 1072 by 1448 pixels, which is the Paperwhite 3 screen size (several guides give 1236 by 1648, which is the Paperwhite 5 size). Figure 4 shows the image as the Pi served it on 27 December 2026.</p>
+<p><img src="/articles/kindle-jailbreak-from-phone/img/01-dashboard.png" alt="Kindle dashboard image: the time 22:32, Sunday 27 December, weather 11 degrees and cloudy, drive time to the office about 39 minutes, a second drive time with its destination blurred, and a calendar line that says not connected yet" width="536" height="724" loading="lazy" style="display:block;margin:0 auto"></p>
+<p><em>Figure 4: The dashboard image exactly as the Pi serves it to the Kindle. The destination of the second drive time is blurred.</em></p>
+<ol>
+<li><strong>Render every minute.</strong> A Python script with Pillow <sup><a href="#src-5">[5]</a></sup> draws the clock, the weather and two drive times from Home Assistant, and a systemd user timer runs it every minute <sup><a href="#src-4">[4]</a></sup>.</li>
+<li><strong>Write the file atomically.</strong> The script renders to a temporary file and then renames it, so that the Kindle never reads a half-written image.</li>
+<li><strong>Serve one file only.</strong> nginx serves <code>/dashboard.png</code> on port 8090 with <code>Cache-Control: no-store</code> <sup><a href="#src-7">[7]</a></sup>, and every other path returns 404.</li>
+<li><strong>Fetch it from KOReader.</strong> A small KOReader plugin fetches the PNG every 300 seconds while the Kindle is awake and sets it as the sleep screen. While asleep, the device wakes about once a night, near 22:15, and the server log shows the fetch with KOReader's user agent.</li>
+<li><strong>Keep KOReader open, then press power.</strong> Amazon's own sleep screen ignores KOReader's setting; therefore, if the Kindle sleeps from Amazon's home screen, the stock screensaver appears instead of the dashboard.</li>
+</ol>
+<p>Interestingly, the most useful check was the web server's log rather than the device: a request with the KOReader user agent and status 200 proves that the Kindle is polling, whereas the plugin's own "success" message proves only that a download worked.</p>
+<h2 id="5-rules-that-were-kept">5. Rules that were kept</h2>
+<ol>
+<li><strong>The wizard decides the method.</strong> No method was chosen from memory.</li>
+<li><strong>Every remote script is read before it runs.</strong> The root script was decoded and listed on the Pi, and the owner decided after reading the list.</li>
+<li><strong>The Kindle is never updated.</strong> Airplane Mode stayed on until the guide asked for Wi-Fi, and update files were checked before and after each step.</li>
+<li><strong>One retry at most, then report.</strong> An unexpected screen was reported word for word rather than repeated.</li>
+<li><strong>Personal details stay out of photos.</strong> The serial number and Wi-Fi address were cropped before any photo was sent.</li>
+</ol>
+<h2 id="6-limits">6. Limits</h2>
+<p>This guide reports one device, one firmware version and one jailbreak method; it does not claim that the same steps suit other Kindles, and the wizard must be run again for any other device. Figures 1 to 3 are phone photos of the Kindle's screen, taken by the owner during the sessions and cropped and blurred for publication; the browser step and the KPM verification screen are described rather than shown. A later fix that makes the plugin save its sleep-screen setting to disk is committed on the Pi, but whether the copy on the Kindle includes it has not been checked. Finally, the Kindle froze once while on the cable; a 40-second press of the power button is the documented restart, but its outcome on that day was not recorded. This guide was drafted by the Hermes agent from the session records and reviewed by its author.</p>
+<h2 id="summary-and-conclusion">Summary and conclusion</h2>
+<p>This guide set out to show how an old Kindle can be jailbroken and put to use with no computer other than a Raspberry Pi, directed entirely from a phone. The main finding is that the work divides cleanly: the owner performs the few steps that only fingers on the device can perform, and the agent performs the mounting, copying, checking and log reading, while reading every script before anything runs it. Taken together, the steps show that the risky moments are predictable (an automatic update, a root script, a filler that disappears) and that each can be checked from the Pi. To put it simply, the Kindle does almost nothing, and that is why it works well on a kitchen wall.</p>
+<h2 id="sources">Sources</h2>
+<ol>
+<li id="src-1">KindleModding, "Jailbreak wizard", <a href="https://kindlemodding.org/jailbreak-wizard.html">https://kindlemodding.org/jailbreak-wizard.html</a>.</li>
+<li id="src-2">KindleModding, Kindle modding guide, <a href="https://kindlemodding.org/">https://kindlemodding.org/</a>.</li>
+<li id="src-3">KOReader, an ebook reader for e-ink devices, <a href="https://github.com/koreader/koreader">https://github.com/koreader/koreader</a>.</li>
+<li id="src-4">systemd, "systemd.timer", <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html">https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html</a>.</li>
+<li id="src-5">Pillow documentation, <a href="https://pillow.readthedocs.io/en/stable/">https://pillow.readthedocs.io/en/stable/</a>.</li>
+<li id="src-6">Nous Research, Hermes Agent documentation, <a href="https://hermes-agent.nousresearch.com/docs">https://hermes-agent.nousresearch.com/docs</a>.</li>
+<li id="src-7">nginx, "Module ngx_http_headers_module", <a href="https://nginx.org/en/docs/http/ngx_http_headers_module.html">https://nginx.org/en/docs/http/ngx_http_headers_module.html</a>.</li>
+</ol>
+<nav class="more" aria-label="Keep reading">
+<p class="more-heading">Keep reading</p>
+<div class="more-cards">
+<a class="more-card" href="/articles/real-phone-ui-testing/"><span class="more-label">Older</span><span class="more-title">Testing a Web Page on the Real Phone: What Emulation Missed and How an Agent Reached the Device</span></a>
+</div>
+<a class="more-all" href="/writing">All 19 essays</a>
+</nav>
+</article>
+<a class="to-top" href="#top">Back to top</a>
+<footer class="site-footer">
+<div class="inner">
+<a href="/">Home</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="/writing">All writing</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="https://www.linkedin.com/in/mattkari">LinkedIn</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="https://github.com/mattkari">GitHub</a>
+</div>
+</footer>
+</body>
+</html>
