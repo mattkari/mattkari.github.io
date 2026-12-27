@@ -17,6 +17,16 @@ export type Article = {
 
 export const articles: Article[] = [
   {
+    slug: 'real-phone-ui-testing',
+    title: 'Testing a Web Page on the Real Phone: What Emulation Missed and How an Agent Reached the Device',
+    summary:
+      'An emulator found the suspect, not the defect. An agent on a Raspberry Pi paired with a real Android phone, measured its Chrome and tried the fix live.',
+    date: '2026-12-27',
+    readingMinutes: 9,
+    topic: 'Testing',
+    tags: ['Mobile testing', 'Android', 'Chrome DevTools', 'AI agents', 'Hermes'],
+  },
+  {
     slug: 'anatomy-of-a-sanity-scenario',
     title: 'The Anatomy of a Sanity Scenario: What the Sources Settle and What Remains a Team Choice',
     summary:
