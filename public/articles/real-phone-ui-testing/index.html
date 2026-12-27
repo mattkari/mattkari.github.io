@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing a Web Page on the Real Phone: What Emulation Missed and How an Agent Reached the Device</title>
+<meta name="description" content="An emulator found the suspect, not the defect. An agent on a Raspberry Pi paired with a real Android phone, measured its Chrome and tried the fix live.">
+<meta name="author" content="Matt Karimov">
+<link rel="canonical" href="https://mattkari.github.io/articles/real-phone-ui-testing/">
+<meta property="og:title" content="Testing a Web Page on the Real Phone: What Emulation Missed and How an Agent Reached the Device">
+<meta property="og:description" content="An emulator found the suspect, not the defect. An agent on a Raspberry Pi paired with a real Android phone, measured its Chrome and tried the fix live.">
+<meta property="og:url" content="https://mattkari.github.io/articles/real-phone-ui-testing/">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://mattkari.github.io/og/real-phone-ui-testing.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Testing a Web Page on the Real Phone: What Emulation Missed and How an Agent Reached the Device">
+<meta name="twitter:description" content="An emulator found the suspect, not the defect. An agent on a Raspberry Pi paired with a real Android phone, measured its Chrome and tried the fix live.">
+<meta name="twitter:image" content="https://mattkari.github.io/og/real-phone-ui-testing.png">
+<meta property="article:published_time" content="2026-12-27">
+<link rel="alternate" type="application/rss+xml" title="Matt Karimov: Writing" href="https://mattkari.github.io/feed.xml">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BlogPosting",
+ "headline": "Testing a Web Page on the Real Phone: What Emulation Missed and How an Agent Reached the Device",
+ "description": "An emulator found the suspect, not the defect. An agent on a Raspberry Pi paired with a real Android phone, measured its Chrome and tried the fix live.",
+ "datePublished": "2026-12-27",
+ "inLanguage": "en-GB",
+ "url": "https://mattkari.github.io/articles/real-phone-ui-testing/",
+ "mainEntityOfPage": "https://mattkari.github.io/articles/real-phone-ui-testing/",
+ "image": "https://mattkari.github.io/og/real-phone-ui-testing.png",
+ "author": {
+  "@type": "Person",
+  "name": "Matt Karimov",
+  "url": "https://mattkari.github.io"
+ }
+}
+</script>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbf8f3">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#020617">
+<script data-theme-init>
+// Runs in <head>, before the page paints, on every page of the site: the app
+// (inlined by src/app/layout.tsx) and the standalone articles (inlined by
+// scripts/apply-article-chrome.py). Plain ES5, no build step.
+//
+// It decides the theme once, so the page never flashes the wrong colours:
+// a choice made with the toggle wins; otherwise the system setting decides.
+(function () {
+  var KEY = 'theme';
+  var root = document.documentElement;
+  var system = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function chosen() {
+    try {
+      var value = localStorage.getItem(KEY);
+      return value === 'light' || value === 'dark' ? value : null;
+    } catch (error) {
+      return null; // storage blocked: follow the system setting
+    }
+  }
+
+  function apply() {
+    root.setAttribute('data-theme', chosen() || (system.matches ? 'dark' : 'light'));
+  }
+
+  apply();
+
+  // Follow the system if it changes, unless the reader has chosen for themselves.
+  system.addEventListener('change', function () {
+    if (!chosen()) apply();
+  });
+
+  // One listener serves every toggle on the page, however it was rendered.
+  document.addEventListener('click', function (event) {
+    var toggle = event.target.closest && event.target.closest('[data-theme-toggle]');
+    if (!toggle) return;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    try {
+      localStorage.setItem(KEY, next);
+    } catch (error) {
+      /* the choice still applies to this page */
+    }
+    root.setAttribute('data-theme', next);
+  });
+})();
+</script>
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/articles/_article.css">
+<script src="/articles/_article.js" defer></script>
+</head>
+<body id="top">
+<header class="site-header">
+<div class="inner">
+<a class="mark" href="/" aria-label="Home">MK</a>
+<a class="name" href="/">Matt Karimov</a>
+<a class="nav" href="/writing">All writing</a>
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme" title="Switch between light and dark theme">
+<svg class="to-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+<svg class="to-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+</button>
+</div>
+</header>
+<article>
+<h1>Testing a Web Page on the Real Phone: What Emulation Missed and How an Agent Reached the Device</h1>
+<p class="meta">Dusmamat (Matt) Karimov · 27 December 2026 · 9 min read</p>
+<nav class="toc" aria-label="On this page">
+<details open>
+<summary>On this page</summary>
+<ol>
+<li><a href="#introduction">Introduction</a></li>
+<li><a href="#1-what-emulation-found">1. What emulation found</a></li>
+<li><a href="#2-connecting-the-pi-to-the-phone">2. Connecting the Pi to the phone</a></li>
+<li><a href="#3-measuring-inside-the-phone-s-own-browser">3. Measuring inside the phone's own browser</a></li>
+<li><a href="#4-the-boundaries-that-were-kept">4. The boundaries that were kept</a></li>
+<li><a href="#5-limits">5. Limits</a></li>
+<li><a href="#summary-and-conclusion">Summary and conclusion</a></li>
+<li><a href="#sources">Sources</a></li>
+</ol>
+</details>
+</nav>
+<h2 id="introduction">Introduction</h2>
+<p>A layout defect reported from a phone is, at first sight, a small matter. However, the report in this case could not be reproduced by the usual means, and the attempt to reproduce it became a test of how far an agent running on a Raspberry Pi can reach. This article describes that attempt. According to the plan of the work, the page under test was the web interface of a retrieval-augmented question-answering demo, built with Streamlit and served from the Pi over a WireGuard tunnel. The screenshot from the phone showed the page pushed sideways: answer text was cut off on the right, and the avatars and the "Back to top" link were cut off on the left.</p>
+<p>The work was carried out by the Hermes agent <sup><a href="#src-9">[9]</a></sup>, which ran on the Pi and was directed through a Telegram conversation, while the terminal on the phone was herdr <sup><a href="#src-8">[8]</a></sup>. This article does not argue that emulation is useless, nor that an agent should be given free rein over a personal phone. Rather, it claims two things. First, an emulator can point at the cause of a phone defect without proving it, and the proof sometimes needs the real device. Second, an agent can carry most of that work, provided that a small number of steps remain with the owner of the phone and that the boundaries are stated before they are tested.</p>
+<p>The article is organised as follows. Section 1 describes what emulation found and why it was not enough. Section 2 describes how the Pi was connected to the phone, including three failures and their causes. Section 3 describes the measurements taken inside the phone's own browser and the fix that followed. Section 4 sets out the boundaries that were kept, and section 5 states the limits of the result.</p>
+<h2 id="1-what-emulation-found">1. What emulation found</h2>
+<p>The first step was, therefore, the conventional one. A headless Chromium on the Pi, driven by Playwright with a phone profile 412 pixels wide, loaded the live page and listed every element whose box extended beyond the edge of the screen. The result was, however, specific. The page held twelve Markdown tables, all of them inside the collapsed "Technical details (for evaluators)" sections under each answer, and ten of the twelve ended beyond the right edge. When larger text was simulated at 115% and 130%, as the Android text-size setting can produce, the widest table reached 481 pixels.</p>
+<p>However, the emulator did not show the defect itself. Its document width stayed at 412 pixels, so nothing could be dragged sideways, and a first trial of a common CSS remedy (letting the table scroll on its own) doubled the number of overflowing elements instead of removing them. In other words, the emulator had found a suspect but not a cause. The owner's display settings were then checked from a screenshot: the font size was at its smallest step, which ruled out enlarged text on his phone. Taken together, these results suggested that the question could only be settled on the device that showed the defect.</p>
+<h2 id="2-connecting-the-pi-to-the-phone">2. Connecting the Pi to the phone</h2>
+<h3 id="2-1-what-made-it-possible">2.1 What made it possible</h3>
+<p>According to the Android documentation, Android 11 and higher support debugging over a network with the Android Debug Bridge (adb), after the phone has been paired with the workstation by a QR code or a pairing code <sup><a href="#src-1">[1]</a></sup>. The Pi, moreover, already had adb version 34, which supports pairing. The documentation states that the workstation and the device must be on the same wireless network <sup><a href="#src-1">[1]</a></sup>; in this case, however, the phone was also a WireGuard peer of the Pi, and pairing and connection both worked across the tunnel. That observation matters, because it can be assumed that the same route therefore works when the phone is away from home.</p>
+<p>The owner carried out three steps that only the owner could carry out: he enabled Developer options, switched on Wireless debugging, and typed the six-digit pairing code. The pairing code, however, deserves a separate note. He sent a screenshot that showed the code, and later asked the agent to complete the pairing itself. The agent declined both times, because a pairing code grants full control of the phone, and such a code is entered by the owner and never taken from a chat. In other words, everything else was left to the agent.</p>
+<h3 id="2-2-three-failures-and-their-causes">2.2 Three failures and their causes</h3>
+<p>The first attempts failed; however, each failure was diagnosed from a measurement rather than from a guess. The table below summarises them.</p>
+<table>
+<thead>
+<tr>
+<th>Attempt</th>
+<th>Symptom</th>
+<th>Evidence</th>
+<th>Cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pairing on a port read from an earlier screenshot</td>
+<td>no output, then <code>protocol fault (couldn't read status message)</code></td>
+<td>a port scan showed that port closed</td>
+<td>the pairing port changes each time the pairing dialog opens</td>
+</tr>
+<tr>
+<td>A helper that asked him to press Enter</td>
+<td>"No new pairing port appeared"</td>
+<td>still only the connection port open</td>
+<td>Android closes the pairing dialog, and its port, when Settings leaves the screen</td>
+</tr>
+<tr>
+<td>Automatic discovery (<code>adb mdns services</code>)</td>
+<td>nothing found</td>
+<td>none</td>
+<td>multicast does not cross the WireGuard tunnel</td>
+</tr>
+</tbody>
+</table>
+<p>The third failure meant that the ports had to be found another way. Therefore a short asynchronous scan of the phone's tunnel address was written; it checked ports 30000 to 50000 in about three seconds and found the connection port at once. Similarly, the second failure meant that the pairing dialog had to stay visible while the code was typed. The fix was a helper, <code>adb-pair-phone</code>, that records the ports already open, watches for three minutes for a new one, and then runs <code>adb pair</code> against it, so that the owner types only the code and never reads a port off the screen. Consequently, to keep the dialog visible, he used split screen, with herdr in the top half and Settings in the bottom half. With that arrangement the pairing succeeded, and <code>adb devices -l</code> listed the phone as a Pixel 10a.</p>
+<p><img src="/articles/real-phone-ui-testing/img/01-split-screen.png" alt="Pixel 10a in split screen: Android Wireless debugging settings in the top half, a herdr terminal on the Pi in the bottom half" width="320" height="718" loading="lazy" style="display:block;margin:0 auto"></p>
+<p><em>Figure 1: The split-screen arrangement on the phone, captured over adb from the device itself. Settings stays on screen in the top half while the terminal on the Pi runs in the bottom half. Addresses, user names and status-bar icons are blurred.</em></p>
+<h2 id="3-measuring-inside-the-phone-s-own-browser">3. Measuring inside the phone's own browser</h2>
+<h3 id="3-1-the-connection-to-chrome">3.1 The connection to Chrome</h3>
+<p>Chrome for Android exposes the Chrome DevTools Protocol on a local socket, and adb can forward that socket to a port on the workstation with <code>adb forward tcp:9222 localabstract:chrome_devtools_remote</code>, after which the open tabs are listed at <code>/json</code> <sup><a href="#src-2">[2]</a></sup>. The agent therefore used this route, with a different local port. It first read the device facts over adb: a screen of 1080 by 2424 pixels at density 420, which gives a page width of 411 CSS pixels, a font scale of 1.0, and Chrome version 159. It then opened the demo in the phone's Chrome with an Android intent and sent its probes over the protocol's WebSocket interface <sup><a href="#src-3">[3]</a></sup>, using the <code>WebSocket</code> client built into Node, so that no package had to be installed.</p>
+<p>It should be noted that the tab list contained far more than the demo. The phone's Chrome held banking, job-application and other personal tabs. Therefore the probe script was written to attach only to the tab chosen by its identifier and to refuse any tab whose address did not belong to the demo; no other tab was read or touched.</p>
+<h3 id="3-2-what-the-real-phone-showed">3.2 What the real phone showed</h3>
+<p>Interestingly, the measurements on the phone confirmed part of what the emulator had suggested and corrected the rest. The page width was 411 pixels, the zoom scale reported by the Visual Viewport API was 1 <sup><a href="#src-7">[7]</a></sup>, and nothing on the page was scrolled sideways. Ten of the twelve evidence tables ended between 417 and 454 pixels, that is, between 6 and 43 pixels beyond the edge of the screen, so that the last column, which holds the chapter and section titles, was cut off. Opening a "Technical details" section and focusing the question box moved nothing else. In other words, the tables were the cause, and the rest of the interface (the top bar, the answers, the copy buttons and the question box) fitted the screen.</p>
+<h3 id="3-3-trying-the-fix-on-the-device">3.3 Trying the fix on the device</h3>
+<p>Because the phone's Chrome could be reached, it followed that a candidate fix could be tried in the live page before any code was changed. A style rule was injected and the tables were measured again. The first candidate, <code>table-layout: fixed</code> with a full width <sup><a href="#src-6">[6]</a></sup>, made every table fit, with its right edge at 379 pixels. However, a check on a 1280-pixel desktop window showed that it also gave all four columns the same width of 153 pixels, which squeezed the long section titles into a narrow column. It was therefore rejected. By contrast, the second candidate limited a table to the width of its container and allowed long words in a cell to break at any point (<code>overflow-wrap: anywhere</code>) <sup><a href="#src-5">[5]</a></sup>. In the phone emulation, and later on the phone itself, all twelve tables then ended at 379 pixels, and on the desktop the columns kept their natural widths of 68, 50, 81 and 414 pixels. This second rule was committed, together with a comment that records why the first one was rejected, and the relevant offline tests of the application reported 34 passing.</p>
+<h2 id="4-the-boundaries-that-were-kept">4. The boundaries that were kept</h2>
+<p>According to its own wording, the request that started this work was to "challenge the boundaries" of the agent. It can be argued that the value of such a test lies as much in where the agent stopped as in what it reached. Four boundaries were kept, each for a stated reason:</p>
+<ol>
+<li><strong>The pairing code was typed by the owner.</strong> The agent declined to type it even when asked to, because the code grants control of the phone.</li>
+<li><strong>Only the demo's tab was touched.</strong> The probe refused every other tab, including banking pages.</li>
+<li><strong>A third-party app was not driven over the debug connection.</strong> When the owner asked the agent to use the same connection to edit his shop listings in a seller app, the agent declined, because that platform's terms prohibit automated access, and used the platform's official API instead, as a dry run awaiting his approval.</li>
+<li><strong>Personal content was deleted.</strong> One screenshot taken over adb caught a messaging app and its notifications instead of the browser, and it was deleted at once.</li>
+</ol>
+<h2 id="5-limits">5. Limits</h2>
+<p>Taken together, the result has three limits. First, the committed rule was measured on the real phone by injecting it into the live page, where all twelve tables then ended at 379 pixels, and the offline tests on the fix branch reported 34 passing; however, the fix is not yet deployed, so the page that visitors receive has not yet been measured with it. Second, there is not yet a browser test that would catch the defect if it returned. Playwright offers experimental support for Chrome on an Android device through adb <sup><a href="#src-4">[4]</a></sup>, and such a test is therefore the natural next step. Third, the article reports one phone, one browser version and one page; it does not claim that the same overflow appears on other devices. It should also be noted that, while Wireless debugging is switched on, the workstation has full control of the phone, so it is switched off at the end of each session. This article was drafted by the Hermes agent from the session record and reviewed by its author.</p>
+<h2 id="summary-and-conclusion">Summary and conclusion</h2>
+<p>This article set out to show how a phone-only layout defect was traced to its cause, and how far an agent could carry that work. The main finding is that the emulator identified the right suspect, the evidence tables, but could not reproduce the defect, whereas the phone's own browser showed the overflow to the pixel and allowed the fix to be tried before any code changed. The connection itself failed three times, and each failure had a concrete cause: a pairing port that changes, a dialog that closes when Settings leaves the screen, and a discovery protocol that does not cross the tunnel. Taken together, the session suggests a division of labour that can be repeated. The owner performs the few steps that confer control over the device, and the agent performs the measuring, the tool-building and the fixing, inside boundaries stated in advance. To put it simply, the agent reached the device, but the device was never the agent's to command.</p>
+<h2 id="sources">Sources</h2>
+<ol>
+<li id="src-1">Android Developers, "Android Debug Bridge (adb)", <a href="https://developer.android.com/tools/adb">https://developer.android.com/tools/adb</a>.</li>
+<li id="src-2">Chrome for Developers, "Remote debug Android devices", <a href="https://developer.chrome.com/docs/devtools/remote-debugging">https://developer.chrome.com/docs/devtools/remote-debugging</a>.</li>
+<li id="src-3">Chrome DevTools Protocol, protocol documentation, <a href="https://chromedevtools.github.io/devtools-protocol/">https://chromedevtools.github.io/devtools-protocol/</a>.</li>
+<li id="src-4">Playwright, "Android" class reference, <a href="https://playwright.dev/docs/api/class-android">https://playwright.dev/docs/api/class-android</a>.</li>
+<li id="src-5">MDN Web Docs, "overflow-wrap", <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/overflow-wrap">https://developer.mozilla.org/en-US/docs/Web/CSS/overflow-wrap</a>.</li>
+<li id="src-6">MDN Web Docs, "table-layout", <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/table-layout">https://developer.mozilla.org/en-US/docs/Web/CSS/table-layout</a>.</li>
+<li id="src-7">MDN Web Docs, "Visual Viewport API", <a href="https://developer.mozilla.org/en-US/docs/Web/API/Visual_Viewport_API">https://developer.mozilla.org/en-US/docs/Web/API/Visual_Viewport_API</a>.</li>
+<li id="src-8">herdr, a native app for running coding agents, <a href="https://herdr.dev">https://herdr.dev</a>.</li>
+<li id="src-9">Nous Research, Hermes Agent documentation, <a href="https://hermes-agent.nousresearch.com/docs">https://hermes-agent.nousresearch.com/docs</a>.</li>
+</ol>
+<nav class="more" aria-label="Keep reading">
+<p class="more-heading">Keep reading</p>
+<div class="more-cards">
+<a class="more-card" href="/articles/anatomy-of-a-sanity-scenario/"><span class="more-label">Older</span><span class="more-title">The Anatomy of a Sanity Scenario: What the Sources Settle and What Remains a Team Choice</span></a>
+</div>
+<a class="more-all" href="/writing">All 18 essays</a>
+</nav>
+</article>
+<a class="to-top" href="#top">Back to top</a>
+<footer class="site-footer">
+<div class="inner">
+<a href="/">Home</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="/writing">All writing</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="https://www.linkedin.com/in/mattkari">LinkedIn</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="https://github.com/mattkari">GitHub</a>
+</div>
+</footer>
+</body>
+</html>
