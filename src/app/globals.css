@@ -94,7 +94,7 @@
       --brand-fill-hover: 253 230 138;
       --brand-ink: 2 6 23;
       --glow-a: 37 99 235;
-      --glow-b: 251 191 36;
+      --glow-b: 176 136 32;          /* dim enough for --ink-muted to stay above 7:1 on top of it */
       --shade: 2 6 23;
       --ok: 167 243 208;
       --ok-bg: 6 30 35;
@@ -148,7 +148,7 @@
     --brand-fill-hover: 253 230 138;
     --brand-ink: 2 6 23;
     --glow-a: 37 99 235;
-    --glow-b: 251 191 36;
+    --glow-b: 176 136 32;          /* dim enough for --ink-muted to stay above 7:1 on top of it */
     --shade: 2 6 23;
     --ok: 167 243 208;
     --ok-bg: 6 30 35;

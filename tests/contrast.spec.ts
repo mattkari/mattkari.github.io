@@ -72,6 +72,10 @@ function pairings(scheme: Scheme): { name: string; fg: Rgb; bg: Rgb; min: number
   const card = mix(triple(t['--surface']), 0.6, page);
   const field = mix(page, 0.6, card);
   const fill = triple(t['--brand-fill']);
+  // The amber glow is drawn as bg-glow-b/10. Text can end up over its brightest
+  // part, because the lists above it grow and it moves with the page height.
+  const glow = mix(triple(t['--glow-b']), 0.1, page);
+  const cardOnGlow = mix(triple(t['--surface']), 0.6, glow);
   return [
     // the app
     { name: 'headings on the page', fg: triple(t['--ink']), bg: page, min: SMALL_TEXT_MIN },
@@ -79,6 +83,8 @@ function pairings(scheme: Scheme): { name: string; fg: Rgb; bg: Rgb; min: number
     { name: 'body text on a card', fg: triple(t['--ink-body']), bg: card, min: SMALL_TEXT_MIN },
     { name: 'small muted text on the page', fg: triple(t['--ink-muted']), bg: page, min: SMALL_TEXT_MIN },
     { name: 'small muted text on a card', fg: triple(t['--ink-muted']), bg: card, min: SMALL_TEXT_MIN },
+    { name: 'small muted text on the amber glow', fg: triple(t['--ink-muted']), bg: glow, min: SMALL_TEXT_MIN },
+    { name: 'small muted text on a card over the amber glow', fg: triple(t['--ink-muted']), bg: cardOnGlow, min: SMALL_TEXT_MIN },
     { name: 'links on the page', fg: triple(t['--brand']), bg: page, min: SMALL_TEXT_MIN },
     { name: 'links on a card', fg: triple(t['--brand']), bg: card, min: SMALL_TEXT_MIN },
     { name: 'small gold labels on the page', fg: triple(t['--kicker']), bg: page, min: SMALL_TEXT_MIN },
