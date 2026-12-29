@@ -1010,7 +1010,7 @@ export default function Home() {
                       <p className="font-medium">Message not sent</p>
                       <p>
                         {errorMessage} You can email me directly at{' '}
-                        <a href={`mailto:${EMAIL}`} className="underline font-medium">
+                        <a href={`mailto:${EMAIL}`} className="inline-flex min-h-11 items-center font-medium underline">
                           {EMAIL}
                         </a>
                         .
@@ -1026,7 +1026,7 @@ export default function Home() {
                       <p className="font-medium">Contact form unavailable</p>
                       <p>
                         Please email me directly at{' '}
-                        <a href={`mailto:${EMAIL}`} className="underline font-medium">
+                        <a href={`mailto:${EMAIL}`} className="inline-flex min-h-11 items-center font-medium underline">
                           {EMAIL}
                         </a>
                         .
