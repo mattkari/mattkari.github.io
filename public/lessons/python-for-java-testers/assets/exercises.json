@@ -1,0 +1,203 @@
+{
+ "shared": {
+  "pyproject.toml": "[project]\nname = \"practice\"\nversion = \"0.1.0\"\ndescription = \"Exercises for the Python for Java testers course\"\nrequires-python = \">=3.12\"\ndependencies = [\n    \"requests>=2.34.2\",\n]\n\n[dependency-groups]\ndev = [\n    \"pytest>=9.2.0\",\n]\n\n[tool.pytest]\nstrict_markers = true\nmarkers = [\n    \"smoke: quick checks to run first\",\n]\n"
+ },
+ "levels": {
+  "01": {
+   "title": "Python next to Java",
+   "url": "lessons/0001-python-next-to-java.html",
+   "goal": "4 passed",
+   "needed": 4,
+   "files": [
+    {
+     "path": "lesson01/status.py",
+     "start": "def status_label(code):\n    \"\"\"Return \"ok\", \"redirect\", \"client error\", \"server error\" or \"unknown\".\"\"\"\n    raise NotImplementedError(\"write me\")\n"
+    }
+   ],
+   "tests": {
+    "lesson01/test_status.py": "from status import status_label\n\n\ndef test_ok():\n    assert status_label(200) == \"ok\"\n    assert status_label(299) == \"ok\"\n\n\ndef test_redirect():\n    assert status_label(301) == \"redirect\"\n\n\ndef test_errors():\n    assert status_label(404) == \"client error\"\n    assert status_label(503) == \"server error\"\n\n\ndef test_unknown():\n    assert status_label(42) == \"unknown\"\n    assert status_label(600) == \"unknown\"\n"
+   }
+  },
+  "02": {
+   "title": "Data types and collections",
+   "url": "lessons/0002-types-and-collections.html",
+   "goal": "3 passed",
+   "needed": 3,
+   "files": [
+    {
+     "path": "lesson02/results.py",
+     "start": "def failed_names(results):\n    \"\"\"Return the names of the failed tests, in the same order.\"\"\"\n    raise NotImplementedError(\"write me\")\n\n\ndef count_by_status(results):\n    \"\"\"Return a dict such as {\"passed\": 2, \"failed\": 1}.\"\"\"\n    raise NotImplementedError(\"write me\")\n"
+    }
+   ],
+   "tests": {
+    "lesson02/test_results.py": "from results import count_by_status, failed_names\n\nRESULTS = [\n    {\"name\": \"login\", \"status\": \"passed\"},\n    {\"name\": \"search\", \"status\": \"failed\"},\n    {\"name\": \"basket\", \"status\": \"passed\"},\n    {\"name\": \"checkout\", \"status\": \"failed\"},\n]\n\n\ndef test_failed_names():\n    assert failed_names(RESULTS) == [\"search\", \"checkout\"]\n\n\ndef test_count_by_status():\n    assert count_by_status(RESULTS) == {\"passed\": 2, \"failed\": 2}\n\n\ndef test_no_results():\n    assert failed_names([]) == []\n    assert count_by_status([]) == {}\n"
+   }
+  },
+  "03": {
+   "title": "Functions",
+   "url": "lessons/0003-functions.html",
+   "goal": "4 passed",
+   "needed": 4,
+   "files": [
+    {
+     "path": "lesson03/cases.py",
+     "start": "def make_case(question):\n    \"\"\"Return a dict with the keys question, top_k and tags.\"\"\"\n    raise NotImplementedError(\"write me, and add the two missing parameters\")\n"
+    }
+   ],
+   "tests": {
+    "lesson03/test_make_case.py": "import pytest\n\nfrom cases import make_case\n\n\ndef test_defaults():\n    assert make_case(\"What is uv?\") == {\"question\": \"What is uv?\", \"top_k\": 3, \"tags\": []}\n\n\ndef test_named_arguments():\n    case = make_case(\"What is uv?\", tags=[\"tools\"], top_k=5)\n    assert case == {\"question\": \"What is uv?\", \"top_k\": 5, \"tags\": [\"tools\"]}\n\n\ndef test_options_must_be_named():\n    with pytest.raises(TypeError):\n        make_case(\"What is uv?\", 5)\n\n\ndef test_cases_do_not_share_tags():\n    first = make_case(\"one\")\n    first[\"tags\"].append(\"slow\")\n    assert make_case(\"two\")[\"tags\"] == []\n"
+   }
+  },
+  "04": {
+   "title": "Classes and dataclasses",
+   "url": "lessons/0004-classes.html",
+   "goal": "4 passed",
+   "needed": 4,
+   "files": [
+    {
+     "path": "lesson04/answer.py",
+     "start": "class Answer:\n    \"\"\"One answer from a RAG app: its text, and the sources it used.\"\"\"\n"
+    }
+   ],
+   "tests": {
+    "lesson04/test_answer.py": "from answer import Answer\n\n\ndef test_fields():\n    answer = Answer(\"Use uv.\", [\"setup.md\"])\n    assert answer.text == \"Use uv.\"\n    assert answer.sources == [\"setup.md\"]\n\n\ndef test_equal_by_value():\n    assert Answer(\"Use uv.\", [\"setup.md\"]) == Answer(\"Use uv.\", [\"setup.md\"])\n\n\ndef test_sources_are_optional_and_not_shared():\n    first = Answer(\"one\")\n    first.sources.append(\"a.md\")\n    assert Answer(\"two\").sources == []\n\n\ndef test_has_source():\n    assert Answer(\"Use uv.\", [\"setup.md\"]).has_source(\"setup.md\")\n    assert not Answer(\"Use uv.\").has_source(\"setup.md\")\n"
+   }
+  },
+  "05": {
+   "title": "Modules and packages",
+   "url": "lessons/0005-modules-and-packages.html",
+   "goal": "3 passed",
+   "needed": 3,
+   "files": [
+    {
+     "path": "lesson05/textkit/__init__.py",
+     "start": ""
+    },
+    {
+     "path": "lesson05/textkit/clean.py",
+     "start": "def normalise(text):\n    \"\"\"Lower case, with single spaces.\"\"\"\n    return \" \".join(text.lower().split())\n\n\nprint(normalise(\"  This is   the DEMO \"))\n"
+    }
+   ],
+   "tests": {
+    "lesson05/test_textkit.py": "import importlib\nimport runpy\nimport sys\nfrom pathlib import Path\n\nimport pytest\n\nHERE = Path(__file__).parent\n\n\n@pytest.fixture(autouse=True)\ndef fresh_import():\n    \"\"\"Forget textkit before each test, so that each test imports it again.\"\"\"\n    for name in list(sys.modules):\n        if name.split(\".\")[0] == \"textkit\":\n            del sys.modules[name]\n\n\ndef test_short_import_works():\n    from textkit import normalise\n\n    assert normalise(\" Hello   YOU \") == \"hello you\"\n\n\ndef test_import_prints_nothing(capsys):\n    importlib.import_module(\"textkit.clean\")\n    assert capsys.readouterr().out == \"\"\n\n\ndef test_script_still_prints_the_demo(capsys):\n    runpy.run_path(str(HERE / \"textkit\" / \"clean.py\"), run_name=\"__main__\")\n    assert capsys.readouterr().out == \"this is the demo\\n\"\n"
+   }
+  },
+  "06": {
+   "title": "Virtual environments",
+   "url": "lessons/0006-virtual-environments.html",
+   "goal": "3 passed",
+   "needed": 3,
+   "files": [
+    {
+     "path": "lesson06/env_info.py",
+     "start": "import sys\nfrom importlib.metadata import version\n\n\ndef in_virtualenv():\n    \"\"\"Return True when this Python runs from a virtual environment.\"\"\"\n    raise NotImplementedError(\"write me\")\n\n\ndef describe(package):\n    \"\"\"Return the package name and its installed version, such as \"pytest 9.2.0\".\"\"\"\n    raise NotImplementedError(\"write me\")\n\n\nif __name__ == \"__main__\":\n    print(sys.prefix)\n    print(\"virtual environment:\", in_virtualenv())\n"
+    }
+   ],
+   "tests": {
+    "lesson06/test_env_info.py": "import sys\n\nimport pytest\n\nfrom env_info import describe, in_virtualenv\n\n\ndef test_runs_in_a_virtualenv(monkeypatch):\n    # The browser has no virtual environment, so the test sets the two values.\n    monkeypatch.setattr(sys, \"base_prefix\", \"/usr\")\n    monkeypatch.setattr(sys, \"prefix\", \"/home/me/practice/.venv\")\n    assert in_virtualenv() is True\n\n\ndef test_sees_the_system_python(monkeypatch):\n    monkeypatch.setattr(sys, \"prefix\", sys.base_prefix)\n    assert in_virtualenv() is False\n\n\ndef test_describe():\n    assert describe(\"pytest\") == f\"pytest {pytest.__version__}\"\n"
+   }
+  },
+  "07": {
+   "title": "Exceptions and with",
+   "url": "lessons/0007-exceptions.html",
+   "goal": "3 passed",
+   "needed": 3,
+   "files": [
+    {
+     "path": "lesson07/ports.py",
+     "start": "class ConfigError(Exception):\n    \"\"\"The test configuration has a wrong value.\"\"\"\n\n\ndef parse_port(text):\n    \"\"\"Return the port as an int, or raise ConfigError.\"\"\"\n    raise NotImplementedError(\"write me\")\n"
+    }
+   ],
+   "tests": {
+    "lesson07/test_ports.py": "import pytest\n\nfrom ports import ConfigError, parse_port\n\n\ndef test_valid_port():\n    assert parse_port(\"8080\") == 8080\n\n\ndef test_not_a_number():\n    with pytest.raises(ConfigError, match=\"abc\") as excinfo:\n        parse_port(\"abc\")\n    assert isinstance(excinfo.value.__cause__, ValueError)\n\n\ndef test_out_of_range():\n    with pytest.raises(ConfigError, match=\"70000\"):\n        parse_port(\"70000\")\n    with pytest.raises(ConfigError):\n        parse_port(\"0\")\n"
+   }
+  },
+  "08": {
+   "title": "Files and JSON",
+   "url": "lessons/0008-files-and-json.html",
+   "goal": "2 passed",
+   "needed": 2,
+   "files": [
+    {
+     "path": "lesson08/case_files.py",
+     "start": "import json\nfrom pathlib import Path\n\n\ndef load_cases(path):\n    \"\"\"Read a JSON file with a list of cases. Return the enabled ones.\n\n    A case without the key \"enabled\" counts as enabled.\n    \"\"\"\n    raise NotImplementedError(\"write me\")\n\n\ndef save_report(path, results):\n    \"\"\"Write the results as JSON, so that a person can read the file.\"\"\"\n    raise NotImplementedError(\"write me\")\n"
+    }
+   ],
+   "tests": {
+    "lesson08/test_case_files.py": "import json\n\nfrom case_files import load_cases, save_report\n\n\ndef test_load_enabled_cases(tmp_path):\n    file = tmp_path / \"cases.json\"\n    file.write_text(\n        '[{\"id\": 1}, {\"id\": 2, \"enabled\": false}, {\"id\": 3, \"enabled\": true}]',\n        encoding=\"utf-8\",\n    )\n    assert [case[\"id\"] for case in load_cases(file)] == [1, 3]\n\n\ndef test_save_report(tmp_path):\n    file = tmp_path / \"report.json\"\n    save_report(file, {\"question\": \"Où est le café ?\", \"passed\": True, \"score\": None})\n\n    text = file.read_text(encoding=\"utf-8\")\n    assert json.loads(text) == {\"question\": \"Où est le café ?\", \"passed\": True, \"score\": None}\n    assert \"café\" in text, \"use ensure_ascii=False to keep accents readable\"\n    assert len(text.splitlines()) > 1, \"use indent=2\"\n"
+   }
+  },
+  "09": {
+   "title": "HTTP calls with requests",
+   "url": "lessons/0009-http-with-requests.html",
+   "goal": "4 passed",
+   "needed": 4,
+   "files": [
+    {
+     "path": "lesson09/client.py",
+     "start": "import requests\n\nTIMEOUT = 5\n\n\ndef get_user(base_url, user_id):\n    \"\"\"GET /users/<id>. Return the JSON body as a dict. Raise for 4xx and 5xx.\"\"\"\n    raise NotImplementedError(\"write me\")\n\n\ndef search(base_url, text):\n    \"\"\"GET /search?q=<text>. Return the list under the key \"hits\".\"\"\"\n    raise NotImplementedError(\"write me\")\n"
+    }
+   ],
+   "tests": {
+    "lesson09/conftest.py": "\"\"\"A tiny fake API. A browser cannot start a server, so requests gets its answers from here.\"\"\"\n\nimport json\nfrom urllib.parse import parse_qs, urlparse\n\nimport pytest\nimport requests\n\n\ndef answer(url):\n    if url.path == \"/users/1\":\n        return 200, {\"id\": 1, \"name\": \"Ada\"}\n    if url.path == \"/search\":\n        return 200, {\"hits\": parse_qs(url.query).get(\"q\", [])}\n    return 404, {\"error\": \"not found\"}\n\n\ndef fake_send(self, request, **kwargs):\n    status, body = answer(urlparse(request.url))\n    response = requests.Response()\n    response.status_code = status\n    response.reason = \"OK\" if status == 200 else \"Not Found\"\n    response.url = request.url\n    response.request = request\n    response.headers[\"Content-Type\"] = \"application/json\"\n    response._content = json.dumps(body).encode(\"utf-8\")\n    return response\n\n\n@pytest.fixture\ndef base_url(monkeypatch):\n    monkeypatch.setattr(requests.adapters.HTTPAdapter, \"send\", fake_send)\n    return \"http://api.example\"\n",
+    "lesson09/test_client.py": "import pytest\nimport requests\n\nfrom client import get_user, search\n\n\ndef test_get_user(base_url):\n    assert get_user(base_url, 1) == {\"id\": 1, \"name\": \"Ada\"}\n\n\ndef test_unknown_user_raises(base_url):\n    with pytest.raises(requests.HTTPError, match=\"404\"):\n        get_user(base_url, 99)\n\n\ndef test_search_encodes_the_text(base_url):\n    assert search(base_url, \"salt & pepper\") == [\"salt & pepper\"]\n\n\ndef test_every_call_has_a_timeout(base_url, monkeypatch):\n    timeouts = []\n    original = requests.Session.request\n\n    def spy(self, *args, **kwargs):\n        timeouts.append(kwargs.get(\"timeout\"))\n        return original(self, *args, **kwargs)\n\n    monkeypatch.setattr(requests.Session, \"request\", spy)\n    get_user(base_url, 1)\n    search(base_url, \"x\")\n    assert len(timeouts) == 2\n    assert None not in timeouts\n"
+   }
+  },
+  "10": {
+   "title": "pytest: assert, raises, parametrize",
+   "url": "lessons/0010-pytest-asserts.html",
+   "goal": "5 passed or more",
+   "needed": 5,
+   "files": [
+    {
+     "path": "lesson10/test_scoring.py",
+     "start": "import pytest\n\nfrom scoring import precision_at_k\n\n\ndef test_all_relevant():\n    assert precision_at_k([\"a\", \"b\"], {\"a\", \"b\"}, k=2) == 1.0\n\n\n# Add your tests here.\n"
+    },
+    {
+     "path": "lesson10/scoring.py",
+     "start": "def precision_at_k(retrieved, relevant, k):\n    \"\"\"Return the share of the first k retrieved ids that are relevant.\n\n    Raise ValueError when k is smaller than 1.\n    This function has one bug. Your tests should find it.\n    \"\"\"\n    if k < 1:\n        raise ValueError(\"k must be at least 1\")\n    hits = [doc for doc in retrieved[:k] if doc in relevant]\n    return len(hits) / len(retrieved)\n"
+    }
+   ],
+   "tests": {}
+  },
+  "11": {
+   "title": "Fixtures and conftest.py",
+   "url": "lessons/0011-fixtures-and-conftest.html",
+   "goal": "4 passed",
+   "needed": 4,
+   "files": [
+    {
+     "path": "lesson11/conftest.py",
+     "start": ""
+    }
+   ],
+   "tests": {
+    "lesson11/store.py": "class ChunkStore:\n    \"\"\"A small in-memory store for text chunks. Close it after use.\"\"\"\n\n    open_count = 0  # shared by all instances: how many stores are open now\n\n    def __init__(self):\n        self.chunks = []\n        ChunkStore.open_count += 1\n\n    def add(self, text):\n        self.chunks.append(text)\n\n    def find(self, word):\n        return [chunk for chunk in self.chunks if word in chunk]\n\n    def close(self):\n        ChunkStore.open_count -= 1\n",
+    "lesson11/test_store.py": "from store import ChunkStore\n\n\ndef test_find(store):\n    assert store.find(\"venv\") == [\"uv creates a venv\"]\n\n\ndef test_add(store):\n    store.add(\"pytest finds tests\")\n    assert len(store.chunks) == 3\n\n\ndef test_each_test_gets_a_fresh_store(store):\n    assert store.chunks == [\"uv creates a venv\", \"pip installs packages\"]\n\n\ndef test_earlier_stores_were_closed(store):\n    assert ChunkStore.open_count == 1\n"
+   }
+  },
+  "12": {
+   "title": "Markers and GitLab CI",
+   "url": "lessons/0012-markers-and-gitlab-ci.html",
+   "goal": "5 passed",
+   "needed": 5,
+   "files": [
+    {
+     "path": "lesson12/test_answers.py",
+     "start": "import time\n\n\ndef test_one_question():\n    assert \"uv\" in \"Use uv to create the environment.\"\n\n\ndef test_all_questions():  # this one is slow\n    time.sleep(2)\n    assert True\n"
+    },
+    {
+     "path": "pyproject.toml",
+     "start": "[project]\nname = \"practice\"\nversion = \"0.1.0\"\ndescription = \"Exercises for the Python for Java testers course\"\nrequires-python = \">=3.12\"\ndependencies = [\n    \"requests>=2.34.2\",\n]\n\n[dependency-groups]\ndev = [\n    \"pytest>=9.2.0\",\n]\n\n[tool.pytest]\nstrict_markers = true\nmarkers = [\n    \"smoke: quick checks to run first\",\n]\n"
+    },
+    {
+     "path": ".gitlab-ci.yml",
+     "start": ""
+    }
+   ],
+   "tests": {
+    "lesson12/test_pipeline.py": "\"\"\"Checks your marker and your .gitlab-ci.yml. It reads the text only, it does not run GitLab.\"\"\"\n\nfrom pathlib import Path\n\nPRACTICE = Path(__file__).parent.parent\n\n\ndef test_slow_marker_is_registered(pytestconfig):\n    names = [line.split(\":\")[0] for line in pytestconfig.getini(\"markers\")]\n    assert \"slow\" in names\n\n\ndef test_slow_test_is_marked():\n    text = (PRACTICE / \"lesson12\" / \"test_answers.py\").read_text(encoding=\"utf-8\")\n    assert \"@pytest.mark.slow\\ndef test_all_questions\" in text\n\n\ndef test_pipeline_runs_pytest_and_keeps_the_report():\n    text = (PRACTICE / \".gitlab-ci.yml\").read_text(encoding=\"utf-8\")\n    assert \"uv run --locked pytest\" in text\n    assert '-m \"not slow\"' in text\n    assert \"--junit-xml=report.xml\" in text\n    assert \"when: always\" in text\n    assert \"junit: report.xml\" in text\n"
+   }
+  }
+ }
+}

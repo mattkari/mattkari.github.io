@@ -22,7 +22,7 @@ const courses = [
     practice: 'https://github.com/mattkari/test-automation-courses/tree/main/python-for-java-testers/practice',
     title: 'Python for Java testers',
     summary:
-      'Twelve short lessons from your first line of Python to pytest in GitLab CI, with Java and Python side by side. Types, functions, classes, modules, uv, exceptions, files and JSON, HTTP with requests, then pytest asserts, fixtures, conftest and markers. Each lesson has an exercise you can run.',
+      'Twelve short lessons from your first line of Python to pytest in GitLab CI, with Java and Python side by side. Types, functions, classes, modules, uv, exceptions, files and JSON, HTTP with requests, then pytest asserts, fixtures, conftest and markers. The exercises form a game that runs real pytest in your browser.',
     stack: ['Python 3.13', 'pytest', 'requests', 'uv', 'GitLab CI'],
     lessons: 12,
   },
