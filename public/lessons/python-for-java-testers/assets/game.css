@@ -1,0 +1,14 @@
+/* The game on the course pages. The colours come from assets/style.css. */
+.game{border:1px solid var(--line);border-top:4px solid var(--accent);background:var(--panel);padding:1rem 1.25rem;margin:1.5rem 0}
+.game h2{margin:0}.game h3{margin:.25rem 0 .5rem}.game p{margin:.4rem 0}.game ul{margin:.4rem 0;padding-left:1.25rem}
+.game pre{background:var(--bg);max-height:24rem;overflow:auto}
+.game .go{margin:.6rem .4rem .4rem 0}.game .go.plain{background:transparent;color:var(--accent)}.game .go:disabled{opacity:.5;cursor:wait}
+.message:empty{display:none}.message{font-weight:700}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:.5rem;margin:.75rem 0 1.25rem}
+.tile{display:flex;flex-direction:column;padding:.5rem .65rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;font-size:.9rem;line-height:1.3}
+.tile strong{font-size:1.4rem;font-weight:400}.tile .name{flex:1;margin-bottom:.4rem}.tile .state,.tile .pips{color:var(--soft);font-size:.82rem}
+.tile.cleared{border-color:var(--ok);box-shadow:inset 0 4px var(--ok)}.tile.cleared .state{color:var(--ok)}
+.tile.assisted{border-style:dashed;border-color:var(--ok)}
+.tile.now{border:2px solid var(--accent)}.tile.now .state{color:var(--accent);font-weight:700}
+.game label{display:block;margin:.8rem 0;font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,monospace;font-size:.85rem}
+.game textarea{display:block;width:100%;margin-top:.3rem;padding:.7rem .8rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:1rem;line-height:1.5;white-space:pre;overflow-x:auto;resize:vertical;tab-size:4}
