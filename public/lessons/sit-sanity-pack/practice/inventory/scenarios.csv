@@ -1,0 +1,61 @@
+id,feature,scenario,tags,xray_requirement,journey,history,retry_passes,run_time_s
+DEMO-T01,Application start,The landing page opens without server errors,@regression @ui,DEMO-101,Open the application,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,14
+DEMO-T02,Application start,The landing page shows the current news,@regression @ui,DEMO-102,Open the application,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,9
+DEMO-T03,Sign in,A user signs in and sees their own name,@regression @ui @login,DEMO-110,Sign in,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,22
+DEMO-T04,Sign in,The sign-in page opens,@regression @ui @login,DEMO-110,Sign in,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,6
+DEMO-T05,Sign in,A wrong password is rejected,@regression @ui @login @negative,DEMO-111,Sign in,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,17
+DEMO-T06,Sign in,An account is locked after five attempts,@regression @ui @login @negative,DEMO-111,Sign in,PPPPPPPPFPPPPPPPPPPPPPPPPPPPPP,1,48
+DEMO-T07,Roles,Each key role sees its permitted menus and no others,@regression @ui @roles,DEMO-120,Role access,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,48
+DEMO-T08,Roles,An approver sees the approval menu,@regression @ui @roles,DEMO-120,Role access,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,19
+DEMO-T09,Roles,A read-only user cannot edit any field,@regression @ui @roles,DEMO-121,Role access,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,63
+DEMO-T10,Navigation,Every main page opens and shows data,@regression @ui,DEMO-130,,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,55
+DEMO-T11,Navigation,Every main page has the right heading,@regression @ui,DEMO-130,Main navigation,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,38
+DEMO-T12,Navigation,The browser back button keeps the filters,@regression @ui,DEMO-131,Main navigation,PPPPPPPPPPPPPFPPPPPPPFPPPPPPPP,2,27
+DEMO-T13,Create a case,A created case keeps its values after a reload,@regression @ui @case,DEMO-140,Create a case,PPPPPPPFPPPPPPPPPPFPPPPPPPPPPP,0,41
+DEMO-T14,Create a case,Saving a case shows a confirmation message,@regression @ui @case @smoke,DEMO-140,Create a case,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,24
+DEMO-T15,Create a case,A case can be created with only required fields,@regression @ui @case,DEMO-141,Create a case,PPPPPPPFPPPPPPPPPPFPPPPPPPPPPP,0,33
+DEMO-T16,Create a case,Required fields show an error when empty,@regression @ui @case @negative,DEMO-142,Create a case,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,29
+DEMO-T17,Create a case,A case can be created for each of twelve types,@regression @ui @case @slow,DEMO-143,Create a case,PPPPPPPFPPPPPPPPPPFPPPPPPPPPPP,0,236
+DEMO-T18,Create a case,A case can be copied,@regression @ui @case,DEMO-144,Create a case,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,31
+DEMO-T19,Search,Searching by case ID opens the correct record,@regression @ui @search,DEMO-150,Search and open a case,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,29
+DEMO-T20,Search,Searching by customer name lists matching cases,@regression @ui @search,DEMO-151,Search and open a case,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,31
+DEMO-T21,Search,Searching with a wildcard finds partial matches,@regression @ui @search,DEMO-152,Search and open a case,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,26
+DEMO-T22,Search,Search results can be sorted by every column,@regression @ui @search,DEMO-153,Search and open a case,PPPPFFPPPPPPPPPPFPPPPPPPPPPPPP,3,71
+DEMO-T23,Search,The last opened case can be opened again,@regression @ui @search,DEMO-154,,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,12
+DEMO-T24,Pricing,A standard case gets the expected price,@regression @ui @pricing,DEMO-160,Calculate a price,PPPPPPPPPPFPPPPPPPPPPPPPPPPPPP,0,37
+DEMO-T25,Pricing,A quick quote gets the expected price,@regression @ui @pricing,DEMO-161,Calculate a price,PPPPPPPPPPFPPPPPPPPPPPPPPPPPPP,0,28
+DEMO-T26,Pricing,A price is shown after pressing Calculate,@regression @ui @pricing @smoke,DEMO-160,Calculate a price,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,21
+DEMO-T27,Pricing,Discounts apply for every customer group,@regression @ui @pricing @slow,DEMO-162,Calculate a price,PPPPPPPPPPFPPPPPPPPPPPPPPPPPPP,0,184
+DEMO-T28,Pricing,A price is recalculated when the start date changes,@regression @ui @pricing,DEMO-163,Calculate a price,PPFPPPPPPPPPPPPFPPPPPPPPPPFPPP,2,44
+DEMO-T29,Pricing,A price above the limit needs approval,@regression @ui @pricing,DEMO-164,Calculate a price,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,52
+DEMO-T30,Submit a case,A submitted case keeps its new status after a reload,@regression @ui @workflow,DEMO-170,Submit a case,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,52
+DEMO-T31,Submit a case,The case from the previous scenario can be submitted,@regression @ui @workflow,DEMO-170,Submit a case,PPPPPPPFPPPPPPPPPPFPPPPPPPPPPP,0,18
+DEMO-T32,Submit a case,A case goes from creation to payment,@regression @ui @workflow @e2e @slow,DEMO-171,,PPPPPPPFPPFPPPPPPPFPPPPPPPPPPP,1,214
+DEMO-T33,Submit a case,A submitted case can be withdrawn,@regression @ui @workflow,DEMO-172,Submit a case,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,47
+DEMO-T34,Submit a case,An incomplete case cannot be submitted,@regression @ui @workflow @negative,DEMO-173,Submit a case,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,34
+DEMO-T35,Work queues,An assigned case appears in the work list of the user,@regression @ui @queues,DEMO-180,Assign work,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,36
+DEMO-T36,Work queues,A case can be assigned to a team,@regression @ui @queues,DEMO-180,Assign work,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,33
+DEMO-T37,Work queues,A manager can reassign fifty cases at once,@regression @ui @queues @slow,DEMO-181,Assign work,PPPPPPPPPPPPPPPPPPPPFPPPPPPPPP,2,128
+DEMO-T38,Documents,An uploaded document can be opened again,@regression @ui @documents,DEMO-190,Store documents,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,44
+DEMO-T39,Documents,An upload shows a success message,@regression @ui @documents,DEMO-190,Store documents,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,19
+DEMO-T40,Documents,Files above the size limit are rejected,@regression @ui @documents @negative,DEMO-191,Store documents,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,25
+DEMO-T41,Letters,A confirmation letter contains the case details,@regression @ui @letters,DEMO-200,Generate documents,PFPPPPPPFPPPFPPPPPPPPPPFPPPPPP,3,66
+DEMO-T42,Letters,A letter can be previewed,@regression @ui @letters,DEMO-201,Generate documents,PPPPPFPPPPPPPPPPPFPPPPPPPPPPPP,4,39
+DEMO-T43,Letters,The letter templates are listed,@regression @ui @letters,DEMO-202,Generate documents,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,11
+DEMO-T44,Customer lookup,A lookup returns the known test customer,@regression @ui @integration,DEMO-210,Look up a customer,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,1,26
+DEMO-T45,Customer lookup,A lookup by postcode returns a list,@regression @ui @integration,DEMO-211,,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,30
+DEMO-T46,Customer lookup,A lookup without a match shows a hint,@regression @ui @integration @negative,DEMO-212,Look up a customer,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,20
+DEMO-T47,Payments,An approved case appears in the payments queue,@regression @ui @integration,DEMO-220,Send to payments,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,58
+DEMO-T48,Payments,The payments page opens,@regression @ui,DEMO-220,Send to payments,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,8
+DEMO-T49,Payments,A rejected payment returns to the case,@regression @ui @integration,DEMO-221,Send to payments,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,96
+DEMO-T50,Sign out,"After signing out, protected pages need a new sign-in",@regression @ui @login,DEMO-230,Sign out,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,24
+DEMO-T51,Notifications,A user gets a message when a case is assigned,@regression @ui,DEMO-240,Notifications,PPPPPPPPPPPFPPPPPPPPPPPPPPPPPP,1,41
+DEMO-T52,Notifications,Notifications can be marked as read,@regression @ui,DEMO-241,Notifications,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,16
+DEMO-T53,Reports,The monthly report can be exported,@regression @ui @slow,DEMO-250,Reports,PPPFPPPPPPPPPPPPPPPPPPPPPPPPPP,0,143
+DEMO-T54,Reports,A report can be filtered by team,@regression @ui,DEMO-251,Reports,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,37
+DEMO-T55,Reference data,An administrator can add a new case type,@regression @ui @admin,DEMO-260,Reference data,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,45
+DEMO-T56,Reference data,Inactive case types are hidden,@regression @ui @admin,,Reference data,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,23
+DEMO-T57,User profile,A user can change their display language,@regression @ui,DEMO-270,User profile,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,18
+DEMO-T58,User profile,A user can upload a profile picture,@regression @ui,,User profile,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,2,21
+DEMO-T59,Audit history,A change to a case is listed in its history,@regression @ui,DEMO-280,Audit history,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,33
+DEMO-T60,Audit history,The history can be exported,@regression @ui,DEMO-281,Audit history,PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP,0,28

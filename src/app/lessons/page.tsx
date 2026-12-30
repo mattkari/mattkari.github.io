@@ -95,7 +95,7 @@ export default function LessonsPage() {
             <li key={course.href} className="relative">
               <a
                 href={course.href}
-                className="block rounded-2xl border border-line/10 bg-line/5 p-6 transition-colors hover:border-brand/50"
+                className="block rounded-2xl border border-input bg-surface/60 p-6 transition-colors hover:border-brand/50"
               >
                 <p className="text-xs uppercase tracking-[0.2em] text-ink-muted">{course.lessons} lessons</p>
                 <h2 className="mt-2 font-display text-2xl text-ink">{course.title}</h2>

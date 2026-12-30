@@ -1,0 +1,81 @@
+/* What a course page needs on top of the articles' stylesheet.
+   scripts/apply-lesson-chrome.py links it after the course's own style.css and
+   /articles/_article.css, so the site's colours and fonts win in both themes. */
+
+/* The course stylesheets' own names, mapped to the site's palette. */
+:root {
+  --ink: var(--text);
+  --soft: var(--muted);
+  --panel: var(--surface);
+  --ok: #064e3b;
+  --no: #7f1d1d;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: var(--text);
+    --soft: var(--muted);
+    --panel: var(--surface);
+    --ok: #a7f3d0;
+    --no: #fecaca;
+  }
+}
+:root[data-theme="dark"] {
+  --ok: #a7f3d0;
+  --no: #fecaca;
+}
+
+/* the same column as an article */
+main {
+  max-width: 55ch;
+  margin: 0 auto;
+  padding: 40px 24px 0;
+  overflow-wrap: break-word;
+}
+
+/* "Home" and "All courses" both fit beside the monogram on a phone */
+@media (max-width: 520px) {
+  .site-header .inner a.name { display: none; }
+  .site-header .inner a.mark { margin-right: auto; }
+}
+
+/* the course's own links: all lessons, cheat sheet, glossary */
+main > nav:not(.more) { margin-bottom: 24px; font-size: 16px; color: var(--muted); }
+main > nav:not(.more) a { display: inline-flex; align-items: center; min-height: 44px; }
+
+.lede { color: var(--muted); font-size: 1.15rem; line-height: 1.6; }
+.soft { color: var(--muted); font-size: 16px; }
+.lessons li { margin: 4px 0; }
+.lessons li > a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
+.tag { font-size: 16px; }
+.tag.good { color: var(--ok); }
+.tag.bad { color: var(--no); }
+
+/* articles set a lone italic phrase as a caption; in a lesson it is emphasis */
+p em:only-child { font-size: inherit; color: inherit; }
+
+pre.good { border-left: 3px solid var(--ok); }
+pre.bad { border-left: 3px solid var(--no); }
+
+.rule, .game { border-radius: 10px; }
+.rule > :first-child { margin-top: 0; }
+
+/* anything to press or type in has a visible edge and a 44px target */
+.q button,
+.rulecheck textarea,
+.rulecheck input:not([type="checkbox"]):not([type="radio"]),
+.riskscore select,
+.game textarea { border-color: var(--edge); border-radius: 8px; }
+.q button, .go, .riskscore select,
+.rulecheck input:not([type="checkbox"]):not([type="radio"]) { min-height: 44px; }
+.q button.ok { border-color: var(--ok); }
+.q button.no { border-color: var(--no); }
+.go { border-radius: 999px; padding: 0 22px; font-size: 16px; font-weight: 600; }
+summary { padding: 7px 0; min-height: 44px; cursor: pointer; color: var(--accent); }
+.tile { border-radius: 8px; border-color: var(--edge); }
+
+@media (max-width: 640px) {
+  main { padding-top: 24px; }
+}
+@media print {
+  .site-header, .site-footer, .to-top { display: none; }
+}

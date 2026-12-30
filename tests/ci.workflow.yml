@@ -33,6 +33,8 @@ jobs:
         run: npm ci
       - name: Articles are in step with the registry
         run: python3 scripts/apply-article-chrome.py --check
+      - name: Lessons have the site header and footer
+        run: python3 scripts/apply-lesson-chrome.py --check
       - name: Lint
         run: npm run lint
       - name: Build

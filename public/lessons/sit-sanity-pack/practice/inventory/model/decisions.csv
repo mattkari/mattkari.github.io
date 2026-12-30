@@ -1,0 +1,61 @@
+id,journey,decision,stopped_by,reason
+DEMO-T01,Open the application,in,,Finds errors behind a page that looks fine
+DEMO-T02,Open the application,out,C1,Missing news does not stop testing
+DEMO-T03,Sign in,in,,"A real sign-in, checked by the name of the user"
+DEMO-T04,Sign in,out,C6,"Proves that a page opens, not that anyone can sign in"
+DEMO-T05,Sign in,out,C5,A negative test
+DEMO-T06,Sign in,out,C8,One unexplained failure and one pass on a retry. Also a negative test
+DEMO-T07,Role access,in,,One main check for each key role
+DEMO-T08,Role access,out,C4,Already covered by the test for all key roles
+DEMO-T09,Role access,out,C5,A detailed variation
+DEMO-T10,Main navigation,in,,"Checks data, not only headings"
+DEMO-T11,Main navigation,out,C6,A page with a heading and no data would pass
+DEMO-T12,Main navigation,out,C8,Two unexplained failures and two passes on a retry
+DEMO-T13,Create a case,in,,"Both failures were real defects, so they speak for the test"
+DEMO-T14,Create a case,out,C6,The message can appear when nothing was saved. It was green in run 8
+DEMO-T15,Create a case,out,C4,"Finds the same defects as the reload test, and checks less"
+DEMO-T16,Create a case,out,C5,Field validation is out of scope
+DEMO-T17,Create a case,out,C10,Almost four minutes for twelve variations of one path
+DEMO-T18,Create a case,out,C1,Testing can go on without copies
+DEMO-T19,Search and open a case,in,,"One main path, checked by the fields of a known record"
+DEMO-T20,Search and open a case,out,C4,"The same search service, with a weaker check"
+DEMO-T21,Search and open a case,out,C5,A variation
+DEMO-T22,Search and open a case,out,C8,Three unexplained failures and three passes on a retry
+DEMO-T23,Search and open a case,out,C9,Needs a case that an earlier scenario opened
+DEMO-T24,Calculate a price,in,,Fixed input and fixed answer. The one failure was a real defect
+DEMO-T25,Calculate a price,out,C4,The same pricing service. It failed in the same run for the same reason
+DEMO-T26,Calculate a price,out,C6,"Any price passes. It was green in run 11, when prices were wrong"
+DEMO-T27,Calculate a price,out,C10,"Three minutes, for many variations"
+DEMO-T28,Calculate a price,out,C8,Three unexplained failures and two passes on a retry
+DEMO-T29,Calculate a price,out,C5,"A special rule, not the main path"
+DEMO-T30,Submit a case,in,,Creates its own case and checks the saved status
+DEMO-T31,Submit a case,out,C9,"Fast, but it cannot run alone"
+DEMO-T32,Submit a case,out,C8,"One pass on a retry has no explanation. Too long as well, and one red result would not say what broke"
+DEMO-T33,Submit a case,out,C1,Testing can go on without withdrawals
+DEMO-T34,Submit a case,out,C5,A negative test
+DEMO-T35,Assign work,in,,Checks the result on the side of the receiver
+DEMO-T36,Assign work,out,C4,The same service as the assignment to a user
+DEMO-T37,Assign work,out,C8,One unexplained failure and two passes on a retry
+DEMO-T38,Store documents,in,,Reads the document back from the store
+DEMO-T39,Store documents,out,C6,The message does not prove that the file was stored
+DEMO-T40,Store documents,out,C5,A negative test
+DEMO-T41,Generate documents,out,C8,"The right check, but four unexplained failures. Fix it first"
+DEMO-T42,Generate documents,out,C8,Two unexplained failures and four passes on a retry
+DEMO-T43,Generate documents,out,C6,The list comes from the database. The letter service is never called
+DEMO-T44,Look up a customer,in,,The one retry is explained: the customer service was being restarted
+DEMO-T45,Look up a customer,out,C4,The same connection to the same service
+DEMO-T46,Look up a customer,out,C5,A negative test
+DEMO-T47,Send to payments,in,,"Score 10, included after a discussion: impact 5, and nothing else covers this connection"
+DEMO-T48,Send to payments,out,C6,Says nothing about the connection
+DEMO-T49,Send to payments,out,C5,"A failure path, not the main path"
+DEMO-T50,Sign out,out,RISK,Score 2
+DEMO-T51,Notifications,out,RISK,Score 6
+DEMO-T52,Notifications,out,RISK,Score 6
+DEMO-T53,Reports,out,RISK,Score 4
+DEMO-T54,Reports,out,RISK,Score 4
+DEMO-T55,Reference data,out,RISK,Score 6
+DEMO-T56,Reference data,out,RISK,Score 6. It also has no requirement
+DEMO-T57,User profile,out,RISK,Score 1
+DEMO-T58,User profile,out,RISK,Score 1. It also has no requirement
+DEMO-T59,Audit history,out,RISK,Score 4
+DEMO-T60,Audit history,out,RISK,Score 4
