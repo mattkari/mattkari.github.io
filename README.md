@@ -171,6 +171,23 @@ adds an "On this page" list, links each article to the next
 and previous one, and adds the "Back to top" button. `_article.js` drives that
 button and the copy buttons on code blocks.
 
+## Adding or updating a course
+
+Courses are static pages from their own repositories, under
+`public/lessons/<slug>/`.
+
+1. Copy the course's `index.html`, `review.html`, `lessons`, `reference` and
+   `assets` into that folder.
+   The SIT sanity pack also needs `practice/inventory/scenarios.csv` and
+   `practice/inventory/model/decisions.csv`: its lesson 6 reads them.
+2. Run `python3 scripts/apply-lesson-chrome.py`, every time. It adds the site's
+   header, footer, fonts and theme, shared with the articles, and the links
+   between lessons. A plain copy has no way back to the site.
+3. For a new course, add its card in `src/app/lessons/page.tsx` and its line in
+   `src/app/sitemap.ts`.
+
+`public/lessons/_lesson.css` styles what only lessons have, such as quizzes.
+
 ## Adding or editing a project
 
 Edit `src/lib/projects.ts`. Each entry feeds both the card on the home page and

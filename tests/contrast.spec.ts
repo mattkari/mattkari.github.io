@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { articles } from '../src/lib/articles';
@@ -151,6 +151,12 @@ const allPaths = [
   ...articles.map((item) => `/articles/${item.slug}/`),
   '/no-such-page',
   '/etsy-callback/',
+  '/lessons',
+  // every course page: each course brings its own exercises and stylesheet
+  ...readdirSync(join(root, 'public', 'lessons'), { recursive: true, encoding: 'utf8' })
+    .filter((file) => file.endsWith('.html'))
+    .sort()
+    .map((file) => `/lessons/${file}`),
 ];
 
 for (const scheme of schemes) {
@@ -172,6 +178,8 @@ for (const scheme of schemes) {
         if (path !== '/etsy-callback/') {
           await expect(browserPage.locator('html')).toHaveAttribute('data-theme', scheme);
         }
+        // text in a closed <details> has a position but is not on screen: open them all and measure it
+        await browserPage.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
         const result = await auditContrast(browserPage);
         test.info().annotations.push({
           type: 'measured',

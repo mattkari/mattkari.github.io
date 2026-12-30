@@ -1,3 +1,5 @@
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { articles, formatDate } from '../src/lib/articles';
 import { projects } from '../src/lib/projects';
@@ -7,7 +9,14 @@ import { SITE_URL } from '../src/lib/site';
 // itself is built from, so a new article or project is covered automatically.
 const articlePaths = articles.map((article) => `/articles/${article.slug}/`);
 const projectPaths = projects.map((project) => `/projects/${project.slug}`);
-const allPaths = ['/', '/writing', ...projectPaths, ...articlePaths];
+const allPaths = ['/', '/writing', '/lessons', ...projectPaths, ...articlePaths];
+
+// Courses have no registry: every page copied into public/lessons is published.
+const lessonsRoot = join(__dirname, '..', 'public', 'lessons');
+const lessonPaths = readdirSync(lessonsRoot, { recursive: true, encoding: 'utf8' })
+  .filter((file) => file.endsWith('.html'))
+  .sort()
+  .map((file) => `/lessons/${file}`);
 
 const isLocal = (url: URL) => url.hostname === 'localhost' || url.hostname === '127.0.0.1';
 
@@ -34,7 +43,7 @@ async function loadWholePage(page: Page) {
 const activeNavLinks = (page: Page) => page.locator('nav [aria-current="location"]');
 
 test.describe('every page', () => {
-  for (const path of allPaths) {
+  for (const path of [...allPaths, ...lessonPaths]) {
     test(`${path} renders cleanly`, async ({ page }) => {
       const problems: string[] = [];
       page.on('console', (message) => {
@@ -94,7 +103,7 @@ test.describe('links and registries', () => {
     const idsByPath = new Map<string, Set<string>>();
     const links: { from: string; path: string; hash: string }[] = [];
 
-    for (const path of allPaths) {
+    for (const path of [...allPaths, ...lessonPaths]) {
       await page.goto(path);
       const found = await page.evaluate(() => ({
         ids: Array.from(document.querySelectorAll('[id]'), (element) => element.id),
@@ -292,6 +301,46 @@ test.describe('writing', () => {
   });
 });
 
+test.describe('lessons', () => {
+  test('every course page leads to the home page and to the list of courses', async ({ request }) => {
+    expect(lessonPaths.length).toBeGreaterThan(0);
+    for (const path of lessonPaths) {
+      const html = await (await request.get(path)).text();
+      const header = html.slice(html.indexOf('<header class="site-header">'), html.indexOf('</header>'));
+      expect(header, path).toContain('<a class="nav" href="/">Home</a>');
+      expect(header, path).toContain('<a class="nav" href="/lessons">All courses</a>');
+    }
+  });
+
+  test('a reader can go from a lesson to the next one, the courses and the home page', async ({ page }) => {
+    const first = lessonPaths.find((path) => path.includes('/lessons/0001-'))!;
+    await page.goto(first);
+    await page.locator('nav.more a', { hasText: 'Next' }).click();
+    await expect(page).toHaveURL(/\/lessons\/0002-/);
+    await page.locator('.site-header').getByRole('link', { name: 'All courses' }).click();
+    await expect(page).toHaveURL(/\/lessons$/);
+    await page.goBack();
+    await page.locator('.site-header').getByRole('link', { name: 'Home', exact: true }).click();
+    await expect(page).toHaveURL(/:\d+\/$/);
+  });
+
+  test('a lesson has the look of an article, in both themes', async ({ page }) => {
+    const look = () =>
+      page.evaluate(() => {
+        const of = (selector: string) => getComputedStyle(document.querySelector(selector)!);
+        return [of('body').backgroundColor, of('body').color, of('body').fontFamily, of('h1').fontFamily, of('h1').color,
+          of('h1').fontSize, Math.round(document.querySelector('h1')!.getBoundingClientRect().left)];
+      });
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.goto(articlePaths[0]);
+      const article = await look();
+      await page.goto(lessonPaths.find((path) => path.includes('/lessons/0002-'))!);
+      expect(await look()).toEqual(article);
+    }
+  });
+});
+
 test.describe('light and dark themes', () => {
   const pageColour = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   const LIGHT = 'rgb(251, 248, 243)';
@@ -333,7 +382,8 @@ test.describe('tap targets on a phone', () => {
 
   // One of each page type. Links inside article prose are exempt, as inline
   // text links are in WCAG 2.5.8; everything else must be 44px tall.
-  const samples = ['/', '/writing', projectPaths[0], articlePaths[0], '/no-such-page'];
+  const samples = ['/', '/writing', projectPaths[0], articlePaths[0], '/no-such-page', '/lessons',
+    ...lessonPaths.filter((path) => /^\/lessons\/[^/]+\/(index|lessons\/0001-.*)\.html$/.test(path))];
 
   for (const path of samples) {
     test(`${path} has no link, button or field under 44px tall`, async ({ page }) => {
@@ -345,7 +395,7 @@ test.describe('tap targets on a phone', () => {
             const style = getComputedStyle(element);
             // not rendered, or visually hidden until focused (the skip link)
             if (box.width <= 1 || box.height <= 1 || style.visibility === 'hidden') return false;
-            if (style.display === 'inline' && element.closest('article p, article li, article td')) {
+            if (style.display === 'inline' && element.closest('article p, article li, article td, main p, main li, main td, main dd')) {
               return false;
             }
             return box.height < 44;
