@@ -9,6 +9,15 @@ import { SITE_URL } from '@/lib/site';
 // reference pages are copied here; learning records stay private.
 const courses = [
   {
+    href: '/lessons/regression-pack/index.html',
+    practice: 'https://github.com/mattkari/test-automation-courses/tree/main/regression-pack/practice',
+    title: 'Shaping a regression pack',
+    summary:
+      'Fourteen short lessons on what to keep, cut and run from an existing regression suite. Area tags and an area map, a high-risk core, a run selected from the change ticket, a gate that proves it ran, cuts that a person approves, triage of a red run, and a measured look at what the selection missed. The pipeline ran on GitHub Actions.',
+    stack: ['Playwright for Java', 'Cucumber 7 on JUnit 5', 'Python 3', 'Maven', 'GitHub Actions'],
+    lessons: 14,
+  },
+  {
     href: '/lessons/sit-sanity-pack/index.html',
     practice: 'https://github.com/mattkari/test-automation-courses/tree/main/sit-sanity-pack/practice',
     title: 'Designing a SIT sanity pack',

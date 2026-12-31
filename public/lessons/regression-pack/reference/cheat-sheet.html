@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reference: Cheat sheet</title>
+<link rel="stylesheet" href="../assets/style.css">
+<!-- site:head -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbf8f3">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#020617">
+<script data-theme-init>
+// Runs in <head>, before the page paints, on every page of the site: the app
+// (inlined by src/app/layout.tsx) and the standalone articles (inlined by
+// scripts/apply-article-chrome.py). Plain ES5, no build step.
+//
+// It decides the theme once, so the page never flashes the wrong colours:
+// a choice made with the toggle wins; otherwise the system setting decides.
+(function () {
+  var KEY = 'theme';
+  var root = document.documentElement;
+  var system = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function chosen() {
+    try {
+      var value = localStorage.getItem(KEY);
+      return value === 'light' || value === 'dark' ? value : null;
+    } catch (error) {
+      return null; // storage blocked: follow the system setting
+    }
+  }
+
+  function apply() {
+    root.setAttribute('data-theme', chosen() || (system.matches ? 'dark' : 'light'));
+  }
+
+  apply();
+
+  // Follow the system if it changes, unless the reader has chosen for themselves.
+  system.addEventListener('change', function () {
+    if (!chosen()) apply();
+  });
+
+  // One listener serves every toggle on the page, however it was rendered.
+  document.addEventListener('click', function (event) {
+    var toggle = event.target.closest && event.target.closest('[data-theme-toggle]');
+    if (!toggle) return;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    try {
+      localStorage.setItem(KEY, next);
+    } catch (error) {
+      /* the choice still applies to this page */
+    }
+    root.setAttribute('data-theme', next);
+  });
+})();
+</script>
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/articles/_article.css">
+<link rel="stylesheet" href="/lessons/_lesson.css">
+<script src="/articles/_article.js" defer></script>
+<!-- /site:head -->
+</head>
+<body id="top">
+<!-- site:header -->
+<header class="site-header">
+<div class="inner">
+<a class="mark" href="/" aria-label="Matt Karimov, home page">MK</a>
+<a class="name" href="/">Matt Karimov</a>
+<a class="nav" href="/">Home</a>
+<a class="nav" href="/lessons">All courses</a>
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme" title="Switch between light and dark theme">
+<svg class="to-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+<svg class="to-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+</button>
+</div>
+</header>
+<!-- /site:header -->
+<main>
+<nav><a href="../index.html">All lessons</a> · <a href="cheat-sheet.html">Cheat sheet</a> · <a href="decisions.html">All decisions</a> · <a href="glossary.html">Glossary</a> · <a href="selection-checklist.html">Checklist</a> · <a href="interview-questions.html">Interview questions</a></nav>
+<h1>Cheat sheet</h1>
+<p class="lede">The pack, the run and the core on one page. "Ours" means team choice.</p>
+<h2>Three words</h2>
+<table>
+<tr><th>Word</th><th>Meaning</th></tr>
+<tr><td>Pack</td><td>Everything we keep and maintain for regression testing</td></tr>
+<tr><td>Run</td><td>What we select and execute for one change</td></tr>
+<tr><td>Core</td><td>The high-risk scenarios in every run</td></tr>
+</table>
+<h2>What runs when</h2>
+<table>
+<tr><th>Moment</th><th>Run</th><th>Basis</th></tr>
+<tr><td>Pull request</td><td>Areas on the ticket + core</td><td>Ours</td></tr>
+<tr><td>No area, unknown area, typing error, empty area</td><td>Whole pack, and the log says why</td><td>Ours</td></tr>
+<tr><td>Merge to main</td><td>Whole pack</td><td>Ours</td></tr>
+<tr><td>Before a release</td><td>Whole pack</td><td>Ours</td></tr>
+</table>
+<h2>Commands (in <code>practice/</code>)</h2>
+<pre><code>python3 scripts/read_pack.py                          # list the pack and its tags
+python3 scripts/select_run.py tickets/current.json    # choose only
+sh scripts/run_regression.sh tickets/current.json     # choose, run, check
+sh scripts/run_regression.sh whole "release 5.1"      # the whole pack
+SHOP=with-bugs sh scripts/run_regression.sh ...       # the other shop
+python3 scripts/check_run.py                          # did the right number run?
+python3 scripts/compare_runs.py SELECTED.xml WHOLE.xml
+python3 scripts/propose_cuts.py                       # flags, deletes nothing
+python3 scripts/check_cuts.py                         # name, reason, date?
+python3 -m unittest discover -s scripts/tests         # test the scripts</code></pre>
+<h2>Tags</h2>
+<table>
+<tr><th>Tag</th><th>Where</th><th>Why there</th></tr>
+<tr><td><code>@area-cart</code></td><td>On the Feature</td><td>True for every scenario in the file</td></tr>
+<tr><td><code>@core</code>, <code>@sanity</code></td><td>On the scenario</td><td>True for some scenarios only</td></tr>
+<tr><td><code>@quarantine</code></td><td>On the scenario</td><td>Left out of each run, and named in the log</td></tr>
+</table>
+<h2>When it is red</h2>
+<ol>
+<li>Is the run complete? Too few or too many: do not read the results yet.</li>
+<li>One cause or many? Many at once: environment first.</li>
+<li>Look at the screenshot. Is the page wrong, or the test?</li>
+<li>Class: product defect, version difference, data, environment, broken test.</li>
+<li>Write down the evidence. Only then run again.</li>
+</ol>
+<h2>Leaving the pack</h2>
+<p>Flag (script) → keep, fix or cut (person) → name, reason, date (record) → delete in a normal commit. "Never failed" is not a flag and not a reason.</p>
+<h2>Safe workflow</h2>
+<pre><code>permissions: { contents: read }
+concurrency: { group: regression-run, cancel-in-progress: true }
+timeout-minutes: 20
+uses: actions/checkout@FULL-SHA # v7.0.1
+env: { BRANCH_NAME: "${{ github.head_ref }}" }   # never inside run:</code></pre>
+</main>
+<!-- site:footer -->
+<a class="to-top" href="#top">Back to top</a>
+<footer class="site-footer">
+<div class="inner">
+<a href="/">Home</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="/lessons">All courses</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="/writing">All writing</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="https://www.linkedin.com/in/mattkari">LinkedIn</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="https://github.com/mattkari">GitHub</a>
+</div>
+</footer>
+<!-- /site:footer -->
+</body></html>

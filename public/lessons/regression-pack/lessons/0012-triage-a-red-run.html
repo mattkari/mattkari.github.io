@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 12: Triage a red run</title>
+<link rel="stylesheet" href="../assets/style.css">
+<!-- site:head -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbf8f3">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#020617">
+<script data-theme-init>
+// Runs in <head>, before the page paints, on every page of the site: the app
+// (inlined by src/app/layout.tsx) and the standalone articles (inlined by
+// scripts/apply-article-chrome.py). Plain ES5, no build step.
+//
+// It decides the theme once, so the page never flashes the wrong colours:
+// a choice made with the toggle wins; otherwise the system setting decides.
+(function () {
+  var KEY = 'theme';
+  var root = document.documentElement;
+  var system = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function chosen() {
+    try {
+      var value = localStorage.getItem(KEY);
+      return value === 'light' || value === 'dark' ? value : null;
+    } catch (error) {
+      return null; // storage blocked: follow the system setting
+    }
+  }
+
+  function apply() {
+    root.setAttribute('data-theme', chosen() || (system.matches ? 'dark' : 'light'));
+  }
+
+  apply();
+
+  // Follow the system if it changes, unless the reader has chosen for themselves.
+  system.addEventListener('change', function () {
+    if (!chosen()) apply();
+  });
+
+  // One listener serves every toggle on the page, however it was rendered.
+  document.addEventListener('click', function (event) {
+    var toggle = event.target.closest && event.target.closest('[data-theme-toggle]');
+    if (!toggle) return;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    try {
+      localStorage.setItem(KEY, next);
+    } catch (error) {
+      /* the choice still applies to this page */
+    }
+    root.setAttribute('data-theme', next);
+  });
+})();
+</script>
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/articles/_article.css">
+<link rel="stylesheet" href="/lessons/_lesson.css">
+<script src="/articles/_article.js" defer></script>
+<!-- /site:head -->
+</head>
+<body id="top">
+<!-- site:header -->
+<header class="site-header">
+<div class="inner">
+<a class="mark" href="/" aria-label="Matt Karimov, home page">MK</a>
+<a class="name" href="/">Matt Karimov</a>
+<a class="nav" href="/">Home</a>
+<a class="nav" href="/lessons">All courses</a>
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme" title="Switch between light and dark theme">
+<svg class="to-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+<svg class="to-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+</button>
+</div>
+</header>
+<!-- /site:header -->
+<main>
+<nav><a href="../index.html">All lessons</a> · Lesson 12 of 14 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../reference/decisions.html">All decisions</a></nav>
+
+<h1>Triage a red run</h1>
+<p class="lede">Six red results are not six defects. One of these six is my own mistake, and you will find it.</p>
+<p>The recommendation: put each red result into one of five classes before anyone reruns or repairs anything.</p>
+<pre><code>SHOP=with-bugs sh scripts/run_regression.sh tickets/current.json</code></pre>
+<p>This is the sample pull request. It should end with 5 passed and 6 failed.</p>
+
+<h2>Five classes</h2>
+<table>
+<tr><th>Class</th><th>Typical sign</th><th>Next step</th></tr>
+<tr><td>Product defect</td><td>The customer sees something wrong</td><td>Report it, with the evidence</td></tr>
+<tr><td>Version difference</td><td>Consistent, but not what this version of the test expects</td><td>Ask the product owner which one is right</td></tr>
+<tr><td>Data</td><td>Sold out, locked, or changed by someone else</td><td>Repair the data, then the test</td></tr>
+<tr><td>Environment</td><td>Many scenarios fail at once, or time out</td><td>Tell its owner. Run again later</td></tr>
+<tr><td>Broken test</td><td>The page is right, and the test complains</td><td>Repair the test</td></tr>
+</table>
+<p><span class="lab">Team choice</span> The <a href="../../sit-sanity-pack/lessons/0014-pass-rule-and-exceptions.html">sanity course</a> has four classes. "Version difference" is new, and this shop needs it. The shop with bugs is not the normal shop plus a few bugs. It is also older: 26 products instead of 50, other IDs, and forms without labels.</p>
+
+<h2>When everything is red</h2>
+<p>The first run of this pipeline on GitHub had 25 failures, and all of them missed the first element of the page. One cause explains that better than 25. The trace showed it: status 403 and a bot check instead of the shop. Class: <strong>environment</strong>. A new check now stops such a run before the first scenario (<a href="0008-prove-that-it-ran.html">lesson 8</a>).</p>
+
+<h2>Three messages, three classes</h2>
+<pre><code>Expected: "$36.03"   Received: "$00.00"</code></pre>
+<p>Three pliers cost nothing. <strong>Product defect</strong>, number 8 on the <a href="https://github.com/testsmith-io/practice-software-testing/blob/main/docs/sprints/sprint5-with-bugs.md">documented list</a>.</p>
+<pre><code>Expected: ["Thor Hammer"]
+Received: ["Thor Hammer", "Hammer", "Claw Hammer with Fiberglass Handle", ...]</code></pre>
+<p>The older shop finds every product that shares a word. That is not on the list of defects. It looks like an older search: <strong>version difference</strong>. I cannot prove it. Only the product owner can say which behaviour is wanted.</p>
+<pre><code>Test data: no listed product is in stock</code></pre>
+<p><strong>Data</strong>. The shop is shared, and stock runs out. The message names the class, because the test was written that way.</p>
+
+<h2>A good test fails for the right reason</h2>
+<p>Many tests written for the normal shop would fail on the other one because a label or a product is missing. That proves nothing about a defect. So this project looks for <code>data-test</code> attributes that both shops have, and uses only products with the same price in both. For the name in the menu, the two shops use different attributes, and the page object accepts both. The assertion then fails on the thing that matters:</p>
+<pre class="good"><code>Expected: "Jane Doe"   Received: "User Data not found"</code></pre>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+<fieldset class="q"><p>1. The page is right, and the test complains about two headings. Which class?</p>
+<button data-why="The customer sees nothing wrong.">A product defect</button>
+<button data-why="No data is involved.">A data problem</button>
+<button data-right data-why="The locator matches more than it should.">A broken test</button>
+</fieldset>
+<fieldset class="q"><p>2. Ten scenarios time out within one minute. What do you check first?</p>
+<button data-right data-why="One cause explains ten failures better than ten causes.">The environment</button>
+<button data-why="They were fine an hour ago.">The assertions</button>
+<button data-why="They select tests. They do not slow them down.">The tickets</button>
+</fieldset>
+<fieldset class="q"><p>3. A result is odd, but not on the defect list. What do you write?</p>
+<button data-why="You would claim more than you know.">Product defect, because it is odd</button>
+<button data-right data-why="Honest, and it names who can answer.">Open question for the product owner</button>
+<button data-why="A list of known defects is never complete.">Nothing, because it is not listed</button>
+</fieldset>
+<fieldset class="q"><p>4. From lesson 8: 11 expected, 9 ran, all green. What do you triage?</p>
+<button data-right data-why="Until you know why, the green is worth nothing.">The two missing scenarios</button>
+<button data-why="They did their job.">The nine green scenarios</button>
+<button data-why="A run that is not complete is red.">Nothing in this case</button>
+</fieldset>
+
+<h2>Exercise</h2>
+<p>Sort the six red results. The report is <code>target/cucumber.html</code>, with a screenshot for each failure.</p>
+<ol>
+<li>Copy <code>triage/template.csv</code> to <code>triage/my-triage.csv</code>. Fill in one row for each failure: scenario, class, defect number, evidence.</li>
+<li>Compare with the first six rows of <code>triage/with-bugs-model.csv</code>.</li>
+<li>One of the six is a broken test. Find the cause in the page object, repair the locator, and run only that scenario:</li>
+</ol>
+<pre><code>${MVN:-mvn} -q -B test -Dcucumber.filter.tags=@R09 -Dshop=with-bugs ${BROWSER_PATH:+-Dbrowser.path=$BROWSER_PATH}</code></pre>
+<details><summary>Show the solution</summary><p>R09 looks for the only heading of level 1. The older shop has a banner with a second one, so Playwright stops: its locators "are strict". In <code>ProductPage.title()</code>, use <code>test.page().getByTestId("product-name")</code>. Name and price were right all the time.</p></details>
+
+<h2>The decision for your team</h2>
+<div class="rule" id="TRIAGE-1">
+<p class="statement"><strong>TRIAGE-1.</strong> Every red result gets one of five classes and a piece of evidence before anyone runs it again.</p>
+<dl>
+<dt>Why</dt><dd>A rerun that passes destroys the evidence, and a wrong defect report costs trust.</dd>
+<dt>Source</dt><dd>Strict locators: <a href="https://playwright.dev/java/docs/locators">Playwright: Locators</a>. The defects: <a href="https://github.com/testsmith-io/practice-software-testing/blob/main/docs/sprints/sprint5-with-bugs.md">documentation of the shop</a>. The five classes: Team choice</dd>
+<dt>They will say</dt><dd>"Just run it again, perhaps it is green then."</dd>
+<dt>You answer</dt><dd>Then we would know less than now. Two minutes with the screenshot first.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://playwright.dev/java/docs/locators">Playwright: Locators</a>, the section "Strictness". It explains the sixth failure.</p>
+<p>Anything unclear, or different in your team? Ask me in the chat. I'm your teacher for this course, so bring real examples, without employer names.</p>
+
+<!-- site:more -->
+<nav class="more" aria-label="More lessons">
+<p class="more-heading">More lessons</p>
+<div class="more-cards">
+<a class="more-card" href="0011-a-pipeline-that-trusts-nobody.html"><span class="more-label">Previous</span><span class="more-title">11. A pipeline that trusts nobody</span></a>
+<a class="more-card" href="0013-what-the-selection-missed.html"><span class="more-label">Next</span><span class="more-title">13. What the selection missed</span></a>
+</div>
+<a class="more-all" href="../index.html">All 14 lessons in this course</a>
+</nav>
+<!-- /site:more -->
+</main>
+<!-- site:footer -->
+<a class="to-top" href="#top">Back to top</a>
+<footer class="site-footer">
+<div class="inner">
+<a href="/">Home</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="/lessons">All courses</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="/writing">All writing</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="https://www.linkedin.com/in/mattkari">LinkedIn</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="https://github.com/mattkari">GitHub</a>
+</div>
+</footer>
+<!-- /site:footer -->
+<script src="../assets/quiz.js"></script>
+</body></html>

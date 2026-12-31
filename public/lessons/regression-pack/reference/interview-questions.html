@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reference: Interview questions</title>
+<link rel="stylesheet" href="../assets/style.css">
+<!-- site:head -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbf8f3">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#020617">
+<script data-theme-init>
+// Runs in <head>, before the page paints, on every page of the site: the app
+// (inlined by src/app/layout.tsx) and the standalone articles (inlined by
+// scripts/apply-article-chrome.py). Plain ES5, no build step.
+//
+// It decides the theme once, so the page never flashes the wrong colours:
+// a choice made with the toggle wins; otherwise the system setting decides.
+(function () {
+  var KEY = 'theme';
+  var root = document.documentElement;
+  var system = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function chosen() {
+    try {
+      var value = localStorage.getItem(KEY);
+      return value === 'light' || value === 'dark' ? value : null;
+    } catch (error) {
+      return null; // storage blocked: follow the system setting
+    }
+  }
+
+  function apply() {
+    root.setAttribute('data-theme', chosen() || (system.matches ? 'dark' : 'light'));
+  }
+
+  apply();
+
+  // Follow the system if it changes, unless the reader has chosen for themselves.
+  system.addEventListener('change', function () {
+    if (!chosen()) apply();
+  });
+
+  // One listener serves every toggle on the page, however it was rendered.
+  document.addEventListener('click', function (event) {
+    var toggle = event.target.closest && event.target.closest('[data-theme-toggle]');
+    if (!toggle) return;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    try {
+      localStorage.setItem(KEY, next);
+    } catch (error) {
+      /* the choice still applies to this page */
+    }
+    root.setAttribute('data-theme', next);
+  });
+})();
+</script>
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/articles/_article.css">
+<link rel="stylesheet" href="/lessons/_lesson.css">
+<script src="/articles/_article.js" defer></script>
+<!-- /site:head -->
+</head>
+<body id="top">
+<!-- site:header -->
+<header class="site-header">
+<div class="inner">
+<a class="mark" href="/" aria-label="Matt Karimov, home page">MK</a>
+<a class="name" href="/">Matt Karimov</a>
+<a class="nav" href="/">Home</a>
+<a class="nav" href="/lessons">All courses</a>
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme" title="Switch between light and dark theme">
+<svg class="to-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+<svg class="to-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+</button>
+</div>
+</header>
+<!-- /site:header -->
+<main>
+<nav><a href="../index.html">All lessons</a> · <a href="cheat-sheet.html">Cheat sheet</a> · <a href="decisions.html">All decisions</a> · <a href="glossary.html">Glossary</a> · <a href="selection-checklist.html">Checklist</a> · <a href="interview-questions.html">Interview questions</a></nav>
+<h1>Interview questions</h1>
+<p class="lede">Eighteen questions, for an interview or a critical colleague. Answer aloud in under a minute, then open the points.</p>
+<p>The answers speak as "I". Change them until they are true for you, and only claim what you have done.</p>
+<h2>Pack, run and core</h2>
+<h3>1. What is the difference between a regression pack and a regression run?</h3>
+<details><summary>Points for a strong answer</summary><p>The pack is everything the team keeps. The run is what we select for one change. I ask for this difference first, because "regression is green" can mean either.</p><p class="soft">Lesson <a href="../lessons/0001-pack-run-and-core.html">1</a></p></details>
+<h3>2. How does a regression core differ from a sanity pack?</h3>
+<details><summary>Points for a strong answer</summary><p>The sanity pack decides whether testing can start. The core limits the damage when a ticket names too few areas. A wrong discount belongs in the core, and it does not stop testing.</p><p class="soft">Lesson <a href="../lessons/0001-pack-run-and-core.html">1</a>, <a href="../lessons/0005-choosing-the-core.html">5</a></p></details>
+<h3>3. How do you choose the core?</h3>
+<details><summary>Points for a strong answer</summary><p>I score journeys by likelihood and impact, and take the scenario with the strongest check for each high score. The scale and the threshold are team choices. I found no source for a size.</p><p class="soft">Lesson <a href="../lessons/0005-choosing-the-core.html">5</a></p></details>
+<h3>4. You inherit 800 UI tests. What do you do in the first week?</h3>
+<details><summary>Points for a strong answer</summary><p>List them, give each one an area, and find out how long they take and why they fail. I would cut nothing in the first week.</p><p class="soft">Lesson <a href="../lessons/0003-inventory-and-area-tags.html">3</a>, <a href="../lessons/0009-cut-with-a-name.html">9</a></p></details>
+<h2>Evidence</h2>
+<h3>5. What does research say about choosing tests by hand?</h3>
+<details><summary>Points for a strong answer</summary><p>In one study, developers missed at least one affected test in 74% of 450 sessions. Those were unit tests in one project. So I take it as a warning, and I run everything after the merge.</p><p class="soft">Lesson <a href="../lessons/0002-what-the-research-proves.html">2</a></p></details>
+<h3>6. Is it safe to remove redundant tests?</h3>
+<details><summary>Points for a strong answer</summary><p>Not completely. In a study of 1,478 failed builds, reduced suites missed faults in 9.5% to 52.2% of them, depending on how failures were matched to faults. So each cut needs a person and a reason.</p><p class="soft">Lesson <a href="../lessons/0002-what-the-research-proves.html">2</a>, <a href="../lessons/0009-cut-with-a-name.html">9</a></p></details>
+<h3>7. Selection, prioritisation, minimisation: which one first?</h3>
+<details><summary>Points for a strong answer</summary><p>Selection, because the next whole run corrects it. Prioritisation loses nothing and helps when time is short. Minimisation comes last, because it is for good.</p><p class="soft">Lesson <a href="../lessons/0002-what-the-research-proves.html">2</a></p></details>
+<h2>Selection and gate</h2>
+<h3>8. Why do you select by ticket and not by the git diff?</h3>
+<details><summary>Points for a strong answer</summary><p>People can read a ticket and correct it. A diff shows files, and we have no reliable link from a file to a UI journey. It is a team choice with a known weakness, and we measure the misses.</p><p class="soft">Lesson <a href="../lessons/0006-from-ticket-to-run.html">6</a>, <a href="../lessons/0013-what-the-selection-missed.html">13</a></p></details>
+<h3>9. What happens when the ticket names an unknown area?</h3>
+<details><summary>Points for a strong answer</summary><p>The whole pack runs, and the log says why. The script suggests a similar name but never uses it. In my practice project it suggested Account for Discounts, which would have been wrong.</p><p class="soft">Lesson <a href="../lessons/0007-when-in-doubt-run-everything.html">7</a></p></details>
+<h3>10. How do you know that the tests really ran?</h3>
+<details><summary>Points for a strong answer</summary><p>The selector counts the expected scenarios from the files, and a gate compares that with the report. A mistyped tag gives BUILD SUCCESS with zero tests. Too many is red as well.</p><p class="soft">Lesson <a href="../lessons/0008-prove-that-it-ran.html">8</a></p></details>
+<h3>11. A selected run is green. Can we release?</h3>
+<details><summary>Points for a strong answer</summary><p>No. It says that the chosen areas and the core work. Before a release the whole pack runs.</p><p class="soft">Lesson <a href="../lessons/0010-three-moments-in-the-pipeline.html">10</a></p></details>
+<h2>Pipeline</h2>
+<h3>12. Describe your GitHub Actions setup.</h3>
+<details><summary>Points for a strong answer</summary><p>Two workflows: a selected run on pull requests, and the whole pack on a push to main or by hand. The logic is in scripts with unit tests. I built it as a practice project, and all three moments ran on GitHub with a self-hosted runner. The first run was red because the shop's bot check stopped GitHub's machine. So I added a check that the shop answers before any scenario runs.</p><p class="soft">Lesson <a href="../lessons/0010-three-moments-in-the-pipeline.html">10</a></p></details>
+<h3>13. How do you protect a workflow from a malicious pull request?</h3>
+<details><summary>Points for a strong answer</summary><p>Untrusted text only through environment variables, a read-only token, pull_request instead of pull_request_target, full commit SHAs and a time limit. A branch name alone can carry a command.</p><p class="soft">Lesson <a href="../lessons/0011-a-pipeline-that-trusts-nobody.html">11</a></p></details>
+<h3>14. When do you cancel a run?</h3>
+<details><summary>Points for a strong answer</summary><p>On a pull request, a newer push makes the older run useless. On main, a run that has started always finishes.</p><p class="soft">Lesson <a href="../lessons/0010-three-moments-in-the-pipeline.html">10</a></p></details>
+<h2>Red runs and maintenance</h2>
+<h3>15. A run has six red results. What do you do?</h3>
+<details><summary>Points for a strong answer</summary><p>First, is the run complete? Then I give each result a class: product, version, data, environment or test. In my practice run, six red results were five defects and one broken test of my own.</p><p class="soft">Lesson <a href="../lessons/0012-triage-a-red-run.html">12</a></p></details>
+<h3>16. When is a red test not a defect?</h3>
+<details><summary>Points for a strong answer</summary><p>When the test is wrong, when the data has changed, when the environment is down, or when the application is another version. I write down the evidence before anyone runs it again.</p><p class="soft">Lesson <a href="../lessons/0012-triage-a-red-run.html">12</a></p></details>
+<h3>17. What did your selection miss?</h3>
+<details><summary>Points for a strong answer</summary><p>In the practice project, five documented defects in areas that the ticket did not name. That is not a rate, because the shop has all its bugs at once. It shows why the whole pack runs after the merge.</p><p class="soft">Lesson <a href="../lessons/0013-what-the-selection-missed.html">13</a></p></details>
+<h3>18. A test has never failed. Do you delete it?</h3>
+<details><summary>Points for a strong answer</summary><p>Not for that reason. It may guard a rare, serious fault. I ask what a pass proves, and whether another test proves the same.</p><p class="soft">Lesson <a href="../lessons/0009-cut-with-a-name.html">9</a>, <a href="../lessons/0014-keep-it-and-defend-it.html">14</a></p></details>
+</main>
+<!-- site:footer -->
+<a class="to-top" href="#top">Back to top</a>
+<footer class="site-footer">
+<div class="inner">
+<a href="/">Home</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="/lessons">All courses</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="/writing">All writing</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="https://www.linkedin.com/in/mattkari">LinkedIn</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="https://github.com/mattkari">GitHub</a>
+</div>
+</footer>
+<!-- /site:footer -->
+</body></html>

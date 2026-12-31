@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 8: Prove that it ran</title>
+<link rel="stylesheet" href="../assets/style.css">
+<!-- site:head -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbf8f3">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#020617">
+<script data-theme-init>
+// Runs in <head>, before the page paints, on every page of the site: the app
+// (inlined by src/app/layout.tsx) and the standalone articles (inlined by
+// scripts/apply-article-chrome.py). Plain ES5, no build step.
+//
+// It decides the theme once, so the page never flashes the wrong colours:
+// a choice made with the toggle wins; otherwise the system setting decides.
+(function () {
+  var KEY = 'theme';
+  var root = document.documentElement;
+  var system = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function chosen() {
+    try {
+      var value = localStorage.getItem(KEY);
+      return value === 'light' || value === 'dark' ? value : null;
+    } catch (error) {
+      return null; // storage blocked: follow the system setting
+    }
+  }
+
+  function apply() {
+    root.setAttribute('data-theme', chosen() || (system.matches ? 'dark' : 'light'));
+  }
+
+  apply();
+
+  // Follow the system if it changes, unless the reader has chosen for themselves.
+  system.addEventListener('change', function () {
+    if (!chosen()) apply();
+  });
+
+  // One listener serves every toggle on the page, however it was rendered.
+  document.addEventListener('click', function (event) {
+    var toggle = event.target.closest && event.target.closest('[data-theme-toggle]');
+    if (!toggle) return;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    try {
+      localStorage.setItem(KEY, next);
+    } catch (error) {
+      /* the choice still applies to this page */
+    }
+    root.setAttribute('data-theme', next);
+  });
+})();
+</script>
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/articles/_article.css">
+<link rel="stylesheet" href="/lessons/_lesson.css">
+<script src="/articles/_article.js" defer></script>
+<!-- /site:head -->
+</head>
+<body id="top">
+<!-- site:header -->
+<header class="site-header">
+<div class="inner">
+<a class="mark" href="/" aria-label="Matt Karimov, home page">MK</a>
+<a class="name" href="/">Matt Karimov</a>
+<a class="nav" href="/">Home</a>
+<a class="nav" href="/lessons">All courses</a>
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme" title="Switch between light and dark theme">
+<svg class="to-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+<svg class="to-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+</button>
+</div>
+</header>
+<!-- /site:header -->
+<main>
+<nav><a href="../index.html">All lessons</a> · Lesson 8 of 14 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../reference/decisions.html">All decisions</a></nav>
+
+<h1>Prove that it ran</h1>
+<p class="lede">Green has two meanings: everything passed, or nothing ran. Maven does not tell you which.</p>
+<p>The recommendation: compare the expected number with the number that ran, and accept only an exact match.</p>
+<h2>Too few</h2>
+<p>I mistyped a tag, <code>@area-crat</code> instead of <code>@area-cart</code>:</p>
+<pre class="bad"><code>Tests run: 25, Failures: 0, Errors: 0, Skipped: 25
+BUILD SUCCESS</code></pre>
+<p>Nothing ran, and the build is green. The gate reads the same report and disagrees:</p>
+<pre class="good"><code>GATE: TOO FEW: 0 ran, 11 expected. 11 scenarios are missing</code></pre>
+<h2>Too many</h2>
+<p>I left an old copy of the cart feature in <code>target/</code>, as happens after a file is renamed without <code>mvn clean</code>. Each cart scenario existed twice:</p>
+<pre class="good"><code>GATE: TOO MANY: 16 ran, 11 expected. Run mvn clean, then check the filter</code></pre>
+<p>Why should too many be red? Because the number was a promise. If more ran, then the filter, the tags or the files are not what we think, and next time the mistake may go the other way. <span class="lab">Team choice</span></p>
+
+<h2>What counts as "ran"</h2>
+<p>The gate reads the Surefire report. A skipped scenario did not run. A failed scenario did. So a run can be complete and red:</p>
+<pre><code>GATE: COMPLETE: 11 of 11 expected scenarios ran
+RESULT: 5 passed, 6 failed</code></pre>
+<p>These are two different questions. First: can I trust this run? Then: what did it find? <code>run_regression.sh</code> answers both, also when Maven stops with an error.</p>
+
+<h2>Why the number is not written by hand</h2>
+<p>The <a href="../../sit-sanity-pack/lessons/0012-the-two-stage-gate.html">sanity gate</a> has a fixed number, because its list is fixed. A regression run has a new number for each ticket. So the selector writes it to <code>out/selection.json</code>, and the gate reads it from there. Nobody can forget to update it.</p>
+
+<h2>First question: is it the shop at all?</h2>
+<p>This pipeline once reported the following, and every line of it was true:</p>
+<pre class="bad"><code>GATE: COMPLETE: 25 of 25 expected scenarios ran
+RESULT: 0 passed, 25 failed</code></pre>
+<p>No scenario had seen the shop. Its protection service had answered GitHub's machine with status 403 and the page "Just a moment...". So <code>run_regression.sh</code> now opens the shop once, before the scenarios, with the same browser. If the menu does not appear, it stops:</p>
+<pre class="good"><code>SHOP: BLOCKED. The menu did not appear: ...
+RED: environment blocked. No scenario ran, so this says nothing about the product</code></pre>
+<p>It is still red. But nobody triages 25 failures that have one cause. <span class="lab">Team choice</span></p>
+
+<h2>What the gate cannot see</h2>
+<ul>
+<li>A shop that goes away in the middle of the run. The check looks only once, at the start.</li>
+<li>Eleven wrong scenarios instead of eleven right ones. It compares numbers, not names.</li>
+<li>A weak assertion. A scenario that checks nothing still ran.</li>
+<li>A dry-run. Cucumber reports each scenario as passed, although no browser opened.</li>
+</ul>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+<fieldset class="q"><p>1. Maven says BUILD SUCCESS and "Skipped: 25". What happened?</p>
+<button data-why="Skipped is not passed.">All scenarios passed quickly</button>
+<button data-right data-why="Most likely a mistyped tag.">The filter matched nothing</button>
+<button data-why="Then scenarios would fail, not be skipped.">The shop was down</button>
+</fieldset>
+<fieldset class="q"><p>2. Eleven expected, sixteen ran, all green. What should the gate say?</p>
+<button data-why="The selection is not what you think it is.">Pass, more is better</button>
+<button data-why="Nobody reads a warning in a green log.">Pass, with a warning</button>
+<button data-right data-why="Perhaps an old copy in target/, or a filter that is too wide.">Fail, find the cause</button>
+</fieldset>
+<fieldset class="q"><p>3. Six of eleven scenarios fail. Is the run complete?</p>
+<button data-right data-why="Complete and red. Now start the triage.">Yes, all eleven ran</button>
+<button data-why="A failed scenario did run.">No, only five ran</button>
+<button data-why="Only skipped ones are missing.">No, six are missing</button>
+</fieldset>
+<fieldset class="q"><p>4. From lesson 6: who counts the expected number?</p>
+<button data-why="That is the number that ran.">Maven, from the report</button>
+<button data-why="It changes with every ticket.">A person, by hand</button>
+<button data-right data-why="A second, independent count.">Python, from the files</button>
+</fieldset>
+
+<h2>Exercise</h2>
+<p>Make the build lie, then catch it. No browser opens in either case.</p>
+<pre><code>python3 scripts/select_run.py tickets/current.json
+${MVN:-mvn} -B clean test "-Dcucumber.filter.tags=@area-crat"
+python3 scripts/check_run.py</code></pre>
+<p>Now the other direction. The dry-run keeps the shop out of it:</p>
+<pre><code>cp target/test-classes/features/cart/cart.feature target/test-classes/features/cart/old.feature
+${MVN:-mvn} -q -B test -Dcucumber.execution.dry-run=true "-Dcucumber.filter.tags=$(cat out/filter.txt)"
+python3 scripts/check_run.py</code></pre>
+<p>Before each last command, say which answer you expect. Then open <code>scripts/check_run.py</code> and find the function <code>judge</code>. It has nine lines. What happens if 0 are expected and 0 ran?</p>
+
+<h2>The decision for your team</h2>
+<div class="rule" id="COUNT-1">
+<p class="statement"><strong>COUNT-1.</strong> A run counts only if exactly the expected number of scenarios ran. Too few and too many are both red.</p>
+<dl>
+<dt>Why</dt><dd>A mistyped tag gives a green build without a single test.</dd>
+<dt>Source</dt><dd>The dry-run and filter options: <a href="https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-junit-platform-engine/README.md">Cucumber engine README</a>. The exact count: Team choice, based on two tests in this course</dd>
+<dt>They will say</dt><dd>"It is red although all tests passed!"</dd>
+<dt>You answer</dt><dd>Yes, because it is not the run we announced. Finding out why takes two minutes. Not knowing it can take a release.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://raw.githubusercontent.com/cucumber/cucumber-jvm/v7.34.9/cucumber-junit-platform-engine/README.md">The README of Cucumber’s JUnit Platform engine</a>. Look for <code>cucumber.filter.tags</code> and <code>cucumber.execution.dry-run</code>.</p>
+<p>Anything unclear, or different in your team? Ask me in the chat. I'm your teacher for this course, so bring real examples, without employer names.</p>
+
+<!-- site:more -->
+<nav class="more" aria-label="More lessons">
+<p class="more-heading">More lessons</p>
+<div class="more-cards">
+<a class="more-card" href="0007-when-in-doubt-run-everything.html"><span class="more-label">Previous</span><span class="more-title">7. When in doubt, run everything</span></a>
+<a class="more-card" href="0009-cut-with-a-name.html"><span class="more-label">Next</span><span class="more-title">9. What may leave the pack</span></a>
+</div>
+<a class="more-all" href="../index.html">All 14 lessons in this course</a>
+</nav>
+<!-- /site:more -->
+</main>
+<!-- site:footer -->
+<a class="to-top" href="#top">Back to top</a>
+<footer class="site-footer">
+<div class="inner">
+<a href="/">Home</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="/lessons">All courses</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="/writing">All writing</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="https://www.linkedin.com/in/mattkari">LinkedIn</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="https://github.com/mattkari">GitHub</a>
+</div>
+</footer>
+<!-- /site:footer -->
+<script src="../assets/quiz.js"></script>
+</body></html>
