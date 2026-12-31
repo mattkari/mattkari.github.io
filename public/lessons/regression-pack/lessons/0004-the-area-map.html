@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 4: The area map and its owner</title>
+<link rel="stylesheet" href="../assets/style.css">
+<!-- site:head -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbf8f3">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#020617">
+<script data-theme-init>
+// Runs in <head>, before the page paints, on every page of the site: the app
+// (inlined by src/app/layout.tsx) and the standalone articles (inlined by
+// scripts/apply-article-chrome.py). Plain ES5, no build step.
+//
+// It decides the theme once, so the page never flashes the wrong colours:
+// a choice made with the toggle wins; otherwise the system setting decides.
+(function () {
+  var KEY = 'theme';
+  var root = document.documentElement;
+  var system = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function chosen() {
+    try {
+      var value = localStorage.getItem(KEY);
+      return value === 'light' || value === 'dark' ? value : null;
+    } catch (error) {
+      return null; // storage blocked: follow the system setting
+    }
+  }
+
+  function apply() {
+    root.setAttribute('data-theme', chosen() || (system.matches ? 'dark' : 'light'));
+  }
+
+  apply();
+
+  // Follow the system if it changes, unless the reader has chosen for themselves.
+  system.addEventListener('change', function () {
+    if (!chosen()) apply();
+  });
+
+  // One listener serves every toggle on the page, however it was rendered.
+  document.addEventListener('click', function (event) {
+    var toggle = event.target.closest && event.target.closest('[data-theme-toggle]');
+    if (!toggle) return;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    try {
+      localStorage.setItem(KEY, next);
+    } catch (error) {
+      /* the choice still applies to this page */
+    }
+    root.setAttribute('data-theme', next);
+  });
+})();
+</script>
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/articles/_article.css">
+<link rel="stylesheet" href="/lessons/_lesson.css">
+<script src="/articles/_article.js" defer></script>
+<!-- /site:head -->
+</head>
+<body id="top">
+<!-- site:header -->
+<header class="site-header">
+<div class="inner">
+<a class="mark" href="/" aria-label="Matt Karimov, home page">MK</a>
+<a class="name" href="/">Matt Karimov</a>
+<a class="nav" href="/">Home</a>
+<a class="nav" href="/lessons">All courses</a>
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme" title="Switch between light and dark theme">
+<svg class="to-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+<svg class="to-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+</button>
+</div>
+</header>
+<!-- /site:header -->
+<main>
+<nav><a href="../index.html">All lessons</a> · Lesson 4 of 14 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../reference/decisions.html">All decisions</a></nav>
+
+<h1>The area map and its owner</h1>
+<p class="lede">Tickets speak in components. Cucumber speaks in tags. Between them sits a file with nine lines, and somebody must own it.</p>
+<p>The recommendation: one CSV file in the repository, one owner for the file, and a review for each change to it.</p>
+<h2>The file</h2>
+<pre><code>area,tag,owner
+Product,@area-product,[name]
+Cart,@area-cart,[name]
+...
+Rentals,@area-rentals,[name]</code></pre>
+<p>The area is written exactly as on the ticket, for example as a Jira component. The tag is what the feature files use. The owner answers one question: is this list of scenarios still enough for this area?</p>
+<p><span class="lab">Team choice</span> The areas come from the ticket and not from the git diff. That is settled in the brief. It has a real advantage: a tester or a product owner can read the ticket and argue with it. Lesson 2 named its weakness.</p>
+
+<h2>Why a map, and not the tag on the ticket</h2>
+<ul>
+<li>A component can be renamed without touching a feature file.</li>
+<li>Two components can point to the same tag while an area is being split.</li>
+<li>The map is the list of <em>known</em> areas. Without it, no script can see that "Chekout" is a mistake.</li>
+</ul>
+
+<h2>The row that tells the truth</h2>
+<p>Rentals is on the map, but no scenario carries its tag. That is on purpose. The page exists in the shop and tickets can name it. If the row were missing, the gap would look like a typing error. Now the log can say it:</p>
+<pre class="bad"><code>RUN: the whole pack
+  reason: the area Rentals has no scenarios. NOBODY TESTS IT: check it by hand</code></pre>
+<p><span class="lab">Team choice</span> The brief does not say what to do here. I chose the whole pack plus a warning, because the core alone would look like a tested change. The whole pack does not test Rentals either. Only the warning helps.</p>
+
+<h2>Who owns it?</h2>
+<p>One person owns the file. For each area, one person knows the content. On GitHub, a <code>CODEOWNERS</code> file can enforce the review: people with admin or owner permissions "can require that pull requests have to be approved by code owners" (<a href="https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners">GitHub: About code owners</a>). <span class="lab">Source</span> For a private repository this needs a paid plan. An example is in <code>practice/.github/CODEOWNERS.example</code>.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+<fieldset class="q"><p>1. What does the area map translate?</p>
+<button data-why="The brief decided against the git diff.">Changed files into tags</button>
+<button data-right data-why="One row for each area.">Ticket words into tags</button>
+<button data-why="That is triage, in lesson 12.">Failed tests into tags</button>
+</fieldset>
+<fieldset class="q"><p>2. Why is Rentals on the map without any scenario?</p>
+<button data-why="It gets longer: the whole pack runs.">So the run gets shorter</button>
+<button data-why="The count does not use empty areas.">So the count stays right</button>
+<button data-right data-why="A missing row would look like a typing error.">So the gap becomes visible</button>
+</fieldset>
+<fieldset class="q"><p>3. Who should approve a change to the map?</p>
+<button data-right data-why="One name, so that somebody really decides.">The owner of the file</button>
+<button data-why="Then nobody feels responsible for a wrong row.">Any person in the team</button>
+<button data-why="The author would approve their own shortcut.">The author of the ticket</button>
+</fieldset>
+<fieldset class="q"><p>4. From lesson 2: what is the weakness of areas on a ticket?</p>
+<button data-why="In the study, people were faster than the tool.">A person can choose too slowly</button>
+<button data-right data-why="In 74% of sessions, one affected test was missing.">A person can choose too little</button>
+<button data-why="Time was not the problem.">A person can choose too late</button>
+</fieldset>
+
+<h2>Exercise</h2>
+<p>Your team has a component called "Backend". Half of all tickets use it, and it says nothing about what the customer sees. Write the decision for the area map.</p>
+<div class="rulecheck" data-id="MAP-2"></div>
+<details><summary>Show one possible answer (after you have tried)</summary><p>Decision: "Backend" does not go on the area map, so such a ticket runs the whole pack until somebody names the customer area. Why: an area that covers everything selects nothing useful. Source: Team choice. Objection: "Half of our runs will be whole runs." Answer: Yes, and that number shows how many tickets do not say what they change. It drops as soon as people name the area.</p></details>
+
+<h2>The decision for your team</h2>
+<div class="rule" id="MAP-1">
+<p class="statement"><strong>MAP-1.</strong> The area map is one file in the repository with one named owner. An area without scenarios stays on it.</p>
+<dl>
+<dt>Why</dt><dd>Without an owner the map gets old, and an old map selects the wrong tests without an error.</dd>
+<dt>Source</dt><dd>Review by owners: <a href="https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners">GitHub: About code owners</a>. The map, the owner and the empty row: Team choice</dd>
+<dt>They will say</dt><dd>"Another file to maintain."</dd>
+<dt>You answer</dt><dd>Nine lines. The alternative is that each person keeps their own version in their head.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners">GitHub: About code owners</a>. Read the introduction and "CODEOWNERS file location".</p>
+<p>Anything unclear, or different in your team? Ask me in the chat. I'm your teacher for this course, so bring real examples, without employer names.</p>
+
+<!-- site:more -->
+<nav class="more" aria-label="More lessons">
+<p class="more-heading">More lessons</p>
+<div class="more-cards">
+<a class="more-card" href="0003-inventory-and-area-tags.html"><span class="more-label">Previous</span><span class="more-title">3. The inventory and the area tags</span></a>
+<a class="more-card" href="0005-choosing-the-core.html"><span class="more-label">Next</span><span class="more-title">5. Choosing the core by risk</span></a>
+</div>
+<a class="more-all" href="../index.html">All 14 lessons in this course</a>
+</nav>
+<!-- /site:more -->
+</main>
+<!-- site:footer -->
+<a class="to-top" href="#top">Back to top</a>
+<footer class="site-footer">
+<div class="inner">
+<a href="/">Home</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="/lessons">All courses</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="/writing">All writing</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="https://www.linkedin.com/in/mattkari">LinkedIn</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="https://github.com/mattkari">GitHub</a>
+</div>
+</footer>
+<!-- /site:footer -->
+<script src="../assets/quiz.js"></script>
+<script src="../assets/decision-check.js"></script>
+</body></html>

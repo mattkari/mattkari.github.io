@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 9: What may leave the pack</title>
+<link rel="stylesheet" href="../assets/style.css">
+<!-- site:head -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbf8f3">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#020617">
+<script data-theme-init>
+// Runs in <head>, before the page paints, on every page of the site: the app
+// (inlined by src/app/layout.tsx) and the standalone articles (inlined by
+// scripts/apply-article-chrome.py). Plain ES5, no build step.
+//
+// It decides the theme once, so the page never flashes the wrong colours:
+// a choice made with the toggle wins; otherwise the system setting decides.
+(function () {
+  var KEY = 'theme';
+  var root = document.documentElement;
+  var system = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function chosen() {
+    try {
+      var value = localStorage.getItem(KEY);
+      return value === 'light' || value === 'dark' ? value : null;
+    } catch (error) {
+      return null; // storage blocked: follow the system setting
+    }
+  }
+
+  function apply() {
+    root.setAttribute('data-theme', chosen() || (system.matches ? 'dark' : 'light'));
+  }
+
+  apply();
+
+  // Follow the system if it changes, unless the reader has chosen for themselves.
+  system.addEventListener('change', function () {
+    if (!chosen()) apply();
+  });
+
+  // One listener serves every toggle on the page, however it was rendered.
+  document.addEventListener('click', function (event) {
+    var toggle = event.target.closest && event.target.closest('[data-theme-toggle]');
+    if (!toggle) return;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    try {
+      localStorage.setItem(KEY, next);
+    } catch (error) {
+      /* the choice still applies to this page */
+    }
+    root.setAttribute('data-theme', next);
+  });
+})();
+</script>
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/articles/_article.css">
+<link rel="stylesheet" href="/lessons/_lesson.css">
+<script src="/articles/_article.js" defer></script>
+<!-- /site:head -->
+</head>
+<body id="top">
+<!-- site:header -->
+<header class="site-header">
+<div class="inner">
+<a class="mark" href="/" aria-label="Matt Karimov, home page">MK</a>
+<a class="name" href="/">Matt Karimov</a>
+<a class="nav" href="/">Home</a>
+<a class="nav" href="/lessons">All courses</a>
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme" title="Switch between light and dark theme">
+<svg class="to-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+<svg class="to-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+</button>
+</div>
+</header>
+<!-- /site:header -->
+<main>
+<nav><a href="../index.html">All lessons</a> · Lesson 9 of 14 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../reference/decisions.html">All decisions</a></nav>
+
+<h1>What may leave the pack</h1>
+<p class="lede">Nobody is praised for deleting a test, and one day somebody is blamed for it. So the cut needs a process, not courage.</p>
+<p>The recommendation: let a script propose, let one named person approve, and write down the reason and the date. The script never deletes.</p>
+<h2>Four flags</h2>
+<pre><code>python3 scripts/propose_cuts.py</code></pre>
+<table>
+<tr><th>Flag</th><th>Rule in the script</th></tr>
+<tr><td>DUPLICATE</td><td>Same requirement as another scenario that looks stronger</td></tr>
+<tr><td>WEAK CHECK</td><td>A pass proves no result. A person filled this in, in <code>checks.csv</code></td></tr>
+<tr><td>UNEXPLAINED</td><td>Failures or retries without a cause in the triage log</td></tr>
+<tr><td>SLOW</td><td>More than 120 seconds, and a risk score below 15</td></tr>
+</table>
+<p><span class="lab">Team choice</span> The four flags are settled in the brief. The two numbers are the ones from the sanity course. The inventory is the same 60 synthetic scenarios, and 21 of them get a flag.</p>
+<p><strong>"Has never failed" is not a flag.</strong> Such a test may guard a rare, serious fault. <span class="lab">Source</span> Microsoft's researchers describe system tests that "rarely find defects" but "act as an insurance process" (<a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2015/05/The-Art-of-Testing-Less-without-Sacrificing-Quality.pdf">Herzig et al., abstract</a>).</p>
+
+<h2>Three times the script is wrong</h2>
+<table>
+<tr><th>Flagged as a duplicate</th><th>Why a person says no</th></tr>
+<tr><td>T07, permitted menus of <em>each</em> role</td><td>The script prefers T08, because it is faster. T08 checks one role</td></tr>
+<tr><td>T30, a submitted case keeps its status</td><td>The script prefers T31. T31 needs a case from the scenario before it, so it cannot run alone</td></tr>
+<tr><td>T06, the account is locked after five attempts</td><td>T05 has the same requirement, but it tests a different rule</td></tr>
+</table>
+<p>It also misses one. T25 finds the same pricing defect as T24, but the two have different requirements. No script can read a test for you.</p>
+
+<h2>Cut is one of three answers</h2>
+<ul>
+<li><strong>Keep:</strong> the flag is wrong, or the risk is worth the time.</li>
+<li><strong>Fix:</strong> right test, bad condition. T41 is the only one that checks a letter. Seven unexplained results are a reason to repair it.</li>
+<li><strong>Cut:</strong> another scenario proves the same and more.</li>
+</ul>
+<p>Look at the line CAREFUL in the output. It says that no unflagged test is left for a requirement. A cut there makes a hole.</p>
+<p>A slow scenario outside the core only runs when its area is on the ticket, or in a whole run. Sometimes that already solves the problem.</p>
+
+<h2>The evidence is not on our side</h2>
+<p><span class="lab">Source</span> In lesson 2, suites without "redundant" tests missed faults in 9.5% to 52.2% of the failed builds (<a href="https://mir.cs.illinois.edu/gyori/pubs/issta18.pdf">Shi et al.</a>). On the other side, ISTQB's automation syllabus says that "removing duplication can reduce test execution time" (<a href="https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTAL-TAE_Syllabus_v2.0.pdf">CTAL-TAE 8.1.2</a>). Both can be true. That is why each cut has a name on it.</p>
+
+<h2>The record</h2>
+<pre><code>id,reason,approved_by,approved_on
+DEMO-T04,T03 signs in for real and covers DEMO-110. ...,Example Approver,2026-12-31</code></pre>
+<p><code>check_cuts.py</code> refuses a row without a name, a reason or a date, and it refuses "never failed" as a reason. The scenario itself is deleted in a normal commit, so Git can bring it back.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+<fieldset class="q"><p>1. A test has been green for three years. What does the script do?</p>
+<button data-why="It may guard a rare, serious fault.">It flags the test as useless</button>
+<button data-right data-why="Never failing is not one of the four flags.">It does not flag the test</button>
+<button data-why="The script never deletes anything.">It deletes the test at once</button>
+</fieldset>
+<fieldset class="q"><p>2. T41 has seven unexplained results, and no other test checks letters. You should:</p>
+<button data-why="Then nobody checks letters.">Cut the scenario</button>
+<button data-why="People stop reading failures that mean nothing.">Ignore the scenario</button>
+<button data-right data-why="Right test, bad condition.">Fix the scenario</button>
+</fieldset>
+<fieldset class="q"><p>3. Two tests share a requirement. What must a person still check?</p>
+<button data-right data-why="T05 and T06 share one and test different rules.">Whether they prove the same thing</button>
+<button data-why="That says nothing about the tests.">Whether they have the same author</button>
+<button data-why="Time comes after the content.">Whether they need the same time</button>
+</fieldset>
+<fieldset class="q"><p>4. From lesson 8: a cut removes a scenario. Who changes the expected number?</p>
+<button data-why="No number is written by hand.">The person who approved the cut</button>
+<button data-right data-why="It counts the files each time.">The script that selects the run</button>
+<button data-why="It only compares.">The gate that checks the run</button>
+</fieldset>
+
+<h2>Exercise</h2>
+<p>Decide about three flagged scenarios: one keep, one fix and one cut.</p>
+<ol>
+<li>Copy <code>cuts/approved-cuts.csv</code> to <code>cuts/my-cuts.csv</code> and add your cut.</li>
+<li>Check it: <code>python3 scripts/check_cuts.py cuts/my-cuts.csv</code></li>
+<li>Leave the date empty and check again. Then try the reason "It has never failed".</li>
+</ol>
+<p>Then write the rule for your team:</p>
+<div class="rulecheck" data-id="CUT-2"></div>
+<details><summary>Show one possible answer (after you have tried)</summary><p>Cut T04: T03 signs in for real, and T04 only shows a form. Fix T41: it is the only check of a letter. Keep T07: it covers every role, and the script preferred T08 only for its speed.</p>
+<p>Decision: The area owner approves each cut, with a reason that names the scenario that still covers the risk. Why: a cut without a remaining test is a hole that nobody sees. Source: Team choice. Objection: "That takes too long." Answer: One line for each cut. A missed defect takes longer.</p></details>
+
+<h2>The decision for your team</h2>
+<div class="rule" id="CUT-1">
+<p class="statement"><strong>CUT-1.</strong> A script proposes cuts, one named person approves them, and the record has a reason and a date. "Never failed" is not a reason.</p>
+<dl>
+<dt>Why</dt><dd>A deleted test leaves no trace in the next green run.</dd>
+<dt>Source</dt><dd>The risk of a cut: <a href="https://mir.cs.illinois.edu/gyori/pubs/issta18.pdf">Shi et al. (2018)</a>. The four flags, the approval and the record: Team choice, settled in the brief</dd>
+<dt>They will say</dt><dd>"We have 60 tests and no time. Just delete the slow ones."</dd>
+<dt>You answer</dt><dd>One of the slow ones covers every discount group. Here are 21 candidates with the evidence. Which three do you want to sign today?</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://mir.cs.illinois.edu/gyori/pubs/issta18.pdf">Shi, Gyori, Mahmood, Zhao and Marinov (2018)</a>. Read the introduction, then "Threats to Validity" and the conclusions.</p>
+<p>Anything unclear, or different in your team? Ask me in the chat. I'm your teacher for this course, so bring real examples, without employer names.</p>
+
+<!-- site:more -->
+<nav class="more" aria-label="More lessons">
+<p class="more-heading">More lessons</p>
+<div class="more-cards">
+<a class="more-card" href="0008-prove-that-it-ran.html"><span class="more-label">Previous</span><span class="more-title">8. Prove that it ran</span></a>
+<a class="more-card" href="0010-three-moments-in-the-pipeline.html"><span class="more-label">Next</span><span class="more-title">10. Three moments in the pipeline</span></a>
+</div>
+<a class="more-all" href="../index.html">All 14 lessons in this course</a>
+</nav>
+<!-- /site:more -->
+</main>
+<!-- site:footer -->
+<a class="to-top" href="#top">Back to top</a>
+<footer class="site-footer">
+<div class="inner">
+<a href="/">Home</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="/lessons">All courses</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="/writing">All writing</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="https://www.linkedin.com/in/mattkari">LinkedIn</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="https://github.com/mattkari">GitHub</a>
+</div>
+</footer>
+<!-- /site:footer -->
+<script src="../assets/quiz.js"></script>
+<script src="../assets/decision-check.js"></script>
+</body></html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 10: Three moments in the pipeline</title>
+<link rel="stylesheet" href="../assets/style.css">
+<!-- site:head -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbf8f3">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#020617">
+<script data-theme-init>
+// Runs in <head>, before the page paints, on every page of the site: the app
+// (inlined by src/app/layout.tsx) and the standalone articles (inlined by
+// scripts/apply-article-chrome.py). Plain ES5, no build step.
+//
+// It decides the theme once, so the page never flashes the wrong colours:
+// a choice made with the toggle wins; otherwise the system setting decides.
+(function () {
+  var KEY = 'theme';
+  var root = document.documentElement;
+  var system = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function chosen() {
+    try {
+      var value = localStorage.getItem(KEY);
+      return value === 'light' || value === 'dark' ? value : null;
+    } catch (error) {
+      return null; // storage blocked: follow the system setting
+    }
+  }
+
+  function apply() {
+    root.setAttribute('data-theme', chosen() || (system.matches ? 'dark' : 'light'));
+  }
+
+  apply();
+
+  // Follow the system if it changes, unless the reader has chosen for themselves.
+  system.addEventListener('change', function () {
+    if (!chosen()) apply();
+  });
+
+  // One listener serves every toggle on the page, however it was rendered.
+  document.addEventListener('click', function (event) {
+    var toggle = event.target.closest && event.target.closest('[data-theme-toggle]');
+    if (!toggle) return;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    try {
+      localStorage.setItem(KEY, next);
+    } catch (error) {
+      /* the choice still applies to this page */
+    }
+    root.setAttribute('data-theme', next);
+  });
+})();
+</script>
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/articles/_article.css">
+<link rel="stylesheet" href="/lessons/_lesson.css">
+<script src="/articles/_article.js" defer></script>
+<!-- /site:head -->
+</head>
+<body id="top">
+<!-- site:header -->
+<header class="site-header">
+<div class="inner">
+<a class="mark" href="/" aria-label="Matt Karimov, home page">MK</a>
+<a class="name" href="/">Matt Karimov</a>
+<a class="nav" href="/">Home</a>
+<a class="nav" href="/lessons">All courses</a>
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme" title="Switch between light and dark theme">
+<svg class="to-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+<svg class="to-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+</button>
+</div>
+</header>
+<!-- /site:header -->
+<main>
+<nav><a href="../index.html">All lessons</a> · Lesson 10 of 14 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../reference/decisions.html">All decisions</a></nav>
+
+<h1>Three moments in the pipeline</h1>
+<p class="lede">You know pipelines. You do not know this dialect yet. Two short files are enough to read it.</p>
+<p>The recommendation: the selected run before the merge, the whole pack after it, and the whole pack again before a release.</p>
+<table>
+<tr><th>Moment</th><th>Event in GitHub Actions</th><th>What runs</th><th>Shop here</th></tr>
+<tr><td>Before the merge</td><td><code>pull_request</code></td><td>Areas plus core</td><td>with bugs</td></tr>
+<tr><td>After the merge</td><td><code>push</code> to main</td><td>Whole pack</td><td>normal</td></tr>
+<tr><td>Before a release</td><td><code>workflow_dispatch</code> (a button)</td><td>Whole pack</td><td>normal</td></tr>
+</table>
+<p><span class="lab">Team choice</span> The three moments are settled in the brief. <span class="lab">Source</span> ISTQB calls automated regression tests in CI "good practice" (<a href="https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf">CTFL 2.2.3</a>). It does not say which part runs when.</p>
+
+<h2>Read a workflow in one minute</h2>
+<pre><code>on:                       # when
+  pull_request:
+    branches: [main]
+jobs:
+  regression-run:         # what: one machine
+    runs-on: [self-hosted, regression-pack]
+    steps:                # in this order, on the same machine
+      - uses: actions/checkout@...        # somebody else's step
+      - name: Select, run and check       # our own step
+        run: sh scripts/run_regression.sh tickets/current.json</code></pre>
+<p>The files are <code>regression-run.yml</code> and <code>whole-pack.yml</code>, in <code>practice/.github/workflows/</code>. Notice what is <em>not</em> in them: no tag expression, no count, no <code>if</code> about areas. The YAML calls one script, and you can run the same script on your own machine. When you move to GitLab CI, the scripts come with you unchanged.</p>
+
+<h2>Three facts that surprise people</h2>
+<ul>
+<li><span class="lab">Source</span> A pull request does not test your branch. It tests "the merged result, not just the head branch alone" (<a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows">Events: pull_request</a>). With a merge conflict, it does not run at all.</li>
+<li><span class="lab">Source</span> A red check does not stop a merge by itself. A branch rule must make it a "required status check" (<a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches">About protected branches</a>). For a private repository this needs a paid plan.</li>
+<li><span class="lab">Source</span> Do not skip the workflow with a path filter if its check is required. A skipped workflow leaves the check "Pending", and the merge stays blocked (<a href="https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax">Workflow syntax</a>).</li>
+</ul>
+
+<h2>One run at a time</h2>
+<p>For pull requests, a newer push cancels the older run (<code>cancel-in-progress: true</code>). On main, a run that has started finishes. <span class="lab">Source</span> But only one can wait: a new waiting run replaces the older one (<a href="https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency">Concurrency</a>). So with three quick merges, the one in the middle may never get a whole run of its own. The last one contains all three.</p>
+
+<h2>An honest gap</h2>
+<p>A run before the merge needs a deployed build of the branch. Here the shop with bugs plays that part, so the sample pull request is red on purpose. Does your team get such a build? If not, the selected run can only start after the merge, and much of its value is gone. This question is open in the brief.</p>
+
+<h2>What happened on GitHub</h2>
+<p>All three moments ran in a private repository on 31 December 2026:</p>
+<table>
+<tr><th>Event</th><th>Result</th></tr>
+<tr><td>Push to main, on GitHub's machine</td><td>Red: 25 of 25 failed. The shop's bot check stopped them all</td></tr>
+<tr><td>Push to main, on our own runner</td><td>Green: 25 passed, in 1 minute 36 seconds</td></tr>
+<tr><td>Sample pull request</td><td>Red on purpose: 5 passed, 6 failed</td></tr>
+<tr><td>Release run, by hand</td><td>Green: 25 passed</td></tr>
+</table>
+<p>We did not try to trick the bot check. The jobs moved to a <strong>self-hosted runner</strong>: a program on your own machine that asks GitHub for work. Here it lives in a container on a Raspberry Pi (<code>practice/runner/</code>). Use one only with a private repository, because it executes what a pull request brings. <a href="0008-prove-that-it-ran.html">Lesson 8</a> shows the check that we added after the red run.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+<fieldset class="q"><p>1. What does a pull request workflow test by default?</p>
+<button data-why="You would have to ask for that.">Your branch without main included</button>
+<button data-right data-why="GitHub builds a merge commit for it.">Your branch merged into main</button>
+<button data-why="That is what the push to main tests.">Main branch without your changes</button>
+</fieldset>
+<fieldset class="q"><p>2. The check is red, but the merge button works. Why?</p>
+<button data-right data-why="A branch rule must make it a required check.">No rule requires the check</button>
+<button data-why="That only limits the time.">The workflow has no timeout</button>
+<button data-why="Then it would not run at all.">The workflow has a typo</button>
+</fieldset>
+<fieldset class="q"><p>3. Why does the YAML only call one script?</p>
+<button data-why="They can. That is the problem.">YAML files cannot hold any logic</button>
+<button data-why="The speed is the same.">Scripts always run faster than YAML</button>
+<button data-right data-why="And take them with you to another CI tool.">You can test scripts without GitHub</button>
+</fieldset>
+<fieldset class="q"><p>4. From lesson 2: why the whole pack after each merge?</p>
+<button data-right data-why="Selection by hand misses tests.">It can catch what the selection missed</button>
+<button data-why="It can only show that it was wrong.">It proves that the ticket was right</button>
+<button data-why="It is slower, and worth it.">It is faster than a selected run</button>
+</fieldset>
+
+<h2>Exercise</h2>
+<p>Open both workflow files next to each other. Write down the four differences that matter.</p>
+<details><summary>Show the answer</summary><p>The event, the shop, the script argument (ticket or <code>whole</code>), and whether a newer run cancels the older one.</p></details>
+<p>Then translate <code>regression-run.yml</code> to GitLab CI yourself, on paper or in a file. You know that side better than this course does. For each block, ask: which GitLab keyword does the same job? Bring the one you were not sure about to the chat.</p>
+<p>If you want to see the pipeline live, copy the content of <code>practice/</code> to a private repository of your own. <code>practice/README.md</code> explains why it must be the root.</p>
+
+<h2>The decision for your team</h2>
+<div class="rule" id="PIPE-1">
+<p class="statement"><strong>PIPE-1.</strong> A pull request gets the selected run. Every merge to main and every release gets the whole pack.</p>
+<dl>
+<dt>Why</dt><dd>The fast run gives an early answer. The whole run corrects its mistakes while the change is still fresh.</dd>
+<dt>Source</dt><dd>Regression tests in CI: <a href="https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf">CTFL 2.2.3</a>. Events: <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows">GitHub Docs</a>. What runs at which moment: Team choice, settled in the brief</dd>
+<dt>They will say</dt><dd>"Two runs for one change? That is double work."</dd>
+<dt>You answer</dt><dd>The first one is small and early. The second one is the only one that can prove the first one wrong.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows">GitHub Docs: Events that trigger workflows</a>. Read only <code>pull_request</code>, <code>push</code> and <code>workflow_dispatch</code>.</p>
+<p>Anything unclear, or different in your team? Ask me in the chat. I'm your teacher for this course, so bring real examples, without employer names.</p>
+
+<!-- site:more -->
+<nav class="more" aria-label="More lessons">
+<p class="more-heading">More lessons</p>
+<div class="more-cards">
+<a class="more-card" href="0009-cut-with-a-name.html"><span class="more-label">Previous</span><span class="more-title">9. What may leave the pack</span></a>
+<a class="more-card" href="0011-a-pipeline-that-trusts-nobody.html"><span class="more-label">Next</span><span class="more-title">11. A pipeline that trusts nobody</span></a>
+</div>
+<a class="more-all" href="../index.html">All 14 lessons in this course</a>
+</nav>
+<!-- /site:more -->
+</main>
+<!-- site:footer -->
+<a class="to-top" href="#top">Back to top</a>
+<footer class="site-footer">
+<div class="inner">
+<a href="/">Home</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="/lessons">All courses</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="/writing">All writing</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="https://www.linkedin.com/in/mattkari">LinkedIn</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="https://github.com/mattkari">GitHub</a>
+</div>
+</footer>
+<!-- /site:footer -->
+<script src="../assets/quiz.js"></script>
+</body></html>

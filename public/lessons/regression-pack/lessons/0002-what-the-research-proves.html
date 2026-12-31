@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 2: What the research proves</title>
+<link rel="stylesheet" href="../assets/style.css">
+<!-- site:head -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbf8f3">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#020617">
+<script data-theme-init>
+// Runs in <head>, before the page paints, on every page of the site: the app
+// (inlined by src/app/layout.tsx) and the standalone articles (inlined by
+// scripts/apply-article-chrome.py). Plain ES5, no build step.
+//
+// It decides the theme once, so the page never flashes the wrong colours:
+// a choice made with the toggle wins; otherwise the system setting decides.
+(function () {
+  var KEY = 'theme';
+  var root = document.documentElement;
+  var system = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function chosen() {
+    try {
+      var value = localStorage.getItem(KEY);
+      return value === 'light' || value === 'dark' ? value : null;
+    } catch (error) {
+      return null; // storage blocked: follow the system setting
+    }
+  }
+
+  function apply() {
+    root.setAttribute('data-theme', chosen() || (system.matches ? 'dark' : 'light'));
+  }
+
+  apply();
+
+  // Follow the system if it changes, unless the reader has chosen for themselves.
+  system.addEventListener('change', function () {
+    if (!chosen()) apply();
+  });
+
+  // One listener serves every toggle on the page, however it was rendered.
+  document.addEventListener('click', function (event) {
+    var toggle = event.target.closest && event.target.closest('[data-theme-toggle]');
+    if (!toggle) return;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    try {
+      localStorage.setItem(KEY, next);
+    } catch (error) {
+      /* the choice still applies to this page */
+    }
+    root.setAttribute('data-theme', next);
+  });
+})();
+</script>
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/articles/_article.css">
+<link rel="stylesheet" href="/lessons/_lesson.css">
+<script src="/articles/_article.js" defer></script>
+<!-- /site:head -->
+</head>
+<body id="top">
+<!-- site:header -->
+<header class="site-header">
+<div class="inner">
+<a class="mark" href="/" aria-label="Matt Karimov, home page">MK</a>
+<a class="name" href="/">Matt Karimov</a>
+<a class="nav" href="/">Home</a>
+<a class="nav" href="/lessons">All courses</a>
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme" title="Switch between light and dark theme">
+<svg class="to-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+<svg class="to-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+</button>
+</div>
+</header>
+<!-- /site:header -->
+<main>
+<nav><a href="../index.html">All lessons</a> · Lesson 2 of 14 · <a href="../reference/cheat-sheet.html">Cheat sheet</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../reference/decisions.html">All decisions</a></nav>
+
+<h1>What the research proves</h1>
+<p class="lede">Three research words describe three different savings. Only one of them deletes tests, and that one has the worst evidence.</p>
+<p>Keep this order in mind: select first, prioritise when time is short, and cut last. Here is why.</p>
+<h2>Three techniques</h2>
+<table>
+<tr><th>Technique</th><th>What it does</th><th>Tests lost?</th></tr>
+<tr><td>Selection</td><td>Picks tests "relevant to some set of recent changes"</td><td>For one run</td></tr>
+<tr><td>Prioritisation</td><td>Orders tests so that "early fault detection is maximised"</td><td>None</td></tr>
+<tr><td>Minimisation</td><td>Aims to "eliminate redundant test cases"</td><td>For good</td></tr>
+</table>
+<p><span class="lab">Source</span> All three quotes are from the survey by <a href="https://www.cse.chalmers.se/~feldt/advice/yoo_2010_regression_testing_survey.pdf">Yoo and Harman</a>. I read the authors' manuscript, not the printed journal version.</p>
+
+<h2>Selection by hand misses tests</h2>
+<p><span class="lab">Source</span> <a href="https://users.ece.utexas.edu/~gligoric/papers/GligoricETAL14ManualRTS.pdf">Gligoric and colleagues (2014)</a> watched 14 developers choose tests by hand. In one project they compared 450 test sessions with a tool. In 74% of them, the developer missed at least one test that the tool said was affected.</p>
+<p>Careful with this paper: its abstract says 27%. That number counts sessions with <em>fewer</em> tests than the tool. The 74% counts sessions with at least one <em>missing</em> test (section 3). Both are right, and they answer different questions.</p>
+<p>The limits: unit tests, one project for the comparison, and developers in the middle of their work. Nobody studied tickets with areas and UI tests. I found no such study.</p>
+
+<h2>Cutting loses more than it seems to</h2>
+<p><span class="lab">Source</span> <a href="https://mir.cs.illinois.edu/gyori/pubs/issta18.pdf">Shi and colleagues (2018)</a> looked at 1,478 failed builds from 32 projects. They asked how often a reduced suite would miss a fault that the full suite found. The answer lies between 9.5% and 52.2% of the failed builds, depending on how failures are matched to faults. The tests that were removed looked redundant by code coverage or by seeded faults.</p>
+<p>Older studies disagree with each other. The survey says that the question is "very hard to answer in general".</p>
+
+<h2>What large companies do</h2>
+<ul>
+<li><span class="lab">Source</span> Microsoft's <a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2015/05/The-Art-of-Testing-Less-without-Sacrificing-Quality.pdf">THEO</a> skips tests by cost. In a replay of old data it saved about half of the test executions. But it makes sure that every test runs "at least once before shipping".</li>
+<li><span class="lab">Source</span> Facebook selects tests with a model trained on past results. It reports "over 95% of individual test failures" (<a href="https://arxiv.org/abs/1810.05286">Machalica et al.</a>). It needs the code change and a very long history.</li>
+</ul>
+
+<h2>What this means for our decisions</h2>
+<table>
+<tr><th>Decision in the brief</th><th>Evidence</th></tr>
+<tr><td>Areas from the ticket, not from the git diff</td><td><strong>Against it.</strong> Choosing by hand misses tests. We keep the decision, and lesson 13 measures the price</td></tr>
+<tr><td>Cut duplicates after approval</td><td><strong>Partly against it.</strong> "Redundant" tests did find faults. We keep the decision, with a person and a reason for each cut</td></tr>
+<tr><td>Unknown area: run everything</td><td><strong>For it.</strong> Running all tests "is safe by definition" (<a href="https://users.ece.utexas.edu/~gligoric/papers/GligoricETAL14ManualRTS.pdf">Gligoric et al.</a>)</td></tr>
+<tr><td>Whole pack after the merge and before a release</td><td><strong>For it.</strong> The same idea as "at least once before shipping". Our step from there: <span class="lab">Inference</span></td></tr>
+</table>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up.</p>
+<fieldset class="q"><p>1. Which technique never leaves a test out?</p>
+<button data-right data-why="It only changes the order.">Prioritisation of the tests</button>
+<button data-why="It removes tests for good.">Minimisation of the tests</button>
+<button data-why="It leaves tests out of one run.">Selection of the tests</button>
+</fieldset>
+<fieldset class="q"><p>2. What does the 74% in the study by Gligoric mean?</p>
+<button data-why="The study counted tests, not defects.">Sessions where a defect was missed</button>
+<button data-right data-why="At least one affected test was not chosen.">Sessions where a test was missed</button>
+<button data-why="The tool was only used for the comparison.">Sessions where a tool was missed</button>
+</fieldset>
+<fieldset class="q"><p>3. A tool calls ten tests redundant. What did Shi and colleagues find?</p>
+<button data-why="Then the loss would have been zero.">Such tests never find any faults</button>
+<button data-why="The loss was between 9.5% and 52.2%.">Such tests always find new faults</button>
+<button data-right data-why="So a cut needs a reason, not only a tool.">Such tests sometimes find real faults</button>
+</fieldset>
+<fieldset class="q"><p>4. From lesson 1: what is the regression core?</p>
+<button data-right data-why="Whatever the ticket says.">The scenarios in every run</button>
+<button data-why="That is the run.">The scenarios for one ticket</button>
+<button data-why="Nothing in its definition says that.">The scenarios we may cut</button>
+</fieldset>
+
+<h2>Exercise</h2>
+<p>Someone says: "Research proves that manual selection does not work, so your ticket idea is wrong." Write the decision you would defend, with an honest source.</p>
+<div class="rulecheck" data-id="EVID-2"></div>
+<p>The checker looks at form only, and keeps a finished decision in this browser. Paste it into our chat and I will review the content.</p>
+<details><summary>Show one possible answer (after you have tried)</summary><p>Decision: We select by the areas on the ticket, and we run the whole pack after every merge. Why: selection by hand misses tests, so something must catch what it misses. Source: the Gligoric link. Objection: "Then a tool would be better." Answer: Perhaps. The study used unit tests in one project, and we have no tool that links a UI scenario to changed code.</p></details>
+
+<h2>The decision for your team</h2>
+<div class="rule" id="EVID-1">
+<p class="statement"><strong>EVID-1.</strong> We select for each change, we never reorder to save time without saying so, and we cut last. Each claim carries a label: source, inference or team choice.</p>
+<dl>
+<dt>Why</dt><dd>Selection can be corrected by the next whole run. A cut cannot.</dd>
+<dt>Source</dt><dd><a href="https://www.cse.chalmers.se/~feldt/advice/yoo_2010_regression_testing_survey.pdf">Yoo and Harman</a>, <a href="https://users.ece.utexas.edu/~gligoric/papers/GligoricETAL14ManualRTS.pdf">Gligoric et al. (2014)</a>, <a href="https://mir.cs.illinois.edu/gyori/pubs/issta18.pdf">Shi et al. (2018)</a>. The order of the three: Inference</dd>
+<dt>They will say</dt><dd>"If the research is against it, why do you do it?"</dd>
+<dt>You answer</dt><dd>Because the alternative needs a tool we do not have. We know the risk, we measure it, and the whole pack limits it.</dd>
+</dl>
+</div>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://users.ece.utexas.edu/~gligoric/papers/GligoricETAL14ManualRTS.pdf">Gligoric, Negara, Legunsen and Marinov (2014)</a>. Read the abstract, then "Safety and precision" in section 3, then "Threats to Validity".</p>
+<p>Anything unclear, or different in your team? Ask me in the chat. I'm your teacher for this course, so bring real examples, without employer names.</p>
+
+<!-- site:more -->
+<nav class="more" aria-label="More lessons">
+<p class="more-heading">More lessons</p>
+<div class="more-cards">
+<a class="more-card" href="0001-pack-run-and-core.html"><span class="more-label">Previous</span><span class="more-title">1. Pack, run and core</span></a>
+<a class="more-card" href="0003-inventory-and-area-tags.html"><span class="more-label">Next</span><span class="more-title">3. The inventory and the area tags</span></a>
+</div>
+<a class="more-all" href="../index.html">All 14 lessons in this course</a>
+</nav>
+<!-- /site:more -->
+</main>
+<!-- site:footer -->
+<a class="to-top" href="#top">Back to top</a>
+<footer class="site-footer">
+<div class="inner">
+<a href="/">Home</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="/lessons">All courses</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="/writing">All writing</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="https://www.linkedin.com/in/mattkari">LinkedIn</a>
+<span class="sep" aria-hidden="true">&middot;</span>
+<a href="https://github.com/mattkari">GitHub</a>
+</div>
+</footer>
+<!-- /site:footer -->
+<script src="../assets/quiz.js"></script>
+<script src="../assets/decision-check.js"></script>
+</body></html>
